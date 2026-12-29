@@ -856,27 +856,22 @@
         delete parsed.userApiKey;
         delete parsed.tutorMessages;
         const today = new Date().toISOString().slice(0, 10);
+        // Abrir la app no cuenta como aprendizaje: la racha se actualiza tras actividad real.
         if (parsed.lastSessionDate !== today) {
-          const prev = new Date(parsed.lastSessionDate + 'T12:00:00');
-          const nowD = new Date(today + 'T12:00:00');
-          const diffDays = Math.round((nowD - prev) / 86400000);
-          parsed.streak = diffDays === 1 ? (parsed.streak || 0) + 1 : 1;
           parsed.sessionMinutesToday = 0;
           parsed.reviewsToday = 0;
-          parsed.lastSessionDate = today;
         }
         const stockMap = new Map(INITIAL_CARDS.map(c => [c.id, c]));
         let mergedCards = def.cards;
         if (Array.isArray(parsed.cards) && parsed.cards.length) {
           const seen = new Set();
           mergedCards = parsed.cards.map(c => {
-            if (/^d(?:1[3-9]|2[0-9]|3[7-9]|[4-6][0-9])$/.test(String(c.id))) return null;
             seen.add(c.id);
             const s = stockMap.get(c.id);
             if (!s) return c;
             return { ...c, cat: s.cat, lvl: s.lvl, gender: s.gender || '', genderNoun: s.genderNoun || '', de: s.de, es: s.es, ipa: s.ipa, tip: s.tip, gehoben: s.gehoben, alltag: s.alltag, umgang: s.umgang, trap: s.trap };
           }).filter(Boolean);
-          INITIAL_CARDS.filter(s => s.lvl === 'A1').forEach(s => {
+          INITIAL_CARDS.forEach(s => {
             if (!seen.has(s.id)) mergedCards.push({ ...s, s: 0, d: 5, reps: 0, lapses: 0, due: Date.now() });
           });
         }
@@ -893,6 +888,20 @@
         };
       } catch (e) {
         return defaultState();
+      }
+    }
+
+    function markLearningActivity() {
+      const today = new Date().toISOString().slice(0, 10);
+      const last = state.lastSessionDate || today;
+      if (last !== today) {
+        const prev = new Date(last + 'T12:00:00');
+        const nowD = new Date(today + 'T12:00:00');
+        const diffDays = Math.round((nowD - prev) / 86400000);
+        state.streak = diffDays === 1 ? Math.max(1, Number(state.streak) || 0) + 1 : 1;
+        state.lastSessionDate = today;
+        state.sessionMinutesToday = 0;
+        state.reviewsToday = 0;
       }
     }
 
@@ -1100,6 +1109,7 @@
         c.lapses = result.card.lapses;
         c.s = result.card.stability || c.s || 0;
         c.d = result.card.difficulty || c.d || 5;
+        markLearningActivity();
         state.reviewsToday = (state.reviewsToday || 0) + 1;
         state.totalReviews = (state.totalReviews || 0) + 1;
         state.reviewLogs = Array.isArray(state.reviewLogs) ? state.reviewLogs : [];

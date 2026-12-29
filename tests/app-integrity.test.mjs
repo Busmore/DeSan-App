@@ -71,10 +71,10 @@ test('all CEFR unit lessons are structured for learning before assessment', () =
   assert.match(courseUi, /Practicar esta unidad/);
   assert.match(courseUi, /speechSynthesis/);
   assert.match(courseUi, /Desafío comunicativo/);
-  assert.match(courseUi, /Diálogo contextual/);
-  assert.match(courseUi, /Vocabulario clave/);
+  assert.match(courseUi, /Escuchar una conversación/);
+  assert.match(courseUi, /Palabras para aprender/);
   assert.match(courseUi, /de-DE/);
-  assert.match(courseUi, /Evaluación final/);
+  assert.match(courseUi, /Prueba final/);
   assert.ok(html.includes('courseProgress: window.DeSanCourse.normalizeUnitProgress'));
 });
 test('service worker caches the course engine and interface for offline use', async () => {
@@ -124,7 +124,7 @@ test('Android course audio uses the native TTS adapter with German locale and br
 
 test('Gemini uses a stable model and reports missing or invalid credentials clearly', () => {
   assert.match(html, /gemini-3\.5-flash:generateContent/);
-  assert.match(html, /La IA necesita una clave de Gemini/);
+  assert.match(html, /El servidor propio de IA de DeSan todavía no está conectado/);
   assert.match(html, /La clave de Gemini no es válida/);
   assert.doesNotMatch(html, /gemini-3-flash-preview/);
 });

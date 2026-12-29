@@ -156,6 +156,7 @@
           const tile = button('', 'rounded-xl border border-borderc bg-surface2/70 p-2 min-h-16 flex flex-col items-center justify-center gap-1', () => speakGerman(letter), 'Escuchar letra ' + letter);
           tile.append($('span', 'font-de text-xl font-extrabold', letter));
           tile.append($('span', 'text-[10px] text-muted', ipa));
+          tile.disabled = !speechAvailable;
           alphabetGrid.append(tile);
         });
         teaching.append(alphabetGrid);
@@ -168,7 +169,9 @@
           const words = $('div', 'min-w-0');
           words.append($('div', 'font-de font-bold text-base', german));
           words.append($('div', 'text-xs text-muted mt-1', spanish));
-          example.append(words, button('🔊', 'btn-ghost px-3 py-2 text-sm shrink-0', () => speakGerman(german), 'Escuchar ' + german));
+          const audioButton = button('🔊', 'btn-ghost px-3 py-2 text-sm shrink-0', () => speakGerman(german), 'Escuchar ' + german);
+          audioButton.disabled = !speechAvailable;
+          example.append(words, audioButton);
           exampleList.append(example);
         });
         teaching.append(exampleList);

@@ -6,9 +6,15 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const speechAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  const speechAvailable = Boolean(window.DeSanTTS?.speak) ||
+    ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window);
   const speakGerman = (text) => {
     if (!speechAvailable) return;
+    if (window.DeSanTTS?.speak) {
+      window.DeSanTTS.speak({ text, lang: 'de-DE', rate: 0.88 })
+        .catch(error => window.dispatchEvent(new CustomEvent('desan:audio-error', { detail: error.message })));
+      return;
+    }
     window.speechSynthesis.cancel();
     const utterance = new window.SpeechSynthesisUtterance(text);
     utterance.lang = 'de-DE';

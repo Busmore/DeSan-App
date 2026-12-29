@@ -276,7 +276,7 @@
   </div>
 
   <!-- =========================================================
-       NAVEGACIÓN INFERIOR MÓVIL (5 tabs limpios + Drawer Más)
+       NAVEGACIÓN INFERIOR MÓVIL (4 accesos principales + Drawer Más)
   ========================================================== -->
   <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/92 backdrop-blur-xl border-t border-borderc safe-bottom">
     <div id="mobileNavGrid" class="grid grid-cols-4 px-2 pt-1.5"></div>
@@ -1328,7 +1328,7 @@
         mGrid.innerHTML = mobilePrimary.map(id => {
           const item = NAV_ITEMS.find(x => x.id === id);
           const isMore = id === 'lexicon';
-          const isA = isMore ? ['lexicon', 'grammar', 'immersion', 'tutor'].includes(active) : active === id;
+          const isA = isMore ? ['lexicon', 'grammar', 'immersion'].includes(active) : active === id;
           const label = isMore ? 'Más' : item.short;
           const onClick = isMore ? 'openMoreDrawer()' : `setView('${item.id}')`;
           return `<button onclick="${onClick}" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition ${isA ? 'text-gold' : 'text-muted'}">
@@ -1346,6 +1346,7 @@
     function openMoreDrawer() {
       const grid = document.getElementById('moreDrawerGrid');
       const items = [
+        { id: 'dashboard', title: 'Mi progreso', desc: 'Tu avance y actividad', fn: "closeMoreDrawer();setView('dashboard')" },
         { id: 'grammar', title: 'Gramática', desc: '10 módulos y 24 verbos', fn: "closeMoreDrawer();setView('grammar')" },
         { id: 'immersion', title: 'Lectura Activa', desc: '7 textos B1–C2', fn: "closeMoreDrawer();setView('immersion')" },
         { id: 'lexicon', title: 'Jerga & Falsos Amigos', desc: 'Banco offline real', fn: "closeMoreDrawer();lexiconTab='slang';setView('lexicon')" },
@@ -1353,7 +1354,6 @@
         { id: 'settings', title: 'Ajustes de voz y datos', desc: 'Voz, velocidad y JSON', fn: "closeMoreDrawer();lexiconTab='settings';setView('lexicon')" },
         { id: 'trans', title: 'Traductor 4 Reg.', desc: 'Español ⇄ Alemán al instante', fn: "closeMoreDrawer();openTranslator()" }
       ];
-      items.unshift({ id: 'tutor', title: 'Tutor IA', desc: 'Conversación guiada y práctica contextual', fn: "closeMoreDrawer();setView('tutor')" });
       grid.innerHTML = items.map(it => `<button onclick="${it.fn}" class="card-soft p-3.5 text-left hover:border-gold/50 transition">
         <div class="font-semibold text-sm text-textmain">${escapeHtml(it.title)}</div>
         <div class="text-[11px] text-muted mt-0.5">${escapeHtml(it.desc)}</div>

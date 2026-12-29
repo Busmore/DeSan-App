@@ -6,13 +6,15 @@
   "scripts": {
     "build:pedagogy": "node scripts/build-pedagogy.mjs",
     "test": "node --test",
-    "prepare:web": "npm run build:pedagogy && node scripts/prepare-web.mjs",
+    "prepare:web": "npm run build:pedagogy && npm run build:css && node scripts/prepare-web.mjs",
     "android:sync": "npm run prepare:web && cap sync android",
-    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug"
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "build:css": "tailwindcss -c tailwind.config.cjs -i ./src/tailwind.css -o ./vendor/tailwind.css --minify"
   },
   "devDependencies": {
     "@capacitor/cli": "7.4.3",
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "tailwindcss": "3.4.17"
   },
   "dependencies": {
     "@capacitor/android": "7.4.3",

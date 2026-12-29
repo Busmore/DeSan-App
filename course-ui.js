@@ -122,7 +122,9 @@
         const dialogue = $('div', 'space-y-2');
         extension.dialogue.forEach(([speaker, line]) => {
           const turn = $('div', 'card-soft p-3 flex items-start justify-between gap-2');
-          turn.append($('div', 'min-w-0', $('span', 'text-xs text-gold block mb-1', speaker)), $('p', 'text-sm leading-relaxed', line));
+          const speakerLabel = $('div', 'min-w-0');
+          speakerLabel.append($('span', 'text-xs text-gold block mb-1', speaker));
+          turn.append(speakerLabel, $('p', 'text-sm leading-relaxed', line));
           turn.append(button(speechAvailable ? '🔊' : '—', 'text-xs text-gold shrink-0', () => speakGerman(line)));
           dialogue.append(turn);
         });

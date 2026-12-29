@@ -79,7 +79,8 @@
         const option = button(String.fromCharCode(65 + i) + '. ' + answer, 'w-full text-left p-4 rounded-xl border text-sm ' + (session.answers[session.index] === i ? 'border-gold bg-gold/10' : 'border-borderc bg-surface2/50'), () => {
           session.answers[session.index] = i; drawExam();
         });
-        option.setAttribute('aria-pressed', String(session.answers[session.index] === i));\n        panel.append(option);
+        option.setAttribute('aria-pressed', String(session.answers[session.index] === i));
+        panel.append(option);
       });
       const controls = $('div', 'flex justify-between gap-3 pt-2');
       const back = button('Anterior', 'btn-ghost px-4 py-2.5 text-xs', () => { session.index--; drawExam(); });

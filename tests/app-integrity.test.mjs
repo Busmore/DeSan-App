@@ -264,6 +264,13 @@ test('Android release workflow deliberately skips emulator smoke tests', async (
   assert.match(workflow, /Build debug APK/);
 });
 
+test('lesson practice includes a visual recognition challenge with illustrated choices', () => {
+  assert.match(courseUi, /RETO VISUAL/);
+  assert.match(courseUi, /visualForChoice/);
+  assert.match(courseUi, /grid grid-cols-2 sm:grid-cols-3 gap-3/);
+  assert.match(courseUi, /'💧'/);
+  assert.match(courseUi, /'🗺️'/);
+});
 test('real-life missions show visual scenes, vocabulary, guided dialogues and learner tasks', () => {
   assert.match(courseUi, /ALEMÁN EN LA VIDA REAL/);
   assert.match(courseUi, /sceneByUnit/);

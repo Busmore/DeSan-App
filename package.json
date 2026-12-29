@@ -18,5 +18,6 @@
     "@capacitor/android": "7.4.3",
     "@capacitor/core": "7.4.3",
     "ts-fsrs": "6.0.1"
-  }
+  },
+  "type": "module"
 }

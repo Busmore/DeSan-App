@@ -202,6 +202,12 @@ export function shuffleAssessment(questions, random=Math.random) {
 }
 
 export const LESSON_EXTENSIONS = {
+ PRE_A1:[
+  {vocabulary:[['Apfel','manzana'],['Ball','pelota'],['Café','cafetería'],['Danke','gracias'],['Ei','huevo'],['Fisch','pez'],['Garten','jardín'],['Haus','casa']],dialogue:[['Lehrerin','A wie Apfel.'],['Lernender','A – Apfel.'],['Lehrerin','B wie Ball.'],['Lernender','B – Ball.']],task:'Escucha el nombre de cada letra, relaciónalo con su ejemplo y repite en voz alta sin intentar memorizar todo de una vez.',selfCheck:['Reconozco las letras presentadas.','Puedo repetir sus nombres.','Distingo el nombre de la letra de la palabra de ejemplo.']},
+  {vocabulary:[['ja','sí'],['Wasser','agua'],['sehen','ver'],['Mutter','madre'],['Sonne','sol'],['Schule','escuela'],['Tiger','tigre'],['Zoo','zoológico']],dialogue:[['Anna','Ja oder nein?'],['Ben','Ja!'],['Anna','Kannst du das Wasser sehen?'],['Ben','Ja, ich sehe das Wasser.']],task:'Escucha cada palabra y detecta el sonido inicial. Repite lentamente y luego a velocidad normal.',selfCheck:['Reconozco J y W en palabras.','Distingo vocales largas y cortas en los ejemplos.','Puedo repetir las palabras con claridad.']},
+  {vocabulary:[['Mädchen','chica'],['schön','bonito/a'],['müde','cansado/a'],['Straße','calle'],['fünf','cinco'],['hören','escuchar'],['Öl','aceite'],['über','sobre']],dialogue:[['Mia','Bist du müde?'],['Tom','Ja, ein bisschen.'],['Mia','Die Straße ist schön.'],['Tom','Ja, sehr schön.']],task:'Compara ä, ö, ü y ß, escucha las palabras y clasifícalas por el carácter especial que contienen.',selfCheck:['Identifico ä, ö y ü.','Reconozco ß en una palabra.','No confundo el sonido de la vocal con su nombre escrito.']},
+  {vocabulary:[['mein','mi'],['Liebe','amor'],['Deutsch','alemán'],['Schule','escuela'],['Haus','casa'],['Buch','libro'],['ich','yo'],['danke','gracias']],dialogue:[['Lena','Hallo! Ich heiße Lena.'],['Noah','Hallo Lena! Ich heiße Noah.'],['Lena','Sprichst du Deutsch?'],['Noah','Ein bisschen. Danke!']],task:'Lee tus primeras palabras, escucha cada una y participa en una presentación muy breve.',selfCheck:['Leo palabras sencillas por sílabas.','Reconozco ei, ie, eu, äu y sch.','Puedo saludar y decir mi nombre.']}
+ ],
  A1:[
   {
    vocabulary:[['Hallo','Hola'],['Guten Morgen','Buenos días'],['Guten Tag','Buenos días / buenas tardes'],['Auf Wiedersehen','Hasta luego (formal)'],['Tschüss','Chao (informal)'],['Bitte','Por favor / de nada'],['Danke','Gracias'],['Freut mich','Encantado/a']],

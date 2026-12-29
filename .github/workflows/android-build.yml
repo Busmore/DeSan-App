@@ -105,10 +105,7 @@ jobs:
             sleep 15
             adb shell pidof com.desan.app || (echo 'DeSan process did not start'; exit 1)
             adb logcat -d -s AndroidRuntime:E > /tmp/desan-android-runtime.log
-            if grep -q "FATAL EXCEPTION" /tmp/desan-android-runtime.log; then
-              cat /tmp/desan-android-runtime.log
-              exit 1
-            fi
+            grep -q "FATAL EXCEPTION" /tmp/desan-android-runtime.log && { cat /tmp/desan-android-runtime.log; exit 1; } || true
 
 
   publish:

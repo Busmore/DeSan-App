@@ -9,35 +9,57 @@
   const speechAvailable = Boolean(window.DeSanTTS?.speak) ||
     ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window);
   const playFeedbackSound = correct => {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-    let context;
-    try {
-      context = new AudioContext();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(correct ? 740 : 220, context.currentTime);
-      gain.gain.setValueAtTime(0.0001, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.045, context.currentTime + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.14);
-      oscillator.connect(gain); gain.connect(context.destination);
-      oscillator.start(); oscillator.stop(context.currentTime + 0.15);
-      oscillator.onended = () => context.close();
-    } catch (_) { if (context) context.close().catch(() => {}); }
+    const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return;let context;
+    try{context=new AudioContext();const notes=correct?[659.25,783.99,987.77]:[220];
+      notes.forEach((frequency,index)=>{const oscillator=context.createOscillator(),gain=context.createGain(),start=context.currentTime+index*.085;
+        oscillator.type='sine';oscillator.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(.0001,start);
+        gain.gain.exponentialRampToValueAtTime(correct?.035:.025,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+.12);
+        oscillator.connect(gain);gain.connect(context.destination);oscillator.start(start);oscillator.stop(start+.13);});
+      window.setTimeout(()=>context.close().catch(()=>{}),correct?430:180);
+    }catch(_){if(context)context.close().catch(()=>{});}
   };
-  const speakGerman = (text) => {
-    if (!speechAvailable) return;
+  const speakText = (text, lang = 'de-DE') => {
+    const spoken = String(text || '').trim();
+    if (!speechAvailable || !spoken) return;
     if (window.DeSanTTS?.speak) {
-      window.DeSanTTS.speak({ text, lang: 'de-DE', rate: 0.88 })
+      window.DeSanTTS.speak({ text: spoken, lang, rate: lang === 'de-DE' ? 0.88 : 0.94 })
         .catch(error => window.dispatchEvent(new CustomEvent('desan:audio-error', { detail: error.message })));
       return;
     }
     window.speechSynthesis.cancel();
-    const utterance = new window.SpeechSynthesisUtterance(text);
-    utterance.lang = 'de-DE';
-    utterance.rate = 0.88;
+    const utterance = new window.SpeechSynthesisUtterance(spoken);
+    utterance.lang = lang; utterance.rate = lang === 'de-DE' ? 0.88 : 0.94;
     window.speechSynthesis.speak(utterance);
+  };
+  const speakGerman = text => speakText(text, 'de-DE');
+  const LETTER_NAMES = {A:'Ah',B:'Beh',C:'Tseh',D:'Deh',E:'Eh',F:'Eff',G:'Geh',H:'Hah',I:'Ih',J:'Jott',K:'Kah',L:'Ell',M:'Emm',N:'Enn',O:'Oh',P:'Peh',Q:'Kuh',R:'Err',S:'Ess',T:'Teh',U:'Uh',V:'Fau',W:'Weh',X:'Iks',Y:'Ypsilon',Z:'Zett',Ä:'Äh',Ö:'Öh',Ü:'Üh','ẞ':'Eszett','ß':'Eszett',SS:'Eszett'};
+  const speakLetter = letter => speakGerman(LETTER_NAMES[String(letter).toLocaleUpperCase('de-DE')] || letter);
+  const speakOption = (question, choice, index) => {
+    const upper = String(choice).toLocaleUpperCase('de-DE');
+    const isSingleLetter = /^[A-ZÄÖÜẞß]$/u.test(String(choice).trim());
+    const spoken = question.aAudio?.[index] || LETTER_NAMES[upper] || choice;
+    const germanPattern = /[äöüß]|\b(ich|du|der|die|das|und|ist|bin|habe|haben|heiße|heißt|kommen|komme|wo|wie|bitte|danke|wasser|straße|müde|schön|deutsch|schule|buch|haus|jott|zett|tseh|we[h]?|fau|ess|beh|tse[t]?)\b/i;
+    const lang = question.aLang || (isSingleLetter || LETTER_NAMES[upper] ? 'de-DE' : germanPattern.test(String(choice)) ? 'de-DE' : 'es-ES');
+    speakText(spoken, lang);
+  };
+  const createEagleMascot = (message, mood = 'calm') => {
+    const wrap = $('div', 'desan-eagle-guide ' + (mood === 'happy' ? 'is-happy' : mood === 'thinking' ? 'is-thinking' : ''));
+    const avatar = $('div', 'desan-eagle-avatar');
+    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox','0 0 120 120'); svg.setAttribute('role','img'); svg.setAttribute('aria-label','Eddi, el águila guía de DeSan');
+    const shape=(tag,attrs)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));svg.append(el);};
+    shape('ellipse',{cx:60,cy:77,rx:34,ry:31,fill:'#8d4d2d'});
+    shape('path',{d:'M34 74 Q8 58 17 39 Q39 44 48 63 M86 74 Q112 58 103 39 Q81 44 72 63',fill:'#6f3927',stroke:'#512719','stroke-width':3,'stroke-linejoin':'round'});
+    shape('ellipse',{cx:60,cy:47,rx:31,ry:34,fill:'#f4eee1',stroke:'#d7c8ac','stroke-width':2});
+    shape('path',{d:'M34 32 Q40 8 60 12 Q80 8 86 32 Q73 25 60 27 Q47 25 34 32',fill:'#8d4d2d'});
+    shape('ellipse',{cx:49,cy:47,rx:4.5,ry:6,fill:'#252a34'});shape('ellipse',{cx:71,cy:47,rx:4.5,ry:6,fill:'#252a34'});
+    shape('circle',{cx:50.5,cy:45,r:1.4,fill:'#fff'});shape('circle',{cx:72.5,cy:45,r:1.4,fill:'#fff'});
+    shape('path',{d:'M53 58 L60 68 L67 58 Q60 61 53 58',fill:'#e6a72e',stroke:'#bd781d','stroke-width':2,'stroke-linejoin':'round'});
+    shape('path',{d:'M37 82 Q60 94 83 82 L78 96 Q60 105 42 96 Z',fill:'#c73c3c'});
+    shape('path',{d:'M52 94 L60 106 L68 94',fill:'#f4eee1'});
+    avatar.append(svg);
+    const copy=$('div','desan-eagle-copy');copy.append($('div','desan-eagle-name','EDDI · TU ÁGUILA GUÍA'),$('p','desan-eagle-message',message));
+    wrap.append(avatar,copy);return wrap;
   };
   const button = (label, cls, action, ariaLabel) => {
     const node = $('button', cls, label);
@@ -173,6 +195,7 @@
         intro.append($('div', 'route-eyebrow', 'ETAPA ' + (levelIndex + 1) + ' · LECCIÓN ' + (session.unitIndex + 1) + ' DE 4'));
         intro.append($('h2', 'font-de font-extrabold text-3xl leading-tight', lesson.title));
         intro.append($('p', 'text-sm text-muted leading-relaxed', lesson.objective));
+        intro.append(createEagleMascot('¡Hallo! Soy Eddi. Te acompañaré paso a paso: escucha, observa y prueba sin miedo.'));
         const guide = $('div', 'lesson-guide-card');
         guide.append($('div', 'text-xs font-bold tracking-widest text-gold', 'HOY VAS A APRENDER'));
         guide.append($('p', 'text-sm leading-relaxed', lesson.explain || 'Aprenderás con ejemplos sencillos y práctica guiada.'));
@@ -196,7 +219,7 @@
           alphabet.append($('p', 'text-xs text-muted', 'Pulsa una letra para escuchar su nombre en alemán.'));
           const grid = $('div', 'grid grid-cols-5 sm:grid-cols-7 gap-2');
           lesson.alphabet.forEach(([letter, ipa]) => {
-            const tile = button('', 'rounded-xl border border-borderc bg-surface2/70 p-2 min-h-14 flex flex-col items-center justify-center gap-1', () => speakGerman(letter), 'Escuchar letra ' + letter);
+            const tile = button('', 'rounded-xl border border-borderc bg-surface2/70 p-2 min-h-14 flex flex-col items-center justify-center gap-1', () => speakLetter(letter), 'Escuchar letra ' + letter);
             tile.append($('span', 'font-de text-lg font-extrabold', letter), $('span', 'text-[10px] text-muted', ipa));
             tile.disabled = !speechAvailable; grid.append(tile);
           });
@@ -282,6 +305,8 @@
         : mode === 'build' ? 'Ordena las palabras para formar la respuesta correcta.'
         : 'Elige la opción que resuelve el reto.'));
       challenge.append($('h3', 'font-semibold text-lg leading-relaxed', q.q));
+      const promptListen = button('🔊 Escuchar la pregunta', 'btn-ghost w-full py-2.5', () => speakText(q.promptAudio || q.q, q.promptLang || 'es-ES'), 'Escuchar la consigna en español');
+      promptListen.disabled = !speechAvailable; challenge.append(promptListen);
       if (mode === 'listen') {
         const listen = button('🔊 Escuchar en alemán', 'btn-ghost w-full py-3', () => speakGerman(q.audio));
         listen.disabled = !speechAvailable;
@@ -312,13 +337,13 @@
         challenge.append(assembled);
         const bank = $('div', 'flex flex-wrap gap-2');
         state.tokens.forEach(token => {
-          const used = state.selected.includes(token.id);
+          const used = state.selected.includes(token.id), tokenRow = $('div','flex items-center gap-1');
           const wordButton = button(token.word, 'rounded-xl border px-3 py-2.5 text-sm font-semibold ' + (used ? 'opacity-30 border-borderc' : 'border-borderc bg-surface2'), () => {
-            if (used) return;
-            state.selected.push(token.id); drawUnit();
+            if (used) return; state.selected.push(token.id); drawUnit();
           });
           wordButton.disabled = used;
-          bank.append(wordButton);
+          const audio=button('🔊','rounded-lg border border-borderc px-2 py-2.5 text-xs',()=>speakGerman(token.word),'Escuchar '+token.word);
+          audio.disabled=!speechAvailable;tokenRow.append(wordButton,audio);bank.append(tokenRow);
         });
         challenge.append(bank);
         challenge.append(button('Borrar selección', 'text-xs text-muted underline', () => { state.selected = []; drawUnit(); }));
@@ -336,19 +361,17 @@
         q.a.forEach((choice, i) => {
           const selected = answer === i;
           const visualContent = mode === 'visual' ? visualForChoice(choice) + '  ' + choice : choice;
-          const option = button(visualContent, 'w-full text-left p-3.5 rounded-xl border text-sm font-semibold ' +
+          const optionRow=$('div','flex items-stretch gap-2');
+          const option = button(visualContent, 'flex-1 min-w-0 w-full text-left p-3.5 rounded-xl border text-sm font-semibold ' +
             (mode === 'visual' ? 'min-h-24 flex flex-col items-center justify-center gap-2 text-center text-base ' : '') +
-            (selected ? (i === q.correct ? 'border-emerald bg-emerald/10' : 'border-crimson bg-crimson/10')
-              : 'border-borderc bg-surface2/50'), () => {
+            (selected ? (i === q.correct ? 'border-emerald bg-emerald/10' : 'border-crimson bg-crimson/10') : 'border-borderc bg-surface2/50'), () => {
                 if (session.answers[qi] !== null) return;
-                session.answers[qi] = i;
-                session.streak = i === q.correct ? session.streak + 1 : 0;
-                if (appState.soundEffects !== false) playFeedbackSound(i === q.correct);
-                drawUnit();
+                session.answers[qi] = i; session.streak = i === q.correct ? session.streak + 1 : 0;
+                if (appState.soundEffects !== false) playFeedbackSound(i === q.correct); drawUnit();
               });
-          option.disabled = answer !== null;
-          option.setAttribute('aria-pressed', String(selected));
-          options.append(option);
+          option.disabled=answer!==null;option.setAttribute('aria-pressed',String(selected));
+          const optionAudio=button('🔊','option-audio rounded-xl border border-borderc bg-surface2/70 px-3 text-sm',()=>speakOption(q,choice,i),'Escuchar respuesta '+(i+1)+': '+choice);
+          optionAudio.disabled=!speechAvailable;optionRow.append(option,optionAudio);options.append(optionRow);
         });
         challenge.append(options);
       }
@@ -357,6 +380,9 @@
         const feedback = $('div', 'rounded-xl p-4 space-y-2 ' + (correct ? 'bg-emerald/10 border border-emerald/30' : 'bg-gold/10 border border-gold/30'));
         feedback.append($('div', 'font-bold text-sm ' + (correct ? 'text-emerald' : 'text-gold'), correct ? '¡Correcto! Buen trabajo.' : 'Casi. Así también se aprende.'));
         if (!correct) feedback.append($('p', 'text-sm font-semibold', 'Respuesta: ' + answerText));
+        const correctAudio=button('🔊 Escuchar la respuesta correcta','btn-ghost px-3 py-2 text-xs',()=>speakOption(q,answerText,q.correct));
+        correctAudio.disabled=!speechAvailable;feedback.append(correctAudio);
+        feedback.append(createEagleMascot(correct?'Sehr gut! ¡Lo has conseguido! Cada acierto fortalece tu alemán.':'Kein Problem. Escucha la respuesta, fíjate en el detalle y vuelve a intentarlo.',correct?'happy':'thinking'));
         feedback.append($('p', 'text-xs leading-relaxed text-muted', q.why || 'Fíjate en el contexto y vuelve a intentarlo.'));
         if (correct && session.streak > 1) feedback.append($('p', 'text-xs font-semibold text-gold', '🔥 Racha de ' + session.streak + ' aciertos'));
         panel.append(feedback);
@@ -397,6 +423,7 @@
       const wrap = $('div', 'max-w-3xl mx-auto space-y-4');
       const summary = $('section', 'card-panel p-6 text-center space-y-3');
       summary.setAttribute('role', 'status'); summary.setAttribute('aria-live', 'polite');
+      summary.append(createEagleMascot(result.passed?'Wunderbar! Has completado esta misión. ¡A por el siguiente reto!':'Buen intento. Los errores también forman parte del aprendizaje.',result.passed?'happy':'thinking'));
       summary.append($('div', 'text-4xl', result.passed ? '🏆' : '✨'));
       summary.append($('h2', 'font-de font-bold text-2xl', result.passed ? '¡Misión completada!' : '¡Buen intento!'));
       summary.append($('div', 'font-extrabold text-3xl', result.score + '%'));
@@ -444,12 +471,14 @@
       fill.style.width = ((session.index + 1) / questions.length * 100) + '%';
       track.append(fill); panel.append(track);
       panel.append($('div', 'text-xs text-muted', q.skill), $('h2', 'font-de font-bold text-xl leading-relaxed', q.q));
-      q.a.forEach((answer, i) => {
-        const option = button(String.fromCharCode(65 + i) + '. ' + answer, 'w-full text-left p-4 rounded-xl border text-sm ' + (session.answers[session.index] === i ? 'border-gold bg-gold/10' : 'border-borderc bg-surface2/50'), () => {
-          session.answers[session.index] = i; drawExam();
-        });
-        option.setAttribute('aria-pressed', String(session.answers[session.index] === i));
-        panel.append(option);
+      const examPromptAudio=button('🔊 Escuchar la pregunta','btn-ghost w-full py-2.5',()=>speakText(q.promptAudio||q.q,q.promptLang||'es-ES'));
+      examPromptAudio.disabled=!speechAvailable;panel.append(examPromptAudio);
+      q.a.forEach((answer,i)=>{
+        const row=$('div','flex items-stretch gap-2');
+        const option=button(String.fromCharCode(65+i)+'. '+answer,'flex-1 min-w-0 w-full text-left p-4 rounded-xl border text-sm '+(session.answers[session.index]===i?'border-gold bg-gold/10':'border-borderc bg-surface2/50'),()=>{session.answers[session.index]=i;drawExam();});
+        option.setAttribute('aria-pressed',String(session.answers[session.index]===i));
+        const optionAudio=button('🔊','option-audio rounded-xl border border-borderc bg-surface2/70 px-3 text-sm',()=>speakOption(q,answer,i),'Escuchar respuesta '+(i+1));
+        optionAudio.disabled=!speechAvailable;row.append(option,optionAudio);panel.append(row);
       });
       const controls = $('div', 'flex justify-between gap-3 pt-2');
       const back = button('Anterior', 'btn-ghost px-4 py-2.5 text-xs', () => { session.index--; drawExam(); });

@@ -15,9 +15,10 @@
     utterance.rate = 0.88;
     window.speechSynthesis.speak(utterance);
   };
-  const button = (label, cls, action) => {
+  const button = (label, cls, action, ariaLabel) => {
     const node = $('button', cls, label);
     node.type = 'button';
+    if (ariaLabel) node.setAttribute('aria-label', ariaLabel);
     node.addEventListener('click', action);
     return node;
   };
@@ -99,7 +100,9 @@
         const vocabulary = $('div', 'grid sm:grid-cols-2 gap-2');
         extension.vocabulary.forEach(([word, meaning]) => {
           const row = $('div', 'card-soft p-3 flex items-center justify-between gap-2');
-          row.append($('div', 'min-w-0', word), button(speechAvailable ? '🔊' : '—', 'text-xs text-gold shrink-0', () => speakGerman(word)));
+          const audio = button(speechAvailable ? '🔊' : '—', 'text-xs text-gold shrink-0', () => speakGerman(word), 'Escuchar pronunciación de ' + word);
+          audio.disabled = !speechAvailable;
+          row.append($('div', 'min-w-0', word), audio);
           row.append($('span', 'text-xs text-muted text-right', meaning));
           vocabulary.append(row);
         });
@@ -111,7 +114,7 @@
         const exampleText = $('div', 'font-semibold text-sm', pair[0]);
         const translation = $('div', 'text-xs text-muted mt-1', pair[1]);
         const exampleHead = $('div', 'flex items-center justify-between gap-2');
-        const audioButton=button(speechAvailable?'🔊 Escuchar':'Audio no disponible','text-xs text-gold shrink-0',()=>speakGerman(pair[0]));
+        const audioButton=button(speechAvailable?'🔊 Escuchar':'Audio no disponible','text-xs text-gold shrink-0',()=>speakGerman(pair[0]),'Escuchar pronunciación del ejemplo: '+pair[0]);
         audioButton.disabled=!speechAvailable;
         exampleHead.append(exampleText,audioButton);
         example.append(exampleHead, translation);
@@ -125,7 +128,9 @@
           const speakerLabel = $('div', 'min-w-0');
           speakerLabel.append($('span', 'text-xs text-gold block mb-1', speaker));
           turn.append(speakerLabel, $('p', 'text-sm leading-relaxed', line));
-          turn.append(button(speechAvailable ? '🔊' : '—', 'text-xs text-gold shrink-0', () => speakGerman(line)));
+          const audio = button(speechAvailable ? '🔊' : '—', 'text-xs text-gold shrink-0', () => speakGerman(line), 'Escuchar diálogo: ' + line);
+          audio.disabled = !speechAvailable;
+          turn.append(audio);
           dialogue.append(turn);
         });
         panel.append(dialogue);
@@ -165,7 +170,7 @@
     const drawUnitResult = (result,lesson) => {
       root.replaceChildren();
       const wrap=$('div','max-w-3xl mx-auto space-y-4');
-      const summary=$('section','card-panel p-6 text-center space-y-3');
+      const summary=$('section','card-panel p-6 text-center space-y-3');summary.setAttribute('role','status');summary.setAttribute('aria-live','polite');
       summary.append($('h2','font-de font-bold text-2xl',result.passed?'Unidad completada':'Necesitas repasar'));
       summary.append($('div','font-extrabold text-3xl',result.score+'%'));
       summary.append($('p','text-sm text-muted',result.correct+' de '+result.total+' respuestas correctas. Necesitas al menos 67%.'));

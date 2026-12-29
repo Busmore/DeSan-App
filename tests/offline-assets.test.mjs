@@ -13,6 +13,6 @@ test('service worker pre-caches all critical local app assets', () => {
 });
 
 test('Android web packaging includes the course UI and engine',()=>{
-  assert.match(prepare,/course-ui\\.js/);
-  assert.match(prepare,/vendor\\/course-engine\\.js/);
+  assert.ok(prepare.includes('course-ui.js'));
+  assert.ok(prepare.includes('vendor/course-engine.js'));
 });

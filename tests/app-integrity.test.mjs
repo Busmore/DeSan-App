@@ -5,14 +5,14 @@ import { transformSync } from 'esbuild';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 
-test('main HTML has a single document shell and accessible app name', () => {
+test('main HTML has a document shell and accessible app name', () => {
   assert.match(html, /<html[\s>]/i);
   assert.match(html, /<title>DeSan/);
   assert.match(html, /name="description"/);
 });
 
 test('inline JavaScript parses without syntax errors', () => {
-  const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
     .filter(source => source.trim());
   assert.ok(scripts.length > 0, 'Expected at least one inline application script');
@@ -23,7 +23,7 @@ test('inline JavaScript parses without syntax errors', () => {
 
 test('application content is generic and no longer creator-specific', () => {
   for (const personalTerm of ['Santiago', 'Mecatrónica', 'Karate', 'Bundesliga', 'Siemens', 'BMW']) {
-    assert.equal(html.toLowerCase().includes(personalTerm.toLowerCase()), false, `Found personal content: ${personalTerm}`);
+    assert.equal(html.toLowerCase().includes(personalTerm.toLowerCase()), false, \`Found personal content: \${personalTerm}\`);
   }
   assert.match(html, /A1/);
   assert.match(html, /C2/);
@@ -31,13 +31,13 @@ test('application content is generic and no longer creator-specific', () => {
   assert.match(html, /Viajes y orientación/);
 });
 
-test('the official FSRS browser engine is loaded and real review intervals are rendered', () => {
-  assert.match(html, /src="\\.\/vendor\/fsrs-adapter\\.js"/);
-  assert.match(html, /updateFSRSIntervals\\(c\\)/);
+test('official FSRS browser engine is loaded and review intervals are rendered', () => {
+  assert.match(html, /src="\.\/vendor\/fsrs-adapter\.js"/);
+  assert.match(html, /updateFSRSIntervals\(c\)/);
   assert.match(html, /fsrs-interval-4/);
 });
 
 test('legacy API keys are removed from migrated persisted state', () => {
-  assert.match(html, /delete parsed\\.userApiKey/);
-  assert.doesNotMatch(html, /state\\.userApiKey/);
+  assert.match(html, /delete parsed\.userApiKey/);
+  assert.doesNotMatch(html, /state\.userApiKey/);
 });

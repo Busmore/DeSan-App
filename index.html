@@ -1698,7 +1698,7 @@
         const options = await window.DeSanFSRS.preview(fsrsCard, now);
         options.forEach(option => {
           const node = document.getElementById(`fsrs-interval-${option.grade}`);
-          if (node) node.textContent = formatFSRSInterval(option.due, now);
+          if (node) node.textContent = formatFSRSInterval(option.dueAt, now);
         });
       } catch (error) {
         console.warn('No se pudieron calcular las próximas revisiones FSRS:', error);

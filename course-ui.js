@@ -58,7 +58,7 @@
       hero.append($('h2', 'font-de font-extrabold text-2xl sm:text-3xl', '¡Vamos paso a paso!'));
       hero.append($('p', 'text-sm text-muted leading-relaxed', 'Aprende con lecciones cortas, escucha cómo suenan las palabras y practica jugando. Empiezas por lo más sencillo y avanzas cuando estés preparado.'));
       const completed = course.LEVELS.filter(level => progress.passed[level.id]).length;
-      hero.append($('div', 'text-xs text-muted', completed + ' de 6 niveles aprobados'));
+      hero.append($('div', 'text-xs text-muted', completed + ' de ' + course.LEVELS.length + ' etapas aprobadas'));
       hero.append($('div', 'badge bg-gold/15 text-gold border border-gold/30', '★ ' + (appState.courseXP || 0) + ' puntos DeSan'));
       const track = $('div', 'h-2 rounded-full bg-surface2 overflow-hidden');
       const fill = $('div', 'h-full bg-emerald rounded-full');
@@ -143,7 +143,38 @@
       panel.append(progressTrack);
       panel.append($('div', 'text-xs font-semibold tracking-widest text-gold', mode === 'listen' ? 'RETO DE OÍDO' : mode === 'build' ? 'CONSTRUYE LA FRASE' : 'RETO RÁPIDO'));
       panel.append($('h2', 'font-de font-extrabold text-2xl leading-tight', lesson.title));
-      panel.append($('p', 'text-sm text-muted', 'Misión: ' + lesson.objective));
+      panel.append($('p', 'text-sm text-muted', 'Objetivo: ' + lesson.objective));
+
+      // Teach the concept before asking the learner to answer.
+      const teaching = $('section', 'rounded-2xl border border-gold/25 bg-gold/5 p-4 sm:p-5 space-y-3');
+      teaching.append($('div', 'text-xs font-bold tracking-widest text-gold', 'PRIMERO APRENDE'));
+      teaching.append($('p', 'text-sm leading-relaxed', lesson.explain || 'Observa los ejemplos, escucha su pronunciación y avanza a tu ritmo.'));
+      if (Array.isArray(lesson.alphabet) && lesson.alphabet.length) {
+        teaching.append($('p', 'text-xs font-semibold text-muted', 'Toca cada letra para escuchar su nombre en alemán.'));
+        const alphabetGrid = $('div', 'grid grid-cols-5 sm:grid-cols-7 gap-2');
+        lesson.alphabet.forEach(([letter, ipa]) => {
+          const tile = button('', 'rounded-xl border border-borderc bg-surface2/70 p-2 min-h-16 flex flex-col items-center justify-center gap-1', () => speakGerman(letter), 'Escuchar letra ' + letter);
+          tile.append($('span', 'font-de text-xl font-extrabold', letter));
+          tile.append($('span', 'text-[10px] text-muted', ipa));
+          alphabetGrid.append(tile);
+        });
+        teaching.append(alphabetGrid);
+      }
+      if (Array.isArray(lesson.examples) && lesson.examples.length) {
+        teaching.append($('div', 'text-xs font-semibold text-muted', 'EJEMPLOS · ESCUCHA Y REPITE'));
+        const exampleList = $('div', 'grid sm:grid-cols-2 gap-2');
+        lesson.examples.forEach(([german, spanish]) => {
+          const example = $('div', 'rounded-xl bg-surface2/70 border border-borderc p-3 flex items-center justify-between gap-2');
+          const words = $('div', 'min-w-0');
+          words.append($('div', 'font-de font-bold text-base', german));
+          words.append($('div', 'text-xs text-muted mt-1', spanish));
+          example.append(words, button('🔊', 'btn-ghost px-3 py-2 text-sm shrink-0', () => speakGerman(german), 'Escuchar ' + german));
+          exampleList.append(example);
+        });
+        teaching.append(exampleList);
+      }
+      panel.append(teaching);
+
       panel.append($('div', 'rounded-2xl bg-surface2/70 border border-borderc p-4 space-y-2'));
       const challenge = panel.lastChild;
       challenge.append($('div', 'text-xs text-muted', mode === 'listen'

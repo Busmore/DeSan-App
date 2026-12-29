@@ -301,3 +301,18 @@ test('every course lesson teaches first and offers tap-to-hear examples', () => 
   assert.match(courseUi, /speakGerman\(german\)/);
   assert.match(courseUi, /course\.LEVELS\.length/);
 });
+
+
+test('guided lesson flow explains the goal before practice and shows live progress', () => {
+  assert.match(courseUi, /session\.intro/);
+  assert.match(courseUi, /HOY VAS A APRENDER/);
+  assert.match(courseUi, /Empezar esta lección/);
+  assert.match(courseUi, /Necesitas al menos 67 %/);
+  assert.match(courseUi, /lesson-live-stats/);
+  assert.match(courseUi, /Pregunta ' \+ \(qi \+ 1\)/);
+});
+test('level assessments reward first-time mastery with persistent course XP', () => {
+  assert.match(courseUi, /const wasPassed = Boolean\(progress\.passed\[result\.level\]\)/);
+  assert.match(courseUi, /earnedXP = result\.correct \* 5 \+ 20/);
+  assert.match(courseUi, /drawResult\(result, earnedXP\)/);
+});

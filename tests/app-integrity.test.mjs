@@ -174,3 +174,11 @@ test('beginner practice gives immediate explanations and first-time learning poi
   assert.match(courseUi, /if \(result\.passed && !wasCompleted\) appState\.courseXP/);
   assert.match(html, /courseXP: 0/);
 });
+
+test('Vercel deployment builds the web endpoint configuration', async () => {
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const vercel = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.scripts.build, 'npm run build:ai');
+  assert.equal(vercel.buildCommand, 'npm run build');
+  assert.equal(vercel.outputDirectory, '.');
+});

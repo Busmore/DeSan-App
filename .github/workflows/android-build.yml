@@ -10,6 +10,7 @@ on:
       - duolingo-learning-path
       - linear-pedagogy-v4
       - linear-pedagogy-v5
+      - german-audio-mascot-v6
     paths:
       - 'index.html'
       - 'api/**'
@@ -95,7 +96,7 @@ jobs:
   publish:
     name: Publish public Android APK
     needs: build
-    if: github.ref == 'refs/heads/desan-android' || github.ref == 'refs/heads/pedagogical-v2' || github.ref == 'refs/heads/duolingo-learning-path' || github.ref == 'refs/heads/linear-pedagogy-v4' || github.ref == 'refs/heads/linear-pedagogy-v5'
+    if: github.ref == 'refs/heads/desan-android' || github.ref == 'refs/heads/pedagogical-v2' || github.ref == 'refs/heads/duolingo-learning-path' || github.ref == 'refs/heads/linear-pedagogy-v4' || github.ref == 'refs/heads/linear-pedagogy-v5' || github.ref == 'refs/heads/german-audio-mascot-v6'
     runs-on: ubuntu-24.04
     steps:
       - name: Download built APK
@@ -110,8 +111,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.ref_name == 'linear-pedagogy-v5' && '4.1.0' || github.ref_name == 'linear-pedagogy-v4' && '4.0.0' || github.ref_name == 'duolingo-learning-path' && '3.0.0' || github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }}-android.${{ github.run_number }}
-          name: DeSan Android — versión ${{ github.ref_name == 'linear-pedagogy-v5' && '4.1.0' || github.ref_name == 'linear-pedagogy-v4' && '4.0.0' || github.ref_name == 'duolingo-learning-path' && '3.0.0' || github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }} · compilación ${{ github.run_number }}
+          tag_name: v${{ github.ref_name == 'german-audio-mascot-v6' && '4.2.0' || github.ref_name == 'linear-pedagogy-v5' && '4.1.0' || github.ref_name == 'linear-pedagogy-v4' && '4.0.0' || github.ref_name == 'duolingo-learning-path' && '3.0.0' || github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }}-android.${{ github.run_number }}
+          name: DeSan Android — versión ${{ github.ref_name == 'german-audio-mascot-v6' && '4.2.0' || github.ref_name == 'linear-pedagogy-v5' && '4.1.0' || github.ref_name == 'linear-pedagogy-v4' && '4.0.0' || github.ref_name == 'duolingo-learning-path' && '3.0.0' || github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }} · compilación ${{ github.run_number }}
           prerelease: true
           make_latest: false
           generate_release_notes: true

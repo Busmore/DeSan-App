@@ -70,7 +70,7 @@ export default async function handler(req, res) {
 
   const payload = {
     contents: [{ parts: [{ text: prompt }] }],
-    systemInstruction: { parts: [{ text: SYSTEM_GUARD + (customInstruction ? ' Instrucción de esta actividad: ' + customInstruction : '') }] },
+    systemInstruction: { parts: [{ text: (customInstruction ? ' Instrucción de esta actividad: ' + customInstruction : '') + ' ' + SYSTEM_GUARD }] },
     generationConfig: { temperature: 0.35, maxOutputTokens: 1200 }
   };
   if (schema) {

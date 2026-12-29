@@ -233,6 +233,7 @@
           const ordered = Array(questions.length);
           questions.forEach((question, i) => { ordered[question.originalIndex] = question.optionMap[session.answers[i]]; });
           const result = course.evaluateUnit(session.level, session.unitIndex, ordered);
+          if (result.passed && typeof window.markLearningActivity === 'function') window.markLearningActivity();
           const wasCompleted = Boolean(progress.units[session.level]?.[session.unitIndex]);
           progress = course.recordUnit(progress, result); appState.courseProgress = progress;
           let earnedXP = 0;
@@ -312,6 +313,7 @@
         const orderedAnswers = Array(questions.length);
         questions.forEach((question, i) => { orderedAnswers[question.originalIndex] = question.optionMap[session.answers[i]]; });
         const result = course.evaluateExam(session.level, orderedAnswers);
+        if (typeof window.markLearningActivity === 'function') window.markLearningActivity();
         progress = course.recordExam(progress, result);
         appState.courseProgress = progress; save();
         if (result.passed && typeof onLevelPassed === 'function') onLevelPassed(result.level);

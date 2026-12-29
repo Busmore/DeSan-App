@@ -193,15 +193,25 @@
         'Umlauts y letra ß':['🗣️','Reconoces sonidos propios del alemán'],
         'Combina sonidos y lee tus primeras palabras':['📖','Lees tus primeras palabras']
       };
-      const scene = sceneByUnit[lesson.title] || ['🌍','Usas el alemán en una situación real'];
+      const sceneByLevel = {
+        PRE_A1:[['🔤','Descubres las letras'],['🎧','Entrenas el oído'],['🗣️','Dominas sonidos nuevos'],['📖','Lees tus primeras palabras']],
+        A1:[['👋','Conoces a alguien'],['🏡','Hablas de tu familia'],['⏰','Organizas tu día'],['🍽️','Pides comida y preguntas direcciones']],
+        A2:[['🧳','Cuentas un viaje'],['🏠','Encuentras alojamiento'],['🚆','Te mueves por la ciudad'],['🩺','Resuelves una situación cotidiana']],
+        B1:[['✈️','Viajas por tu cuenta'],['🏥','Explicas un problema y buscas ayuda'],['🎓','Participas en clase'],['💼','Resuelves una situación laboral']],
+        B2:[['📰','Debates noticias y actualidad'],['🤝','Negocias y llegas a acuerdos'],['🏢','Te desenvuelves en el trabajo'],['🎤','Presentas una idea con claridad']],
+        C1:[['⚖️','Argumentas con precisión'],['📊','Analizas información compleja'],['🧠','Matizas opiniones'],['📝','Redactas textos formales']],
+        C2:[['🎭','Interpretas ironía y matices'],['🏛️','Debates temas especializados'],['📚','Comprendes registros literarios'],['🌐','Te comunicas con naturalidad']]
+      };
+      const scene = sceneByUnit[lesson.title] || sceneByLevel[session.level]?.[session.unitIndex] || ['🌍','Usas el alemán en una situación real'];
       const scenario = $('section', 'rounded-2xl border border-sky-400/20 bg-sky-400/5 p-4 sm:p-5 space-y-3');
       scenario.append($('div', 'text-xs font-bold tracking-widest text-sky-500', 'ALEMÁN EN LA VIDA REAL'));
-      const sceneHead = $('div', 'flex items-center gap-3');
-      sceneHead.append($('div', 'text-4xl rounded-2xl bg-surface2 p-3', scene[0]));
-      const sceneCopy = $('div', 'min-w-0');
-      sceneCopy.append($('div', 'font-bold text-base', scene[1]));
-      sceneCopy.append($('p', 'text-xs text-muted mt-1', 'Aprende a resolver esta situación paso a paso.'));
-      sceneHead.append(sceneCopy); scenario.append(sceneHead);
+      const sceneHead = $('div', 'scene-art');
+      const sceneCopy = $('div', 'min-w-0 space-y-2');
+      sceneCopy.append($('div', 'scene-caption', session.level + ' · ESCENARIO'));
+      sceneCopy.append($('div', 'font-extrabold text-lg text-white leading-tight', scene[1]));
+      sceneCopy.append($('p', 'text-xs text-white/75', 'Aprende, practica y resuelve la situación.'));
+      sceneHead.append(sceneCopy, $('div', 'scene-emoji', scene[0]));
+      scenario.append(sceneHead);
       if (extension?.vocabulary?.length) {
         scenario.append($('div', 'text-xs font-semibold text-muted', 'PALABRAS QUE NECESITAS'));
         const vocabGrid = $('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');

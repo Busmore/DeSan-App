@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS, EXAMS, UNIT_LESSONS, PASS_THRESHOLD, isLevelUnlocked, normalizeCourseProgress, normalizeUnitProgress, evaluateExam, recordExam, evaluateUnit, recordUnit, areUnitsComplete, isUnitUnlocked, shuffleAssessment } from '../src/course-engine.js';
+import { LEVELS, EXAMS, UNIT_LESSONS, PASS_THRESHOLD, isLevelUnlocked, normalizeCourseProgress, normalizeUnitProgress, evaluateExam, recordExam, evaluateUnit, recordUnit, areUnitsComplete, isUnitUnlocked, shuffleAssessment, LESSON_EXTENSIONS } from '../src/course-engine.js';
 
 test('course contains the six CEFR levels in the correct order',()=>{
  assert.deepEqual(LEVELS.map(x=>x.id),['A1','A2','B1','B2','C1','C2']);
@@ -111,4 +111,14 @@ test('completed unit progress survives serialization and reload',()=>{
  assert.equal(restored.units.A1[0],true);
  assert.equal(isUnitUnlocked('A1',1,restored),true);
  assert.equal(restored.units.A1[1],false);
+});
+
+test('A1 lessons include contextual vocabulary, dialogue and communicative production tasks',()=>{
+ assert.equal(LESSON_EXTENSIONS.A1.length,4);
+ for(const lesson of LESSON_EXTENSIONS.A1){
+  assert.ok(lesson.vocabulary.length>=8);
+  assert.ok(lesson.dialogue.length>=4);
+  assert.ok(lesson.task.length>30);
+  assert.ok(lesson.selfCheck.length>=3);
+ }
 });

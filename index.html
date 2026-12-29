@@ -239,6 +239,43 @@
       html[data-theme="dark"] .card-panel { border-radius: 1.4rem; }
       .scene-art { min-height: 118px; }
     }
+
+    /* DeSan · Guided learning route */
+    .learning-route-shell { max-width: 760px; margin-inline: auto; }
+    .route-heading { padding: .35rem .15rem .2rem; }
+    .route-eyebrow { color: #9ca9c8; font-size: .66rem; font-weight: 850; letter-spacing: .16em; }
+    .route-summary { display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; margin-top:.9rem; }
+    .route-summary-count,.route-summary-xp { display:inline-flex; align-items:center; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.055); color:#dce3f6; border-radius:999px; padding:.4rem .75rem; font-size:.72rem; font-weight:700; }
+    .route-summary-xp { color:#f4d58b; }
+    .route-level-card { border:1px solid rgba(255,255,255,.12); border-radius:1.55rem; padding:1.2rem; background:linear-gradient(135deg,rgba(91,111,255,.22),rgba(147,92,224,.15) 58%,rgba(255,255,255,.035)); box-shadow:inset 0 1px 0 rgba(255,255,255,.08); }
+    .route-level-code { border-radius:999px; padding:.4rem .65rem; background:rgba(255,255,255,.1); color:#e7eaff; font-size:.65rem; font-weight:800; white-space:nowrap; }
+    .route-progress-track { height:7px; overflow:hidden; border-radius:999px; background:rgba(255,255,255,.11); }
+    .route-progress-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#55d6b0,#a2f0b8); transition:width .3s ease; }
+    .learning-path { position:relative; display:flex; flex-direction:column; align-items:stretch; padding:1.3rem 0 1.4rem; }
+    .learning-path::before { content:""; position:absolute; z-index:0; top:2rem; bottom:2.4rem; left:50%; width:5px; transform:translateX(-50%); border-radius:99px; background:repeating-linear-gradient(to bottom,rgba(153,166,202,.34) 0 12px,transparent 12px 20px); }
+    .path-row { position:relative; z-index:1; display:flex; justify-content:center; min-height:126px; }
+    .path-node-wrap { width:150px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+    .path-node { width:76px; height:76px; border-radius:50%; display:grid; place-items:center; border:5px solid rgba(255,255,255,.17); box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.2); color:#071b17; }
+    .path-node.is-current { background:linear-gradient(145deg,#8cf0c2,#39c99b); border-color:#c7ffe5; box-shadow:0 0 0 8px rgba(67,211,157,.12),0 10px 26px rgba(40,200,146,.28); animation:pathPulse 2.2s ease-in-out infinite; }
+    .path-node.is-complete { background:linear-gradient(145deg,#83e6bd,#36b985); border-color:rgba(255,255,255,.55); }
+    .path-node.is-locked { background:linear-gradient(145deg,#394154,#252d3d); color:#aab4c8; border-color:rgba(255,255,255,.08); box-shadow:none; }
+    .path-node:disabled { cursor:not-allowed; }
+    .path-node-icon { font-size:1.65rem; font-weight:950; line-height:1; }
+    .path-node-label { max-width:145px; margin-top:.55rem; color:#e3e8f4; font-size:.77rem; line-height:1.25; font-weight:750; }
+    .path-node-label.is-current-label { color:#a8f2d0; }
+    .path-node-status { margin-top:.25rem; color:#8f9bb4; font-size:.55rem; font-weight:850; letter-spacing:.1em; }
+    .route-exam-card { display:flex; align-items:center; gap:.8rem; padding:1rem; border:1px solid rgba(255,255,255,.1); border-radius:1.25rem; background:rgba(255,255,255,.045); }
+    .route-exam-icon { width:48px; height:48px; display:grid; place-items:center; flex:none; border-radius:1rem; background:rgba(255,255,255,.08); font-size:1.5rem; }
+    .route-finish-card { padding:1.2rem; border-radius:1.25rem; background:linear-gradient(120deg,rgba(64,202,151,.2),rgba(99,129,255,.16)); border:1px solid rgba(120,232,190,.25); text-align:center; font-weight:800; }
+    @keyframes pathPulse { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+    @media (max-width:640px) {
+      .route-level-card { padding:1rem; border-radius:1.3rem; }
+      .path-row { min-height:116px; }
+      .path-node { width:68px; height:68px; }
+      .path-node-wrap { width:138px; }
+      .path-node-label { font-size:.72rem; }
+      .learning-path::before { width:4px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       html[data-theme="dark"] button:not(:disabled), html[data-theme="dark"] .view-enter { transition: none; animation: none; }
     }

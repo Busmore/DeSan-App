@@ -6,6 +6,14 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
+  const speakGerman = (text) => {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'de-DE';
+    utterance.rate = 0.88;
+    window.speechSynthesis.speak(utterance);
+  };
   const button = (label, cls, action) => {
     const node = $('button', cls, label);
     node.type = 'button';
@@ -86,7 +94,11 @@
       panel.append($('h3', 'font-bold', 'Ejemplos'));
       lesson.examples.forEach(pair => {
         const example = $('div', 'card-soft p-3');
-        example.append($('div', 'font-semibold text-sm', pair[0]), $('div', 'text-xs text-muted mt-1', pair[1]));
+        const exampleText = $('div', 'font-semibold text-sm', pair[0]);
+        const translation = $('div', 'text-xs text-muted mt-1', pair[1]);
+        const exampleHead = $('div', 'flex items-center justify-between gap-2');
+        exampleHead.append(exampleText, button('🔊 Escuchar', 'text-xs text-gold shrink-0', () => speakGerman(pair[0])));
+        example.append(exampleHead, translation);
         panel.append(example);
       });
       if (session.questionIndex < 0) {

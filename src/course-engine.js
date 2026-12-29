@@ -105,7 +105,7 @@ export function normalizeCourseProgress(progress = {}) {
  const passed = {};
  for (const level of LEVELS) passed[level.id] = progress.passed?.[level.id] === true;
  for (let i=1;i<LEVELS.length;i++) if (!passed[LEVELS[i-1].id]) passed[LEVELS[i].id]=false;
- return {passed, attempts, units: normalizeUnitProgress({units:progress.units}).units};
+ return {passed, attempts};
 }
 export function isLevelUnlocked(levelId, progress = {}) {
  const p=normalizeCourseProgress(progress), i=LEVELS.findIndex(x=>x.id===levelId);

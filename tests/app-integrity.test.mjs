@@ -167,3 +167,10 @@ test('AI endpoint build config never embeds an API secret', async () => {
   assert.match(builder, /window\.DeSanAI/);
   assert.doesNotMatch(builder, /GEMINI_API_KEY/);
 });
+
+test('beginner practice gives immediate explanations and first-time learning points', () => {
+  assert.match(courseUi, /¡Muy bien!/);
+  assert.match(courseUi, /Casi\. Aprende de este intento/);
+  assert.match(courseUi, /if \(result\.passed && !wasCompleted\) appState\.courseXP/);
+  assert.match(html, /courseXP: 0/);
+});

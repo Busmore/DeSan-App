@@ -178,6 +178,66 @@
       }
       panel.append(teaching);
 
+      // Contextual learning: turn each lesson into a real-life scene, not only a quiz.
+      const sceneByUnit = {
+        'Saludos y presentación':['👋','Conoces a alguien por primera vez'],
+        'Datos personales y familia':['🏡','Hablas de ti y de tu familia'],
+        'Números, hora y rutina':['⏰','Organizas un día normal'],
+        'Comida, compras y direcciones':['🍽️','Pides algo y preguntas cómo llegar'],
+        'Pasado y experiencias':['🧳','Cuentas lo que hiciste en un viaje'],
+        'Vivienda y entorno':['🏠','Buscas y describes un alojamiento'],
+        'Viajes y servicios':['🚆','Resuelves una situación en una estación'],
+        'Salud, planes y comparaciones':['🩺','Explicas cómo te sientes y haces planes'],
+        'El alfabeto alemán':['🔤','Exploras las letras del alemán'],
+        'Vocales y sonidos básicos':['🎧','Entrenas el oído con sonidos básicos'],
+        'Umlauts y letra ß':['🗣️','Reconoces sonidos propios del alemán'],
+        'Combina sonidos y lee tus primeras palabras':['📖','Lees tus primeras palabras']
+      };
+      const scene = sceneByUnit[lesson.title] || ['🌍','Usas el alemán en una situación real'];
+      const scenario = $('section', 'rounded-2xl border border-sky-400/20 bg-sky-400/5 p-4 sm:p-5 space-y-3');
+      scenario.append($('div', 'text-xs font-bold tracking-widest text-sky-500', 'ALEMÁN EN LA VIDA REAL'));
+      const sceneHead = $('div', 'flex items-center gap-3');
+      sceneHead.append($('div', 'text-4xl rounded-2xl bg-surface2 p-3', scene[0]));
+      const sceneCopy = $('div', 'min-w-0');
+      sceneCopy.append($('div', 'font-bold text-base', scene[1]));
+      sceneCopy.append($('p', 'text-xs text-muted mt-1', 'Aprende a resolver esta situación paso a paso.'));
+      sceneHead.append(sceneCopy); scenario.append(sceneHead);
+      if (extension?.vocabulary?.length) {
+        scenario.append($('div', 'text-xs font-semibold text-muted', 'PALABRAS QUE NECESITAS'));
+        const vocabGrid = $('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
+        extension.vocabulary.forEach(([de, es]) => {
+          const tile = $('div', 'rounded-xl bg-surface2 border border-borderc p-2.5');
+          tile.append($('div', 'font-de font-bold text-sm', de));
+          tile.append($('div', 'text-xs text-muted mt-1', es));
+          tile.append(button('🔊 Escuchar', 'text-[11px] text-gold mt-2', () => speakGerman(de)));
+          vocabGrid.append(tile);
+        });
+        scenario.append(vocabGrid);
+      }
+      if (extension?.dialogue?.length) {
+        scenario.append($('div', 'text-xs font-semibold text-muted', 'CONVERSACIÓN GUIADA'));
+        const dialogueBox = $('div', 'space-y-2');
+        extension.dialogue.forEach(([speaker, line], lineIndex) => {
+          const bubble = $('div', 'rounded-xl p-3 ' + (lineIndex % 2 ? 'bg-surface2 ml-4' : 'bg-gold/10 mr-4'));
+          bubble.append($('div', 'text-[10px] font-bold text-muted mb-1', speaker));
+          const lineRow = $('div', 'flex items-start justify-between gap-2');
+          lineRow.append($('p', 'font-de text-sm leading-relaxed', line));
+          const play = button('🔊', 'btn-ghost px-2 py-1 text-xs shrink-0', () => speakGerman(line), 'Escuchar diálogo');
+          play.disabled = !speechAvailable; lineRow.append(play); bubble.append(lineRow); dialogueBox.append(bubble);
+        });
+        scenario.append(dialogueBox);
+      }
+      if (extension?.task) {
+        scenario.append($('div', 'rounded-xl bg-surface2 border border-borderc p-3 space-y-1'));
+        const taskBox = scenario.lastChild;
+        taskBox.append($('div', 'text-xs font-bold text-gold', 'TU MISIÓN'));
+        taskBox.append($('p', 'text-sm leading-relaxed', extension.task));
+        if (extension.selfCheck?.length) {
+          extension.selfCheck.forEach(item => taskBox.append($('p', 'text-xs text-muted', '• ' + item)));
+        }
+      }
+      panel.append(scenario);
+
       panel.append($('div', 'rounded-2xl bg-surface2/70 border border-borderc p-4 space-y-2'));
       const challenge = panel.lastChild;
       challenge.append($('div', 'text-xs text-muted', mode === 'listen'

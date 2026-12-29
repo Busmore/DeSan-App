@@ -121,7 +121,7 @@ export function evaluateExam(levelId, answers) {
  return {level:levelId,correct,total:questions.length,score,passed:score>=PASS_THRESHOLD,skills,feedback:questions.map((q,i)=>({skill:q.skill,correct:Number(answers[i])===q.correct,expected:q.a[q.correct],why:q.why}))};
 }
 export function recordExam(progress, result) {
- const next=normalizeCourseProgress(progress);
+ const next=normalizeUnitProgress(progress);
  if (!result || !LEVELS.some(level => level.id === result.level)) throw new RangeError('Nivel no válido');
  if (!isLevelUnlocked(result.level, next)) throw new Error('Debes aprobar el nivel anterior');
  if (!areUnitsComplete(result.level,next)) throw new Error('Debes completar todas las unidades del nivel');

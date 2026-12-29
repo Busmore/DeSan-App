@@ -9,7 +9,7 @@ test('service worker pre-caches all critical local app assets', () => {
   for (const asset of ['./index.html', './manifest.json', './vendor/fsrs-adapter.js', './vendor/course-engine.js', './vendor/tts-adapter.js', './brand-mark.svg', './course-ui.js', './vendor/tailwind.css']) {
     assert.ok(sw.includes(asset), 'Missing offline asset: ' + asset);
   }
-  assert.match(sw, /desan-pwa-v14/);
+  assert.match(sw, /desan-pwa-v15/);
 });
 
 test('Android web packaging includes the course UI and engine',()=>{

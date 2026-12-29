@@ -244,6 +244,26 @@ test('new learners must pass foundations before A1 while existing learners retai
   assert.doesNotMatch(courseEngine, /hadLegacyProgress/);
 });
 
+test('learner flow offers a direct next mission and next level after mastery', () => {
+  assert.match(courseUi, /Continuar automáticamente · Siguiente unidad/);
+  assert.match(courseUi, /Ir a la evaluación del nivel/);
+  assert.match(courseUi, /¡Siguiente nivel! Empezar/);
+  assert.match(courseUi, /completed \/ course\.LEVELS\.length/);
+  assert.doesNotMatch(courseUi, /completed \/ 6/);
+});
+test('premium visual course interface includes glass surfaces and responsive illustrated scenes', () => {
+  assert.match(html, /premium iOS glass interfaces/);
+  assert.match(html, /\.scene-art/);
+  assert.match(courseUi, /scene-art/);
+  assert.match(courseUi, /sceneByLevel/);
+});
+test('Android release workflow deliberately skips emulator smoke tests', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/android-build.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(workflow, /connectedAndroidTest|smoke.?test|emulator.*test/i);
+  assert.match(workflow, /npm test/);
+  assert.match(workflow, /Build debug APK/);
+});
+
 test('real-life missions show visual scenes, vocabulary, guided dialogues and learner tasks', () => {
   assert.match(courseUi, /ALEMÁN EN LA VIDA REAL/);
   assert.match(courseUi, /sceneByUnit/);

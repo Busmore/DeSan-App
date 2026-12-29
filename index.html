@@ -882,7 +882,7 @@
         return {
           ...def,
           ...parsed,
-          activeView: parsed.onboardingV2 ? (parsed.activeView || 'course') : 'course',
+          activeView: parsed.onboardingV2 && parsed.activeView !== 'tutor' ? (parsed.activeView || 'course') : 'course',
           onboardingV2: true,
           cards: mergedCards,
           fossils: Array.isArray(parsed.fossils) ? parsed.fossils : def.fossils,
@@ -1189,8 +1189,8 @@
       const active = state.activeView;
       const dNav = document.getElementById('desktopNav');
       if (dNav) {
-        const primary = NAV_ITEMS.filter(item => ['dashboard', 'course', 'tutor'].includes(item.id));
-        const advanced = NAV_ITEMS.filter(item => !['dashboard', 'course', 'tutor'].includes(item.id));
+        const primary = NAV_ITEMS.filter(item => ['dashboard', 'course'].includes(item.id));
+        const advanced = NAV_ITEMS.filter(item => !['dashboard', 'course'].includes(item.id));
         const renderItem = item => {
           const isA = item.id === active;
           return `<button onclick="setView('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${isA ? 'bg-gold/15 text-gold border border-gold/30 shadow-sm' : 'text-muted hover:text-textmain hover:bg-surface2/80 border border-transparent'}">
@@ -1259,7 +1259,6 @@
 
     function setView(id) {
       clearRenderPools();
-      if (id !== 'tutor' && improvTimerHandle) { clearInterval(improvTimerHandle); improvTimerHandle = null; improvRunning = false; }
       state.activeView = id;
       saveState();
       renderNav();

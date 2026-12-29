@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - desan-android
+      - pedagogical-v2
     paths:
       - 'index.html'
       - 'api/**'
@@ -91,7 +92,7 @@ jobs:
   publish:
     name: Publish public Android APK
     needs: build
-    if: github.ref == 'refs/heads/desan-android'
+    if: github.ref == 'refs/heads/desan-android' || github.ref == 'refs/heads/pedagogical-v2'
     runs-on: ubuntu-24.04
     steps:
       - name: Download built APK
@@ -106,15 +107,15 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-android.${{ github.run_number }}
-          name: DeSan Android — compilación pública ${{ github.run_number }}
+          tag_name: v${{ github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }}-android.${{ github.run_number }}
+          name: DeSan Android — versión ${{ github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }} · compilación ${{ github.run_number }}
           prerelease: true
           make_latest: false
           generate_release_notes: true
           body: |
             **DeSan — Aprende alemán**
 
-            APK Android público para instalar y probar DeSan. Conserva el logotipo original y los iconos generados desde la marca oficial.
+            APK Android público para instalar y probar DeSan. Conserva el logotipo original y los iconos generados desde la marca oficial. Esta compilación pertenece a la rama pedagógica v2 cuando el tag comienza por v2.0.0.
 
             **Instalación:** descarga `DeSan.apk`, abre el archivo en Android y autoriza la instalación desde esa fuente si el sistema lo solicita.
 

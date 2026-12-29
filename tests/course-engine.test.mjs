@@ -32,3 +32,18 @@ test('exam evaluation rejects incomplete or unknown submissions',()=>{
  assert.throws(()=>evaluateExam('A1',[0]),TypeError);
  assert.throws(()=>evaluateExam('D1',[]),RangeError);
 });
+
+test('a forged or premature A2 result cannot bypass the A1 prerequisite',()=>{
+ const a2=evaluateExam('A2',EXAMS.A2.map(q=>q.correct));
+ assert.throws(()=>recordExam({},a2),/nivel anterior/);
+});
+test('all six levels have a pass path and unlock only the immediate next level',()=>{
+ let progress={};
+ for(let i=0;i<LEVELS.length;i++){
+  const level=LEVELS[i];
+  const result=evaluateExam(level.id,EXAMS[level.id].map(q=>q.correct));
+  progress=recordExam(progress,result);
+  if(i<LEVELS.length-1) assert.equal(isLevelUnlocked(LEVELS[i+1].id,progress),true);
+ }
+ assert.equal(LEVELS.every(level=>progress.passed[level.id]),true);
+});

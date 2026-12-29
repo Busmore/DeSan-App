@@ -156,7 +156,9 @@ test('server-side tutor proxy protects Gemini credentials and requires distribut
   assert.match(api, /slidingWindow\(20, '1 m'\)/);
   assert.match(api, /DESAN_ALLOWED_ORIGINS/);
   assert.doesNotMatch(api, /AIza[0-9A-Za-z_-]{20,}/);
-  assert.match(api, /MAX_OUTPUT|1200/);
+  assert.match(api, /maxOutputTokens: 1200/);
+  assert.doesNotMatch(api, /Santiago|Mecatrónica|Bundesliga/);
+  assert.doesNotThrow(() => transformSync(api, { loader: 'js', target: 'es2022', format: 'esm' }));
 });
 
 test('AI endpoint build config never embeds an API secret', async () => {

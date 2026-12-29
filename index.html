@@ -1300,6 +1300,28 @@
       if (SAFE_CARDS[key]) addCardToFSRS(SAFE_CARDS[key]);
     }
 
+    function syncUnlockedCourseCards() {
+      if (!window.DeSanCourse || !Array.isArray(state?.cards)) return 0;
+      const progress = window.DeSanCourse.normalizeCourseProgress(state.courseProgress || {});
+      const unlockedLevels = window.DeSanCourse.LEVELS
+        .filter(level => window.DeSanCourse.isLevelUnlocked(level.id, progress))
+        .map(level => level.id);
+      const existing = new Set(state.cards.map(card => card.id));
+      const additions = INITIAL_CARDS
+        .filter(card => unlockedLevels.includes(card.lvl) && !existing.has(card.id))
+        .map(card => ({ ...card, s: 0, d: 5, reps: 0, lapses: 0, due: Date.now() }));
+      if (additions.length) state.cards.push(...additions);
+      return additions.length;
+    }
+
+    function unlockCourseCards(completedLevel) {
+      const added = syncUnlockedCourseCards();
+      if (added) {
+        saveState();
+        showToast('¡Nivel ' + completedLevel + ' superado! Desbloqueaste nuevo vocabulario para repasar.', 'ok');
+      }
+    }
+
     /* -----------------------------------------------------------
        12. NAVEGACIÓN & HUD GLOBAL
     ------------------------------------------------------------ */
@@ -1389,7 +1411,7 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
 
       if (id === 'dashboard') renderDashboard(main);
-      else if (id === 'course') window.renderDeSanCourse(main, state, saveState);
+      else if (id === 'course') window.renderDeSanCourse(main, state, saveState, unlockCourseCards);
       else if (id === 'fsrs') renderFSRS(main);
       else if (id === 'phonetics') renderPhonetics(main);
       else if (id === 'grammar') renderGrammar(main);
@@ -3088,6 +3110,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       state = loadState();
+      syncUnlockedCourseCards();
       const splash = document.getElementById('desanSplash');
       if (splash) window.setTimeout(() => splash.classList.add('is-leaving'), 1850);
       applyTheme(state.theme || 'dark');

@@ -8,6 +8,7 @@ on:
       - desan-android
       - pedagogical-v2
       - duolingo-learning-path
+      - linear-pedagogy-v4
     paths:
       - 'index.html'
       - 'api/**'
@@ -93,7 +94,7 @@ jobs:
   publish:
     name: Publish public Android APK
     needs: build
-    if: github.ref == 'refs/heads/desan-android' || github.ref == 'refs/heads/pedagogical-v2' || github.ref == 'refs/heads/duolingo-learning-path'
+    if: github.ref == 'refs/heads/desan-android' || github.ref == 'refs/heads/pedagogical-v2' || github.ref == 'refs/heads/duolingo-learning-path' || github.ref == 'refs/heads/linear-pedagogy-v4'
     runs-on: ubuntu-24.04
     steps:
       - name: Download built APK
@@ -108,7 +109,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.ref_name == 'duolingo-learning-path' && '3.0.0' || github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }}-android.${{ github.run_number }}
+          tag_name: v${{ github.ref_name == 'linear-pedagogy-v4' && '4.0.0' || github.ref_name == 'duolingo-learning-path' && '3.0.0' || github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }}-android.${{ github.run_number }}
           name: DeSan Android — versión ${{ github.ref_name == 'duolingo-learning-path' && '3.0.0' || github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }} · compilación ${{ github.run_number }}
           prerelease: true
           make_latest: false
@@ -116,7 +117,7 @@ jobs:
           body: |
             **DeSan — Aprende alemán**
 
-            APK Android público para instalar y probar DeSan. Conserva el logotipo original y los iconos generados desde la marca oficial. Esta compilación corresponde a la ruta de aprendizaje visual DeSan.
+            APK Android público para instalar y probar DeSan. Conserva el logotipo original y los iconos generados desde la marca oficial. Esta compilación corresponde a la ruta lineal y guiada de aprendizaje DeSan.
 
             **Instalación:** descarga `DeSan.apk`, abre el archivo en Android y autoriza la instalación desde esa fuente si el sistema lo solicita.
 

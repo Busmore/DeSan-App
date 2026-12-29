@@ -2510,7 +2510,7 @@
               ${umlautBar('tutorInput')}
               <div class="flex gap-2">
                 <button onclick="tutorVoiceInput()" class="btn-ghost px-3 py-2.5 text-sm shrink-0" title="Hablar en alemán">🎤</button>
-                <input id="tutorInput" type="text" onkeydown="if(event.key==='Enter')sendTutorMsg()" placeholder="Escribe en alemán o pregunta en español..." class="flex-1 bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold" />
+                <input id="tutorInput" type="text" onkeydown="if(event.key==='Enter')sendTutorMsg()" placeholder="Escribe una frase corta en alemán o español..." maxlength="1000" class="flex-1 bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold" />
                 <button id="tutorSendBtn" onclick="sendTutorMsg()" class="btn-primary px-4 py-2.5 text-xs shrink-0">Enviar</button>
               </div>
             </div>
@@ -2565,12 +2565,19 @@
       const btn = document.getElementById('tutorSendBtn');
       const msg = inp?.value.trim();
       if (!msg) return;
+      if (msg.length > 1000) { showToast('Escribe un mensaje de máximo 1000 caracteres.', 'err'); return; }
       const sc = TUTOR_SCENARIOS.find(x => x.id === activeScenarioId);
       state.tutorMessages.push({ role: 'user', scenario: sc.id, text: msg });
       saveState();
       renderTutorChat(document.getElementById('tutorBody'));
       const btnNow = document.getElementById('tutorSendBtn');
       if (btnNow) { btnNow.disabled = true; btnNow.textContent = '...'; }
+      const conversationContext = state.tutorMessages
+        .filter(item => item.scenario === sc.id)
+        .slice(-8)
+        .map(item => item.role === 'user' ? 'Estudiante: ' + (item.text || '') : 'Tutor: ' + (item.reply || ''))
+        .join('\n')
+        .slice(-5000);
 
       try {
         const schema = {
@@ -2585,7 +2592,7 @@
           required: ['reply', 'correction', 'nativeUpgrade']
         };
         const res = await callGemini(
-          `Escenario: ${sc.name} (Registro: ${sc.reg}). Nivel de aprendizaje del estudiante: ${getCurrentLearningLevel()}. El estudiante hispanohablante dijo: "${msg}". Responde EN PERSONAJE en "reply" con alemán real y adecuado a su nivel. Para A1/A2 usa frases cortas, vocabulario frecuente y una sola idea nueva cada vez; no uses modismos avanzados ni explicaciones largas. En "correction" explica en español, con una frase sencilla, cualquier error real de casos/V2/género/ortografía (o "" si está correcto). Si hubo un error útil para recordar, rellena "fossilWrong" y "fossilRight". En "nativeUpgrade" ofrece una versión natural del mismo nivel, sin complicar la frase. Termina reply con una pregunta breve que invite a practicar.`,
+          `Escenario: ${sc.name} (Registro: ${sc.reg}). Nivel de aprendizaje del estudiante: ${getCurrentLearningLevel()}. Contexto reciente de esta conversación:\n${conversationContext}\nResponde al último mensaje del estudiante en este contexto. El estudiante hispanohablante dijo: "${msg}". Responde EN PERSONAJE en "reply" con alemán real y adecuado a su nivel. Para A1/A2 usa frases cortas, vocabulario frecuente y una sola idea nueva cada vez; no uses modismos avanzados ni explicaciones largas. En "correction" explica en español, con una frase sencilla, cualquier error real de casos/V2/género/ortografía (o "" si está correcto). Si hubo un error útil para recordar, rellena "fossilWrong" y "fossilRight". En "nativeUpgrade" ofrece una versión natural del mismo nivel, sin complicar la frase. Termina reply con una pregunta breve que invite a practicar.`,
           'Eres el tutor personal de DeSan para aprender alemán desde cero. Habla con calidez, paciencia y claridad, como un buen profesor que acompaña a un niño o a un adulto principiante sin infantilizarlo. Ajusta siempre la dificultad al nivel actual del curso. A1/A2: frases cortas, vocabulario de alta frecuencia, una corrección por turno y una pregunta sencilla; no abrumes con gramática técnica. B1 en adelante: aumenta gradualmente la naturalidad y complejidad. Prioriza alemán estándar contemporáneo; distingue variantes aceptadas, registros formales, coloquiales y regionales. Corrige solo errores reales. Nunca inventes reglas, citas, etimologías ni datos de pronunciación. Si hay ambigüedad, pregunta antes de corregir. No te presentes como examinador oficial ni atribuyas certificaciones. En reply usa alemán claro y natural; en correction explica en español con un ejemplo mínimo.',
           schema
         );

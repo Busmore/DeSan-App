@@ -52,60 +52,90 @@
     let showAllLevels = false;
     const draw = () => {
       root.replaceChildren();
-      const wrap = $('div', 'space-y-5');
-      const hero = $('section', 'card-panel p-5 sm:p-7 space-y-3');
-      hero.append($('div', 'badge bg-gold/15 text-gold border border-gold/30', 'Tu aventura con el alemán'));
-      hero.append($('h2', 'font-de font-extrabold text-2xl sm:text-3xl', '¡Vamos paso a paso!'));
-      hero.append($('p', 'text-sm text-muted leading-relaxed', 'Aprende con lecciones cortas, escucha cómo suenan las palabras y practica jugando. Empiezas por lo más sencillo y avanzas cuando estés preparado.'));
-      const completed = course.LEVELS.filter(level => progress.passed[level.id]).length;
-      hero.append($('div', 'text-xs text-muted', completed + ' de ' + course.LEVELS.length + ' etapas aprobadas'));
-      hero.append($('div', 'badge bg-gold/15 text-gold border border-gold/30', '★ ' + (appState.courseXP || 0) + ' puntos DeSan'));
-      const track = $('div', 'h-2 rounded-full bg-surface2 overflow-hidden');
-      const fill = $('div', 'h-full bg-emerald rounded-full');
-      fill.style.width = (completed / course.LEVELS.length * 100) + '%';
-      track.append(fill); hero.append(track); wrap.append(hero);
+      const wrap = $('div', 'learning-route-shell space-y-5');
+      const completedLevels = course.LEVELS.filter(level => progress.passed[level.id]).length;
       const currentLevel = course.LEVELS.find(level => course.isLevelUnlocked(level.id, progress) && !progress.passed[level.id]) || course.LEVELS[course.LEVELS.length - 1];
-      wrap.append(button(showAllLevels ? 'Ocultar otros niveles' : 'Ver todos los niveles', 'text-xs text-muted underline underline-offset-4 justify-self-center', () => { showAllLevels = !showAllLevels; draw(); }));
-      const levelsToShow = showAllLevels ? course.LEVELS : [currentLevel];
-      levelsToShow.forEach(level => {
-        const index = course.LEVELS.findIndex(item => item.id === level.id);
-        const unlocked = course.isLevelUnlocked(level.id, progress);
-        const passed = progress.passed[level.id];
-        const attempts = progress.attempts[level.id] || [];
-        const unitDone = progress.units[level.id];
-        const unitsComplete = course.areUnitsComplete(level.id, progress);
-        const card = $('section', 'card-panel p-4 sm:p-5 space-y-3');
-        if (!unlocked) card.style.opacity = '.62';
-        const head = $('div', 'flex items-start justify-between gap-3');
-        const info = $('div');
-        info.append($('div', 'text-xs font-mono text-gold', 'NIVEL ' + (index + 1)));
-        info.append($('h3', 'font-de font-bold text-xl', level.id + ' · ' + level.name));
-        info.append($('p', 'text-sm text-muted mt-1', level.goal));
-        head.append(info, $('span', 'badge ' + (passed ? 'bg-emerald/15 text-emerald' : unlocked ? 'bg-gold/15 text-gold' : 'bg-surface2 text-muted'), passed ? 'Aprobado' : unlocked ? 'Disponible' : 'Bloqueado'));
-        card.append(head);
-        const units = $('div', 'grid sm:grid-cols-1 gap-2');
-        level.units.forEach((unit, i) => {
-          const unitUnlocked = course.isUnitUnlocked(level.id, i, progress);
-          const item = button('', 'card-soft p-3 text-left text-sm flex items-center justify-between gap-3', () => startUnit(level.id, i));
-          const label = $('div');
-          label.append($('div', 'text-xs text-muted', 'Unidad ' + (i + 1)), $('div', 'font-semibold mt-1', unit));
-          item.append(label, $('span', 'text-xs ' + (unitDone[i] ? 'text-emerald' : unlocked ? 'text-gold' : 'text-muted'), unitDone[i] ? 'Completada ✓' : unitUnlocked ? 'Jugar misión →' : 'Bloqueada'));
-          item.disabled = !unitUnlocked;
-          units.append(item);
-        });
-        card.append(units);
-        const footer = $('div', 'flex flex-wrap items-center justify-between gap-2');
-        const last = attempts[attempts.length - 1];
-        footer.append($('span', 'text-xs text-muted', unitDone.filter(Boolean).length + '/4 unidades completadas · ' + (attempts.length ? 'Intentos de examen: ' + attempts.length + ' · Último: ' + last.score + '%' : course.EXAMS[level.id].length + ' preguntas finales')));
-        footer.append(button(passed ? 'Repetir prueba' : 'Prueba final', unlocked && unitsComplete ? 'btn-primary px-4 py-2.5 text-xs' : 'btn-ghost px-4 py-2.5 text-xs opacity-50', () => {
-          if (!unlocked || !unitsComplete) return;
-          session = { level: level.id, index: 0, questions: course.shuffleAssessment(course.EXAMS[level.id]), answers: Array(course.EXAMS[level.id].length).fill(null) };
-          drawExam();
-        }));
-        footer.lastChild.disabled = !unlocked || !unitsComplete;
-        card.append(footer); wrap.append(card);
+      const levelIndex = course.LEVELS.findIndex(level => level.id === currentLevel.id);
+      const unitDone = progress.units[currentLevel.id] || [];
+      const activeUnitIndex = unitDone.findIndex(done => !done);
+      const unitsComplete = course.areUnitsComplete(currentLevel.id, progress);
+      const nextUnitIndex = activeUnitIndex < 0 ? currentLevel.units.length - 1 : activeUnitIndex;
+      const attempts = progress.attempts[currentLevel.id] || [];
+      const lastAttempt = attempts[attempts.length - 1];
+
+      const heading = $('section', 'route-heading space-y-2');
+      heading.append($('div', 'route-eyebrow', 'TU CURSO DE ALEMÁN'));
+      heading.append($('h2', 'font-de font-extrabold text-3xl sm:text-4xl tracking-tight', 'Tu camino'));
+      heading.append($('p', 'text-sm text-muted leading-relaxed', 'Una lección a la vez. Completa cada paso y el siguiente se abrirá automáticamente.'));
+      const stats = $('div', 'route-summary');
+      stats.append($('span', 'route-summary-count', completedLevels + ' / ' + course.LEVELS.length + ' etapas'));
+      stats.append($('span', 'route-summary-xp', '★ ' + (appState.courseXP || 0) + ' XP'));
+      heading.append(stats);
+      wrap.append(heading);
+
+      const levelCard = $('section', 'route-level-card');
+      const levelTop = $('div', 'flex items-center justify-between gap-3');
+      const levelIdentity = $('div', 'min-w-0');
+      levelIdentity.append($('div', 'route-eyebrow', 'ETAPA ' + (levelIndex + 1) + ' DE ' + course.LEVELS.length));
+      levelIdentity.append($('h3', 'font-de font-extrabold text-2xl mt-1', currentLevel.name));
+      levelTop.append(levelIdentity, $('span', 'route-level-code', currentLevel.id.replace('_', ' ')));
+      levelCard.append(levelTop);
+      levelCard.append($('p', 'text-sm text-muted mt-2', currentLevel.goal));
+      const progressTrack = $('div', 'route-progress-track mt-4');
+      const progressFill = $('div', 'route-progress-fill');
+      progressFill.style.width = (unitDone.filter(Boolean).length / currentLevel.units.length * 100) + '%';
+      progressTrack.append(progressFill);
+      levelCard.append(progressTrack);
+      levelCard.append($('div', 'text-xs text-muted mt-2', unitDone.filter(Boolean).length + ' de ' + currentLevel.units.length + ' lecciones completadas'));
+      wrap.append(levelCard);
+
+      const routeTitle = $('div', 'flex items-center justify-between gap-3 pt-2');
+      routeTitle.append($('h3', 'font-bold text-lg', 'Sigue la ruta'));
+      routeTitle.append($('span', 'text-xs text-muted', 'Desbloqueo paso a paso'));
+      wrap.append(routeTitle);
+
+      const path = $('div', 'learning-path');
+      currentLevel.units.forEach((unit, i) => {
+        const done = Boolean(unitDone[i]);
+        const unlocked = course.isUnitUnlocked(currentLevel.id, i, progress);
+        const isCurrent = !done && unlocked;
+        const row = $('div', 'path-row');
+        const nodeWrap = $('div', 'path-node-wrap');
+        const node = button('', 'path-node ' + (done ? 'is-complete' : isCurrent ? 'is-current' : 'is-locked'), () => startUnit(currentLevel.id, i), (done ? 'Repasar' : 'Empezar') + ' lección ' + (i + 1) + ': ' + unit);
+        node.disabled = !unlocked;
+        if (isCurrent) node.setAttribute('aria-current', 'step');
+        node.append($('span', 'path-node-icon', done ? '✓' : isCurrent ? '▶' : '🔒'));
+        nodeWrap.append(node);
+        nodeWrap.append($('div', 'path-node-label ' + (isCurrent ? 'is-current-label' : ''), unit));
+        nodeWrap.append($('div', 'path-node-status', done ? 'COMPLETADA' : isCurrent ? 'SIGUIENTE LECCIÓN' : 'BLOQUEADA'));
+        nodeWrap.style.transform = 'translateX(' + (i % 2 === 0 ? '-42px' : '42px') + ')';
+        row.append(nodeWrap);
+        path.append(row);
       });
-      wrap.append($('p', 'text-xs text-muted leading-relaxed', 'Completa las cuatro unidades para habilitar la evaluación final. Las prácticas y evaluaciones son controles internos de progreso, no certificados oficiales. La evaluación integral deberá incluir escucha, habla, escritura e interacción además de lectura y gramática.'));
+      wrap.append(path);
+
+      const examCard = $('section', 'route-exam-card');
+      const examIcon = $('div', 'route-exam-icon', unitsComplete ? '🏆' : '🔒');
+      const examCopy = $('div', 'min-w-0 flex-1');
+      examCopy.append($('div', 'font-bold', 'Evaluación de etapa'));
+      examCopy.append($('p', 'text-xs text-muted mt-1', unitsComplete ? 'Has completado las lecciones. Demuestra lo que aprendiste.' : 'Se desbloquea al completar las cuatro lecciones.'));
+      examCard.append(examIcon, examCopy);
+      const examButton = button(unitsComplete ? 'Empezar' : 'Bloqueada', unitsComplete ? 'btn-primary px-4 py-3 text-xs shrink-0' : 'btn-ghost px-4 py-3 text-xs shrink-0 opacity-60', () => {
+        if (!unitsComplete) return;
+        session = { level: currentLevel.id, index: 0, questions: course.shuffleAssessment(course.EXAMS[currentLevel.id]), answers: Array(course.EXAMS[currentLevel.id].length).fill(null) };
+        drawExam();
+      });
+      examButton.disabled = !unitsComplete;
+      examCard.append(examButton);
+      wrap.append(examCard);
+
+      if (lastAttempt) {
+        wrap.append($('p', 'text-xs text-muted text-center', 'Última evaluación: ' + lastAttempt.score + '% · ' + (lastAttempt.passed ? 'Etapa superada' : 'Sigue practicando')));
+      }
+      if (progress.passed.C2) {
+        wrap.append($('section', 'route-finish-card', '¡Has completado el recorrido DeSan! Has llegado al final del nivel C2.'));
+      }
+      wrap.append($('p', 'text-xs text-muted text-center leading-relaxed', 'No tienes que elegir qué estudiar: sigue el camino de arriba hacia abajo. Cada lección prepara la siguiente.'));
       root.append(wrap);
     };
     const startUnit = (levelId, unitIndex) => {

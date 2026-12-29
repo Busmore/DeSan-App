@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS, EXAMS, UNIT_LESSONS, PASS_THRESHOLD, isLevelUnlocked, normalizeCourseProgress, normalizeUnitProgress, evaluateExam, recordExam, evaluateUnit, recordUnit, areUnitsComplete } from '../src/course-engine.js';
+import { LEVELS, EXAMS, UNIT_LESSONS, PASS_THRESHOLD, isLevelUnlocked, normalizeCourseProgress, normalizeUnitProgress, evaluateExam, recordExam, evaluateUnit, recordUnit, areUnitsComplete, isUnitUnlocked } from '../src/course-engine.js';
 
 test('course contains the six CEFR levels in the correct order',()=>{
  assert.deepEqual(LEVELS.map(x=>x.id),['A1','A2','B1','B2','C1','C2']);
@@ -81,4 +81,14 @@ test('unit practice requires at least two of three answers and failed attempts d
  const passed=evaluateUnit('A1',0,UNIT_LESSONS.A1[0].quiz.map(q=>q.correct));
  assert.equal(passed.passed,true);
  assert.equal(recordUnit(progress,passed).units.A1[0],true);
+});
+
+test('units unlock sequentially and cannot be completed out of order',()=>{
+ let progress=normalizeUnitProgress({});
+ assert.equal(isUnitUnlocked('A1',0,progress),true);
+ assert.equal(isUnitUnlocked('A1',1,progress),false);
+ assert.throws(()=>recordUnit(progress,evaluateUnit('A1',1,UNIT_LESSONS.A1[1].quiz.map(q=>q.correct))),/unidad anterior/);
+ progress=recordUnit(progress,evaluateUnit('A1',0,UNIT_LESSONS.A1[0].quiz.map(q=>q.correct)));
+ assert.equal(isUnitUnlocked('A1',1,progress),true);
+ assert.equal(isUnitUnlocked('A1',2,progress),false);
 });

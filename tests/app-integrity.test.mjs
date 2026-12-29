@@ -45,8 +45,8 @@ test('official FSRS browser engine is loaded and review intervals are rendered',
 });
 
 test('the CEFR course engine and course interface are loaded', () => {
-  assert.match(html, /vendor\\/course-engine\\.js/);
-  assert.match(html, /course-ui\\.js/);
+  assert.ok(html.includes('vendor/course-engine.js'));
+  assert.ok(html.includes('course-ui.js'));
   assert.match(html, /renderDeSanCourse/);
 });
 

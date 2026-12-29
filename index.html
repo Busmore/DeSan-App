@@ -2410,15 +2410,91 @@
       showToast('manifest.json descargado.', 'ok');
     }
 
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    async function exportBackup() {
+      const json = JSON.stringify(state, null, 2);
+      const filename = `DeSan-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const file = new File([json], filename, { type: 'application/json' });
+
+      // En Android, comparte el archivo mediante el diálogo nativo cuando Web Share lo admite.
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Respaldo de DeSan', text: 'Copia de seguridad de tu progreso.' });
+          showToast('Respaldo compartido correctamente.', 'ok');
+          return;
+        } catch (error) {
+          if (error?.name === 'AbortError') return;
+          console.warn('DeSan: no se pudo compartir el respaldo.', error);
+        }
+      }
+
+      // Clipboard funciona en contextos HTTPS; nunca afirmamos que se descargó si no fue así.
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(json);
+          showToast('Respaldo copiado. Pégalo en un archivo .json para conservarlo.', 'ok');
+          return;
+        }
+      } catch (error) {
+        console.warn('DeSan: no se pudo copiar el respaldo.', error);
+      }
+
+      if (window.Capacitor?.isNativePlatform?.()) {
+        showBackupCopyDialog(json);
+        return;
+      }
+
+      const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DeSan-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = filename;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Respaldo JSON descargado.', 'ok');
+      showToast('Se inició la descarga del respaldo JSON.', 'ok');
+    }
+
+    function showBackupCopyDialog(json) {
+      const overlay = document.createElement('div');
+      overlay.className = 'fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-4';
+      const panel = document.createElement('div');
+      panel.className = 'card-panel w-full max-w-lg p-4 space-y-3';
+      const title = document.createElement('h3');
+      title.className = 'font-semibold text-sm';
+      title.textContent = 'Copia de seguridad de DeSan';
+      const help = document.createElement('p');
+      help.className = 'text-xs text-muted';
+      help.textContent = 'Selecciona y copia todo este contenido. Después pégalo en un archivo llamado DeSan-backup.json.';
+      const area = document.createElement('textarea');
+      area.className = 'w-full h-48 bg-bg border border-borderc rounded-lg p-2 text-[10px] font-mono';
+      area.value = json;
+      area.setAttribute('aria-label', 'Contenido JSON del respaldo');
+      const actions = document.createElement('div');
+      actions.className = 'flex justify-end gap-2';
+      const copy = document.createElement('button');
+      copy.className = 'btn-primary px-3 py-2 text-xs';
+      copy.textContent = 'Copiar respaldo';
+      copy.addEventListener('click', async () => {
+        try {
+          if (!navigator.clipboard?.writeText) throw new Error('Clipboard no disponible');
+          await navigator.clipboard.writeText(json);
+          showToast('Respaldo copiado al portapapeles.', 'ok');
+          overlay.remove();
+        } catch (error) {
+          area.focus();
+          area.select();
+          showToast('Seleccionamos el JSON: mantén pulsado y elige Copiar.', 'info');
+        }
+      });
+      const close = document.createElement('button');
+      close.className = 'btn-ghost px-3 py-2 text-xs';
+      close.textContent = 'Cerrar';
+      close.addEventListener('click', () => overlay.remove());
+      actions.append(copy, close);
+      panel.append(title, help, area, actions);
+      overlay.append(panel);
+      document.body.append(overlay);
+      area.focus();
+      area.select();
     }
     function importBackup(event) {
       const file = event.target.files?.[0];

@@ -19,6 +19,18 @@ DeSan es una aplicación de aprendizaje de alemán para público general, con pr
 - `vendor/course-engine.js`: bundle de navegador del currículo generado durante el build.
 - `tests/`: pruebas automatizadas de integridad, contenido y motor de repetición.
 
+## DeSan 4.2 · Audio accesible y acompañamiento de Eddi
+
+La rama `german-audio-mascot-v6` incorpora mejoras de interacción para que escuchar no sea una función limitada a los ejemplos:
+
+- Cada consigna de práctica y evaluación tiene un control para escucharla; cada alternativa tiene su propio botón de audio y también se puede reproducir la respuesta correcta al revisar la explicación.
+- La pronunciación de opciones distingue entre texto en español y contenido alemán, con etiquetas de voz y nombres de letras explícitos para el alfabeto.
+- La primera lección presenta las 26 letras básicas y, por separado, Ä, Ö, Ü y ß. La ß se enseña como carácter ortográfico propio, no como una letra adicional del alfabeto básico.
+- Eddi, un águila guía ilustrada creada para DeSan, acompaña la introducción, el feedback de aciertos/errores y el cierre de las misiones. Incluye movimiento moderado y respeta la preferencia del sistema por reducir animaciones.
+- Los aciertos usan una breve secuencia sonora; las respuestas incorrectas reciben un tono distinto. El sonido se mantiene sujeto a la preferencia de efectos de la aplicación.
+
+La voz depende del motor TTS y de los paquetes alemanes disponibles en el dispositivo. DeSan ofrece controles para escuchar, no reconocimiento automático ni puntuación de pronunciación. Esta versión no debe declararse validada en teléfonos físicos hasta completar las pruebas reales de instalación, reproducción de audio, navegación y persistencia.
+
 ## Nueva ruta pedagógica desde cero (v2)
 
 La rama `pedagogical-v2` incorpora una etapa obligatoria **PRE-A1 · Desde cero**, anterior al nivel A1. Está diseñada para estudiantes que nunca han estudiado alemán:

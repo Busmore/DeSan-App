@@ -8,6 +8,7 @@ on:
       - desan-android
     paths:
       - 'index.html'
+      - 'course-ui.js'
       - 'manifest.json'
       - 'sw.js'
       - 'icon-*.png'
@@ -70,6 +71,8 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 2048
+          disable-animations: true
           script: |
             adb install android/app/build/outputs/apk/debug/app-debug.apk
             adb shell monkey -p com.desan.app 1

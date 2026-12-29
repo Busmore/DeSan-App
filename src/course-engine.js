@@ -184,3 +184,32 @@ export function shuffleAssessment(questions, random=Math.random) {
   return {...q,a:optionMap.map(i=>q.a[i]),correct:optionMap.indexOf(q.correct),originalIndex,optionMap};
  });
 }
+
+export const LESSON_EXTENSIONS = {
+ A1:[
+  {
+   vocabulary:[['Hallo','Hola'],['Guten Morgen','Buenos días'],['Guten Tag','Buenos días / buenas tardes'],['Auf Wiedersehen','Hasta luego (formal)'],['Tschüss','Chao (informal)'],['Bitte','Por favor / de nada'],['Danke','Gracias'],['Freut mich','Encantado/a']],
+   dialogue:[['Anna','Guten Tag! Ich heiße Anna. Wie heißen Sie?'],['Luis','Guten Tag! Mein Name ist Luis. Freut mich.'],['Anna','Freut mich auch. Woher kommen Sie?'],['Luis','Ich komme aus Spanien. Und Sie?'],['Anna','Ich komme aus Deutschland. Auf Wiedersehen!'],['Luis','Auf Wiedersehen!']],
+   task:'Preséntate en voz alta en alemán. Di tu nombre, pregunta el nombre de otra persona, saluda formalmente y despídete.',
+   selfCheck:['He usado Ich heiße… o Mein Name ist…','He distinguido du de Sie.','He incluido un saludo y una despedida.']
+  },
+  {
+   vocabulary:[['die Familie','la familia'],['der Vater','el padre'],['die Mutter','la madre'],['der Bruder','el hermano'],['die Schwester','la hermana'],['das Kind','el niño / la niña'],['alt','años de edad / viejo'],['wohnen','vivir / residir']],
+   dialogue:[['Mia','Hast du Geschwister?'],['Tom','Ja, ich habe einen Bruder und eine Schwester.'],['Mia','Wie alt ist dein Bruder?'],['Tom','Er ist zwölf Jahre alt.'],['Mia','Wo wohnt deine Familie?'],['Tom','Wir wohnen in Hamburg.']],
+   task:'Describe a dos personas de tu familia. Incluye parentesco, edad y ciudad donde viven.',
+   selfCheck:['He usado mein / meine correctamente.','He expresado la edad con ist … Jahre alt.','He usado wohnen para indicar residencia.']
+  },
+  {
+   vocabulary:[['die Uhr','el reloj / la hora'],['um sieben Uhr','a las siete'],['halb neun','ocho y media'],['am Montag','el lunes'],['aufstehen','levantarse'],['frühstücken','desayunar'],['arbeiten','trabajar'],['schlafen','dormir']],
+   dialogue:[['Lea','Wann stehst du auf?'],['Ben','Ich stehe um sieben Uhr auf.'],['Lea','Und wann beginnt die Arbeit?'],['Ben','Um halb neun.'],['Lea','Was machst du am Abend?'],['Ben','Ich lerne Deutsch und gehe um zehn Uhr schlafen.']],
+   task:'Explica tu rutina de un día normal usando al menos cuatro horas y tres verbos de actividad.',
+   selfCheck:['He colocado el prefijo separable al final: stehe … auf.','He interpretado halb neun como 8:30.','He usado um + hora para indicar cuándo ocurre algo.']
+  },
+  {
+   vocabulary:[['Ich möchte …','Quisiera …'],['Was kostet das?','¿Cuánto cuesta?'],['die Rechnung','la cuenta'],['das Wasser','el agua'],['der Tee','el té'],['links','izquierda'],['rechts','derecha'],['geradeaus','todo recto']],
+   dialogue:[['Kellnerin','Guten Tag! Was möchten Sie?'],['Gast','Ich möchte einen Tee und ein Wasser, bitte.'],['Kellnerin','Gern. Noch etwas?'],['Gast','Nein, danke. Was kostet das?'],['Kellnerin','Das macht fünf Euro.'],['Gast','Bitte schön. Danke!']],
+   task:'Simula que pides algo en una cafetería y luego pregunta cómo llegar a una estación. Usa fórmulas corteses.',
+   selfCheck:['He usado Ich möchte… para pedir.','He usado bitte y danke.','He comprendido links, rechts y geradeaus.']
+  }
+ ]
+};

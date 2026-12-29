@@ -69,6 +69,23 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug
 
+      - name: Smoke test on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p com.desan.app 1
+            sleep 20
+            adb shell pidof com.desan.app
+            adb logcat -d -s AndroidRuntime:E > /tmp/desan-android-runtime.log
+            if grep -q "FATAL EXCEPTION" /tmp/desan-android-runtime.log; then
+              cat /tmp/desan-android-runtime.log
+              exit 1
+            fi
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

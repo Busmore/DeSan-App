@@ -19,6 +19,10 @@ on:
       - 'tests/**'
       - '.github/workflows/android-build.yml'
 
+concurrency:
+  group: desan-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 

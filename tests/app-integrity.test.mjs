@@ -122,7 +122,7 @@ test('Android course audio uses the native TTS adapter with German locale and br
   assert.ok(html.indexOf('vendor/tts-adapter.js') < html.indexOf('course-ui.js'));
 });
 
-est('branded startup and beginner-first navigation are present', () => {
+test('branded startup and beginner-first navigation are present', () => {
   assert.match(html, /id="desanSplash"/);
   assert.match(html, /BY SANTIAGO BUSTAMANTE/);
   assert.match(html, /brand-mark\.svg/);
@@ -133,20 +133,20 @@ est('branded startup and beginner-first navigation are present', () => {
   assert.match(courseUi, /Ver explicación sencilla/);
 });
 
-est('beginner practice gives immediate explanations and first-time learning points', () => {
+test('beginner practice gives immediate explanations and first-time learning points', () => {
   assert.match(courseUi, /¡Muy bien!/);
   assert.match(courseUi, /Casi\. Aprende de este intento/);
   assert.match(courseUi, /if \(result\.passed && !wasCompleted\) appState\.courseXP/);
   assert.match(html, /courseXP: 0/);
 });
 
-est('review vocabulary follows the learner unlocked CEFR level', () => {
+test('review vocabulary follows the learner unlocked CEFR level', () => {
   assert.match(html, /INITIAL_CARDS\.filter\(c => c\.lvl === 'A1'\)/);
   assert.match(html, /function syncUnlockedCourseCards/);
   assert.match(html, /unlockedLevels\.includes\(card\.lvl\)/);
   assert.match(courseUi, /onLevelPassed/);
 });
-est('advanced writing practice does not claim official exam authority', () => {
+test('advanced writing practice does not claim official exam authority', () => {
   assert.doesNotMatch(html, /Eres examinador oficial Goethe|Goethe C2|TestDaF/);
   assert.match(html, /no es un examen oficial ni una certificación/);
   assert.match(html, /Evaluar con guía de nivel avanzado/);

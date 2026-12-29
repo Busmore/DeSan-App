@@ -7,6 +7,8 @@ DeSan es una aplicación de aprendizaje de alemán para público general, con pr
 - `index.html`: interfaz y lógica de la aplicación.
 - `manifest.json`: metadatos de instalación PWA.
 - `sw.js`: caché y soporte offline.
+- `tailwind.config.cjs`, `src/tailwind.css`: compilación local de estilos para no depender del CDN.
+- `vendor/tailwind.css`: estilos compilados e incluidos en PWA y APK.
 - `icon-192.png`, `icon-512.png`: identidad visual de DeSan.
 - `src/fsrs-adapter.js`: adaptador del planificador FSRS-7.
 - `vendor/fsrs-adapter.js`: bundle de navegador generado durante el build.
@@ -32,7 +34,7 @@ npm run android:build
 
 El APK de depuración se genera en `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-El workflow **Android APK** ejecuta las pruebas, prepara los recursos, compila el APK y realiza una prueba de arranque en un emulador Android. El APK se publica como artifact de GitHub Actions.
+El workflow **Android APK** ejecuta las pruebas, compila localmente Tailwind, prepara los recursos offline, compila el APK y realiza una prueba de arranque en un emulador Android. La interfaz no depende del CDN de Tailwind ni de Google Fonts para renderizarse; utiliza fuentes de sistema. El APK se publica como artifact de GitHub Actions.
 
 ## Seguridad de IA
 

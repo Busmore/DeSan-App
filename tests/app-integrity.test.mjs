@@ -126,8 +126,10 @@ test('branded startup and beginner-first navigation are present', () => {
   assert.match(html, /brand-mark\.svg/);
   assert.match(html, /activeView: 'course'/);
   assert.match(html, /mobilePrimary = \['course', 'fsrs', 'lexicon'\]/);
-  assert.match(courseUi, /¡Vamos paso a paso!/);
-  assert.match(courseUi, /Ver todos los niveles/);
+  assert.match(courseUi, /Tu camino/);
+  assert.match(courseUi, /Sigue la ruta/);
+  assert.match(courseUi, /path-node/);
+  assert.doesNotMatch(courseUi, /Ver todos los niveles/);
   assert.match(courseUi, /Necesito una pista/);
 });
 
@@ -248,8 +250,18 @@ test('learner flow offers a direct next mission and next level after mastery', (
   assert.match(courseUi, /Continuar automáticamente · Siguiente unidad/);
   assert.match(courseUi, /Ir a la evaluación del nivel/);
   assert.match(courseUi, /¡Siguiente nivel! Empezar/);
-  assert.match(courseUi, /completed \/ course\.LEVELS\.length/);
+  assert.match(courseUi, /completedLevels \/ course\.LEVELS\.length/);
   assert.doesNotMatch(courseUi, /completed \/ 6/);
+});
+test('Duolingo-style learning route has a single next step and a visible locked path', () => {
+  assert.match(courseUi, /Tu camino/);
+  assert.match(courseUi, /Sigue la ruta/);
+  assert.match(courseUi, /Siguiente lección/);
+  assert.match(courseUi, /path-node is-current/);
+  assert.match(courseUi, /path-node is-locked/);
+  assert.match(courseUi, /Evaluación de etapa/);
+  assert.match(html, /\.learning-path::before/);
+  assert.match(html, /\.path-node\.is-current/);
 });
 test('premium visual course interface includes glass surfaces and responsive illustrated scenes', () => {
   assert.match(html, /premium iOS glass interfaces/);

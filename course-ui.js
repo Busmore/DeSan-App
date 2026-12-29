@@ -49,7 +49,6 @@
   function renderCourse(root, appState, save, onLevelPassed = null) {
     let progress = course.normalizeUnitProgress(appState.courseProgress || {});
     let session = null;
-    let showAllLevels = false;
     const draw = () => {
       root.replaceChildren();
       const wrap = $('div', 'learning-route-shell space-y-5');
@@ -57,9 +56,7 @@
       const currentLevel = course.LEVELS.find(level => course.isLevelUnlocked(level.id, progress) && !progress.passed[level.id]) || course.LEVELS[course.LEVELS.length - 1];
       const levelIndex = course.LEVELS.findIndex(level => level.id === currentLevel.id);
       const unitDone = progress.units[currentLevel.id] || [];
-      const activeUnitIndex = unitDone.findIndex(done => !done);
       const unitsComplete = course.areUnitsComplete(currentLevel.id, progress);
-      const nextUnitIndex = activeUnitIndex < 0 ? currentLevel.units.length - 1 : activeUnitIndex;
       const attempts = progress.attempts[currentLevel.id] || [];
       const lastAttempt = attempts[attempts.length - 1];
 

@@ -240,8 +240,8 @@ test('zero-beginner curriculum starts with German alphabet and phonetics before 
 
 test('new learners must pass foundations before A1 while existing learners retain progress', () => {
   assert.match(courseEngine, /if \(!passed\[LEVELS\[i-1\]\.id\]\) passed\[LEVELS\[i\]\.id\]=false/);
-  assert.match(courseEngine, /hadLegacyProgress/);
-  assert.match(courseEngine, /passed\.PRE_A1 = true/);
+  assert.match(courseEngine, /Progress is course-earned only/);
+  assert.doesNotMatch(courseEngine, /hadLegacyProgress/);
 });
 
 test('real-life missions show visual scenes, vocabulary, guided dialogues and learner tasks', () => {

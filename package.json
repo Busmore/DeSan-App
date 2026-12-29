@@ -6,13 +6,12 @@
   "scripts": {
     "build:pedagogy": "node scripts/build-pedagogy.mjs",
     "test": "node --test",
-    "prepare:web": "npm run build:pedagogy && npm run build:audio && npm run build:ai && npm run build:css && node scripts/prepare-web.mjs",
+    "prepare:web": "npm run build:pedagogy && npm run build:audio && npm run build:css && node scripts/prepare-web.mjs",
     "android:sync": "npm run prepare:web && cap sync android",
     "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "build:css": "tailwindcss -c tailwind.config.cjs -i ./src/tailwind.css -o ./vendor/tailwind.css --minify",
     "build:audio": "node scripts/build-audio.mjs",
-    "build:ai": "node scripts/build-ai-config.mjs",
-    "build": "npm run build:ai"
+    "build": "npm run prepare:web"
   },
   "devDependencies": {
     "@capacitor/cli": "7.4.3",
@@ -23,9 +22,7 @@
     "@capacitor/android": "7.4.3",
     "@capacitor/core": "7.4.3",
     "ts-fsrs": "6.0.1",
-    "@capacitor-community/text-to-speech": "^6.1.0",
-    "@upstash/ratelimit": "^2.0.7",
-    "@upstash/redis": "^1.34.3"
+    "@capacitor-community/text-to-speech": "^6.1.0"
   },
   "type": "module"
 }

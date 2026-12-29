@@ -14,7 +14,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230B0E14'/%3E%3Crect x='6' y='6' width='180' height='180' rx='36' fill='none' stroke='%23232A38' stroke-width='2.5'/%3E%3Crect x='54' y='50' width='20' height='26' rx='10' fill='%235B6577'/%3E%3Crect x='86' y='38' width='20' height='38' rx='10' fill='%23E54B4B'/%3E%3Crect x='118' y='50' width='20' height='26' rx='10' fill='%23E6B85C'/%3E%3Ctext x='96' y='128' text-anchor='middle' font-family='Inter,system-ui,sans-serif' font-weight='800' font-size='44' letter-spacing='-1.5'%3E%3Ctspan fill='%23F8FAFC'%3EDe%3C/tspan%3E%3Ctspan fill='%23E6B85C'%3ESan%3C/tspan%3E%3C/text%3E%3Ctext x='96' y='152' text-anchor='middle' font-family='monospace' font-weight='600' font-size='12' letter-spacing='3.5' fill='%237E899E'%3EDE%20%C2%B7%20C2%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230B0E14'/%3E%3Crect x='54' y='50' width='20' height='26' rx='10' fill='%235B6577'/%3E%3Crect x='86' y='38' width='20' height='38' rx='10' fill='%23E54B4B'/%3E%3Crect x='118' y='50' width='20' height='26' rx='10' fill='%23E6B85C'/%3E%3Ctext x='96' y='128' text-anchor='middle' font-family='Inter,system-ui,sans-serif' font-weight='800' font-size='44' letter-spacing='-1.5'%3E%3Ctspan fill='%23F8FAFC'%3EDe%3C/tspan%3E%3Ctspan fill='%23E6B85C'%3ESan%3C/tspan%3E%3C/text%3E%3Ctext x='96' y='152' text-anchor='middle' font-family='monospace' font-weight='600' font-size='12' letter-spacing='3.5' fill='%237E899E'%3EDE%20%C2%B7%20C2%3C/text%3E%3C/svg%3E" />
   <!-- Web App Manifest embebido para instalación PWA directa -->
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22DeSan%20%E2%80%94%20Alem%C3%A1n%20Nativo%22%2C%22short_name%22%3A%22DeSan%22%2C%22description%22%3A%22Alem%C3%A1n%20para%20Santiago%20%C2%B7%20A1%20a%20C2%20nativo%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22background_color%22%3A%22%23090B0F%22%2C%22theme_color%22%3A%22%23090B0F%22%2C%22start_url%22%3A%22.%2F%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%25230B0E14%27%2F%253E%253Crect%2520x%3D%2754%27%2520y%3D%2750%27%2520width%3D%2720%27%2520height%3D%2726%27%2520rx%3D%2710%27%2520fill%3D%27%25235B6577%27%2F%253E%253Crect%2520x%3D%2786%27%2520y%3D%2738%27%2520width%3D%2720%27%2520height%3D%2738%27%2520rx%3D%2710%27%2520fill%3D%27%2523E54B4B%27%2F%253E%253Crect%2520x%3D%27118%27%2520y%3D%2750%27%2520width%3D%2720%27%2520height%3D%2726%27%2520rx%3D%2710%27%2520fill%3D%27%2523E6B85C%27%2F%253E%253Ctext%2520x%3D%2796%27%2520y%3D%27128%27%2520text-anchor%3D%27middle%27%2520font-family%3D%27Inter%2Csans-serif%27%2520font-weight%3D%27800%27%2520font-size%3D%2744%27%253E%253Ctspan%2520fill%3D%27%2523F8FAFC%27%253EDe%253C%252Ftspan%253E%253Ctspan%2520fill%3D%27%2523E6B85C%27%253ESan%253C%252Ftspan%253E%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <link rel="manifest" href="./manifest.json" />
 
   <title>DeSan — Alemán Nativo para Santiago</title>
 
@@ -3006,6 +3006,15 @@
       updateGlobalHUD();
       setView(state.activeView || 'dashboard');
     });
+
+    // Registro PWA: habilita instalación y caché offline en navegadores compatibles.
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(error => {
+          console.error('DeSan: no se pudo registrar el service worker.', error);
+        });
+      });
+    }
   </script>
 </body>
 </html>

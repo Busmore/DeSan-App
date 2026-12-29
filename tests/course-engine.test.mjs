@@ -87,10 +87,11 @@ test('every lesson has an explicit German audio prompt and build tasks are valid
   }
  }
 });
-test('PRE-A1 introduces all 26 letters, umlauts, ß and reading combinations',()=>{
+test('PRE-A1 introduces 26 basic letters plus Ä, Ö, Ü and ß in its first lesson',()=>{
  const alphabet=UNIT_LESSONS.PRE_A1[0].alphabet;
- assert.equal(alphabet.length,26);
- assert.deepEqual(alphabet.map(x=>x[0]).join(''),'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+ assert.equal(alphabet.length,30);
+ assert.equal(alphabet.slice(0,26).map(x=>x[0]).join(''),'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+ assert.deepEqual(alphabet.slice(26).map(x=>x[0]),['Ä','Ö','Ü','ß']);
  assert.match(UNIT_LESSONS.PRE_A1[2].explain,/ä, ö y ü/);
  assert.match(UNIT_LESSONS.PRE_A1[2].explain,/ß/);
  assert.match(UNIT_LESSONS.PRE_A1[3].explain,/ei/);

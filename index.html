@@ -203,15 +203,7 @@
     </div>
 
     <!-- Botón rápido Traductor en Sidebar -->
-    <div class="px-4 mb-3">
-      <button onclick="openTranslator()" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-surface2/80 border border-borderc hover:border-gold/50 text-xs text-muted transition">
-        <span class="flex items-center gap-2 font-medium text-textmain/90">
-          <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
-          Traductor 4 reg.
-        </span>
-        <kbd class="px-1.5 py-0.5 rounded bg-bg border border-borderc font-mono text-[10px]">Ctrl+K</kbd>
-      </button>
-    </div>
+    <div class="px-4 mb-3"></div>
 
     <!-- Menú principal vertical -->
     <nav id="desktopNav" class="flex-1 px-3 py-1 space-y-1 overflow-y-auto"></nav>
@@ -301,39 +293,7 @@
   <!-- =========================================================
        MODAL TRADUCTOR CONTRASTIVO (Ctrl+K)
   ========================================================== -->
-  <div id="translatorModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="absolute inset-0 bg-black/65 backdrop-blur-sm" onclick="closeTranslator()"></div>
-    <div class="relative w-full max-w-2xl bg-surface border border-borderc rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden view-enter safe-bottom">
-      <div class="p-4 sm:p-5 border-b border-borderc flex items-center justify-between">
-        <div>
-          <h2 class="font-de font-bold text-base sm:text-lg flex items-center gap-2">
-            Traductor Contrastivo
-            <span class="badge bg-cobalt/15 text-cobalt border border-cobalt/30">Español ⇄ Alemán</span>
-          </h2>
-          <p class="text-xs text-muted">4 registros reales: Formal · Cotidiano · Calle · Jerga</p>
-        </div>
-        <button onclick="closeTranslator()" class="h-9 w-9 rounded-full bg-surface2 hover:bg-borderc/60 flex items-center justify-center text-muted" aria-label="Cerrar">✕</button>
-      </div>
-      <div class="p-4 border-b border-borderc space-y-2.5">
-        <div class="flex gap-2">
-          <input id="modalTransInput" type="text" onkeydown="if(event.key==='Enter')runContrastiveTranslator()" placeholder="Ej: tengo hambre, ¿me puedes ayudar?, no entiendo esta palabra..." class="flex-1 bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold" />
-          <button id="modalTransBtn" onclick="runContrastiveTranslator()" class="btn-primary px-4 py-2 text-sm shrink-0">Traducir</button>
-        </div>
-        <div id="modalTransUmlauts"></div>
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="quickTranslate('Hoy no tengo ganas de salir')" class="badge bg-surface2 text-muted hover:text-textmain border border-borderc cursor-pointer py-1">hoy no puedo</button>
-          <button onclick="quickTranslate('Me pasaste el dato tarde')" class="badge bg-surface2 text-muted hover:text-textmain border border-borderc cursor-pointer py-1">dato tarde</button>
-          <button onclick="quickTranslate('Keinen Bock auf gar nix')" class="badge bg-surface2 text-muted hover:text-textmain border border-borderc cursor-pointer py-1">keinen Bock</button>
-          <button onclick="quickTranslate('Necesito cambiar mi cita')" class="badge bg-surface2 text-muted hover:text-textmain border border-borderc cursor-pointer py-1">cambiar mi cita</button>
-        </div>
-      </div>
-      <div id="modalTransResult" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-sm">
-        <div class="text-center py-8 text-muted text-xs">
-          Escribe cualquier frase en español (también expresiones coloquiales) o en alemán para ver sus 4 registros nativos, IPA, trampa literal y añadirla directo a tus tarjetas.
-        </div>
-      </div>
-    </div>
-  </div>
+
 
   <!-- =========================================================
        MODAL INSPECTOR DE PALABRA (Lectura Inmersiva)
@@ -1142,8 +1102,6 @@
     }
 
     // DeSan funciona sin servicios de IA ni llamadas a proveedores externos.
-    async function callGemini() { throw new Error('Las funciones de IA no forman parte de esta versión de DeSan.'); }
-
     /* -----------------------------------------------------------
        11. MOTOR DE REPASO FSRS-7 (ts-fsrs oficial)
     ------------------------------------------------------------ */
@@ -1814,72 +1772,10 @@
 
     function renderFSRSFactory(body) {
       body.innerHTML = `
-        <div class="card-panel p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
-          <div>
-            <h3 class="font-de font-bold text-base">Fábrica de tarjetas con IA</h3>
-            <p class="text-xs text-muted">Escribe cualquier tema (ej. "alquiler en Berlín", "redes neuronales", "situaciones cotidianas") y Gemini creará 4 chunks auténticos con 3 registros e IPA.</p>
-          </div>
-          <div class="flex gap-2">
-            <input id="factoryTopic" type="text" onkeydown="if(event.key==='Enter')runCardFactory()" placeholder="Ej: pedir mesa en un restaurante en Hamburgo..." class="flex-1 bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold" />
-            <button id="factoryBtn" onclick="runCardFactory()" class="btn-primary px-4 py-2.5 text-xs shrink-0">Generar 4</button>
-          </div>
-          <div id="factoryOut" class="space-y-2.5 text-xs"></div>
-        </div>
       `;
     }
-    async function runCardFactory() {
-      const topic = document.getElementById('factoryTopic')?.value.trim();
-      const btn = document.getElementById('factoryBtn');
-      const out = document.getElementById('factoryOut');
-      if (!topic) return;
-      btn.disabled = true; btn.textContent = 'Creando...';
-      out.innerHTML = '<div class="text-muted py-4 text-center">Generando tarjetas auténticas con estándar Duden...</div>';
-      try {
-        const schema = {
-          type: 'ARRAY',
-          items: {
-            type: 'OBJECT',
-            properties: {
-              de: { type: 'STRING' }, es: { type: 'STRING' }, ipa: { type: 'STRING' },
-              lvl: { type: 'STRING' }, gender: { type: 'STRING' }, genderNoun: { type: 'STRING' },
-              gehoben: { type: 'STRING' }, alltag: { type: 'STRING' }, umgang: { type: 'STRING' },
-              tip: { type: 'STRING' }, trap: { type: 'STRING' }
-            }
-          }
-        };
-        const res = await callGemini(
-          `Crea 4 expresiones/chunks muy auténticos en alemán nativo sobre: "${topic}". Respeta ortografía Duden y mayúsculas.`,
-          'Eres un asistente didáctico de alemán para hispanohablantes. Usa alemán estándar actual, expresiones idiomáticas verificables y traducciones contextuales; distingue registro formal, coloquial y regional. No inventes IPA: si no puedes dar una transcripción fiable, deja ipa vacío. Devuelve JSON estricto.',
-          schema
-        );
-        out.innerHTML = res.map(item => {
-          item.cat = topic.slice(0, 18);
-          const ck = regCard(item);
-          const ak = regText(item.de);
-          return `<div class="card-soft p-3.5 space-y-1.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="font-de font-bold text-sm">${escapeHtml(item.de)}</div>
-              <div class="flex gap-1 shrink-0">
-                <button onclick="speakByKey('${ak}')" class="btn-ghost px-2 py-1 text-[11px]">▶</button>
-                <button onclick="addRegCard('${ck}')" class="btn-primary px-2.5 py-1 text-[11px]">+ FSRS</button>
-              </div>
-            </div>
-            <div class="text-muted">${escapeHtml(item.es)} · <span class="font-mono">${escapeHtml(item.ipa || '')}</span></div>
-            <div class="text-[11px] text-cobalt">${escapeHtml(item.tip || '')}</div>
-          </div>`;
-        }).join('');
-      } catch (e) {
-        out.innerHTML = `<div class="p-3 rounded-xl bg-crimson/15 border border-crimson/35 text-crimson">${escapeHtml(e.message)}</div>`;
-      } finally {
-        btn.disabled = false; btn.textContent = 'Generar 4';
-      }
-    }
-
-    /* -----------------------------------------------------------
-       15. VISTA: FONÉTICA 0→NATIVO (IPA / Compresión / Pares / Shadowing)
-    ------------------------------------------------------------ */
     function renderPhonetics(el) {
-      const tabs = [['ipa', 'Sonidos IPA (18)'], ['compression', 'Alemán real'], ['pairs', 'Pares mínimos'], ['shadowing', 'Shadowing IA']];
+      const tabs = [['ipa', 'Sonidos IPA (18)'], ['compression', 'Alemán real'], ['pairs', 'Pares mínimos'], ['shadowing', 'Shadowing guiado']];
       el.innerHTML = `
         <div class="space-y-5">
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -2032,8 +1928,6 @@
           </div>
           ${userAudioURL ? `<div class="card-soft p-3 space-y-1"><div class="text-[11px] font-mono text-muted">Tu grabación:</div><audio controls src="${userAudioURL}" class="w-full h-9"></audio></div>` : ''}
           ${shadowTranscript ? `<div class="card-soft p-3 text-xs"><span class="text-muted font-mono">Transcripción detectada (de-DE):</span> <span class="font-de font-semibold text-gold">${escapeHtml(shadowTranscript)}</span></div>` : ''}
-          <button onclick="diagnoseShadowing()" class="btn-ghost w-full py-2.5 text-xs">Diagnóstico fonético con Gemini IA</button>
-          <div id="shadowDiag" class="text-xs leading-relaxed"></div>
         </div>
       `;
     }
@@ -2080,30 +1974,8 @@
       }
     }
 
-    async function diagnoseShadowing() {
-      const out = document.getElementById('shadowDiag');
-      if (!out) return;
-      if (!shadowTranscript) {
-        out.innerHTML = '<div class="text-muted">Graba primero tu voz (o escribe qué te transcribió el dictado) para evaluar la precisión frente al modelo.</div>';
-        return;
-      }
-      out.innerHTML = '<div class="text-muted">Analizando fonética contrastiva Español → Alemán...</div>';
-      try {
-        const txt = await callGemini(
-          `Frase modelo: "${shadowPhrase}". Transcripción real detectada del usuario: "${shadowTranscript}". Diagnostica posibles fallos de Umlauts, cantidad vocálica, ich/ach-Laut, Knacklaut o entonación. Da 3 consejos accionables breves en español.`,
-          'Eres un entrenador de fonética alemana nativo para hispanohablantes.'
-        );
-        out.innerHTML = `<div class="card-soft p-3.5 whitespace-pre-line">${escapeHtml(txt)}</div>`;
-      } catch (e) {
-        out.innerHTML = `<div class="text-crimson">${escapeHtml(e.message)}</div>`;
-      }
-    }
-
-    /* -----------------------------------------------------------
-       16. VISTA: GRAMÁTICA (10 Módulos / Declinación / 24 Verbos / IA)
-    ------------------------------------------------------------ */
     function renderGrammar(el) {
-      const tabs = [['modules', '10 Módulos'], ['declension', 'Declinación'], ['verbs', 'Verbos (24)'], ['drill', 'Práctica IA']];
+      const tabs = [['modules', '10 Módulos'], ['declension', 'Declinación'], ['verbs', 'Verbos (24)']];
       el.innerHTML = `
         <div class="space-y-5">
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -2116,7 +1988,6 @@
       if (grammarTab === 'modules') renderGrammarModules(body);
       else if (grammarTab === 'declension') renderDeclension(body);
       else if (grammarTab === 'verbs') renderVerbs(body);
-      else renderGrammarDrill(body);
     }
 
     function renderGrammarModules(body) {
@@ -2255,37 +2126,6 @@
       fb.className = `text-[11px] p-2 rounded-lg ${ok ? 'bg-emerald/15 text-emerald' : 'bg-crimson/15 text-crimson'}`;
       fb.textContent = `${ok ? '✓ Correcto: ' : '✗ Respuesta: ' + q.options[q.ans] + ' — '}${q.why}`;
     }
-    async function generateGrammarDrill() {
-      const topic = document.getElementById('drillTopic').value;
-      const btn = document.getElementById('drillBtn');
-      const out = document.getElementById('drillOut');
-      btn.disabled = true; btn.textContent = 'Generando...';
-      out.innerHTML = '<div class="text-muted text-center py-4">Preparando ejercicios precisos...</div>';
-      try {
-        const schema = {
-          type: 'ARRAY',
-          items: {
-            type: 'OBJECT',
-            properties: {
-              prompt: { type: 'STRING' },
-              options: { type: 'ARRAY', items: { type: 'STRING' } },
-              ans: { type: 'INTEGER' },
-              why: { type: 'STRING' }
-            }
-          }
-        };
-        drillData = await callGemini(`Genera 4 preguntas de opción múltiple (3 opciones cada una, índice ans 0..2) en alemán sobre: "${topic}". Explicación "why" breve en español.`, 'Actúa como docente de alemán y crea preguntas de práctica alineadas con el nivel indicado; no afirmes que son preguntas oficiales de Goethe ni que certifican un nivel MCER.', schema);
-        out.innerHTML = renderDrillHTML(drillData);
-      } catch (e) {
-        out.innerHTML = `<div class="text-crimson">${escapeHtml(e.message)}</div>`;
-      } finally {
-        btn.disabled = false; btn.textContent = 'Generar 4 ejercicios IA';
-      }
-    }
-
-    /* -----------------------------------------------------------
-       17. VISTA: LECTURA ACTIVA (Inmersión + Inspector de Palabra)
-    ------------------------------------------------------------ */
     function renderImmersion(el) {
       const t = IMMERSION_TEXTS.find(x => x.id === activeTextId) || IMMERSION_TEXTS[0];
       const shown = (immersionRegister === 'spoken' && t.spoken) ? t.spoken : t.text;
@@ -2360,31 +2200,13 @@
           <div class="font-de font-extrabold text-2xl text-gold">${escapeHtml(word)}</div>
           <button onclick="speakByKey('${audioKey}',0.85)" class="btn-ghost px-3 py-1.5 text-xs">▶ Audio</button>
         </div>
-        <div class="text-sm text-textmain">${gloss ? escapeHtml(gloss) : '<span class="text-muted">Pulsa análisis IA para significado exacto, género, caso y forma base.</span>'}</div>
+        <div class="text-sm text-textmain">${gloss ? escapeHtml(gloss) : '<span class="text-muted">Consulta la explicación y los ejemplos del curso para ampliar esta palabra.</span>'}</div>
         <div class="flex gap-2">
           <button onclick="addRegCard('${ck}')" class="btn-primary flex-1 py-2 text-xs">+ Añadir a FSRS</button>
-          <button onclick="analyzeWordIA('${audioKey}')" class="btn-ghost flex-1 py-2 text-xs">Análisis IA</button>
         </div>
-        <div id="wordIAOut" class="text-xs leading-relaxed"></div>
       `;
     }
     function closeWordPopover() { document.getElementById('wordPopover').classList.add('hidden'); }
-    async function analyzeWordIA(key) {
-      const word = SAFE_TEXT[key];
-      const out = document.getElementById('wordIAOut');
-      if (!word || !out) return;
-      out.innerHTML = '<div class="text-muted">Consultando Duden mental de Gemini...</div>';
-      try {
-        const res = await callGemini(`Explica brevemente en español la palabra alemana "${word}" (forma base, género der/die/das si es sustantivo, significado exacto, caso/conjugación si aplica y 1 ejemplo natural). Conserva mayúsculas reales (Weg ≠ weg).`, 'Eres un filólogo alemán nativo.');
-        out.innerHTML = `<div class="card-soft p-3 whitespace-pre-line">${escapeHtml(res)}</div>`;
-      } catch (e) {
-        out.innerHTML = `<div class="text-crimson">${escapeHtml(e.message)}</div>`;
-      }
-    }
-
-    /* -----------------------------------------------------------
-       18. VISTA: TUTOR IA (Conversación 3 capas + Sin Guion C2)
-    ------------------------------------------------------------ */
     function renderLexicon(el) {
       const tabs = [['slang', 'Jerga & Conectores'], ['falsefriends', 'Falsos amigos (30)'], ['settings', 'Ajustes'], ['export', 'Exportar a Móvil']];
       el.innerHTML = `

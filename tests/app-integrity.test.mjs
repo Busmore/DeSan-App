@@ -133,11 +133,14 @@ test('branded startup and beginner-first navigation are present', () => {
   assert.match(courseUi, /Ver explicación sencilla/);
 });
 
-test('beginner practice gives immediate explanations and first-time learning points', () => {
-  assert.match(courseUi, /¡Muy bien!/);
-  assert.match(courseUi, /Casi\. Aprende de este intento/);
-  assert.match(courseUi, /if \(result\.passed && !wasCompleted\) appState\.courseXP/);
+test('beginner missions reward correct answers and teach through immediate feedback', () => {
+  assert.match(courseUi, /¡Correcto! Buen trabajo/);
+  assert.match(courseUi, /Casi\. Así también se aprende/);
+  assert.match(courseUi, /earnedXP = result\.correct \* 5/);
+  assert.match(courseUi, /RETO DE OÍDO/);
+  assert.match(courseUi, /CONSTRUYE LA FRASE/);
   assert.match(html, /courseXP: 0/);
+  assert.match(html, /soundEffects: true/);
 });
 
 test('review vocabulary follows the learner unlocked CEFR level', () => {
@@ -153,9 +156,26 @@ test('DeSan brand mark is used by the welcome screen and installable PWA icon', 
   assert.match(html, /DeSan/);
   assert.match(html, /BY SANTIAGO BUSTAMANTE/);
   assert.match(logo, /<title id="title">DeSan<\/title>/);
-  assert.ok(manifest.icons.some(icon => icon.src === 'brand-mark.svg' && icon.type === 'image/svg+xml'));
+  assert.ok(manifest.icons.some(icon => icon.src === 'icon-192.png' && icon.type === 'image/png'));
 });
 
+
+test('Android and PWA launcher icons are generated from the exact in-app DeSan logo', async () => {
+  const script = await readFile(new URL('../scripts/build-brand-assets.mjs', import.meta.url), 'utf8');
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.match(script, /brand-mark\.svg/);
+  assert.match(script, /ic_launcher\.png/);
+  assert.match(script, /mipmap-anydpi-v26/);
+  assert.match(script, /ic_launcher_round/);
+  assert.equal(pkg.scripts['build:brand'], 'node scripts/build-brand-assets.mjs');
+});
+test('course units launch into playable missions instead of reading-first lessons', () => {
+  assert.match(courseUi, /RETO DE OÍDO/);
+  assert.match(courseUi, /CONSTRUYE LA FRASE/);
+  assert.match(courseUi, /Necesito una pista/);
+  assert.match(courseUi, /¡Misión completada!/);
+  assert.doesNotMatch(courseUi, /Hoy vas a aprender:/);
+});
 test('DeSan runs without generative AI, Gemini credentials, or remote AI endpoints', async () => {
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const prep = await readFile(new URL('../scripts/prepare-web.mjs', import.meta.url), 'utf8');

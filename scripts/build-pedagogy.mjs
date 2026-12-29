@@ -12,4 +12,15 @@ await build({
   minify: true,
   legalComments: 'none'
 });
-console.log('DeSan FSRS-7 browser bundle generated.');
+await build({
+  entryPoints: ['src/course-engine.js'],
+  outfile: 'vendor/course-engine.js',
+  bundle: true,
+  platform: 'browser',
+  format: 'iife',
+  globalName: 'DeSanCourse',
+  target: ['es2020'],
+  minify: true,
+  legalComments: 'none'
+});
+console.log('DeSan FSRS-7 and CEFR course bundles generated.');

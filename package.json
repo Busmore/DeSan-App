@@ -11,7 +11,8 @@
     "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "build:css": "tailwindcss -c tailwind.config.cjs -i ./src/tailwind.css -o ./vendor/tailwind.css --minify",
     "build:audio": "node scripts/build-audio.mjs",
-    "build:ai": "node scripts/build-ai-config.mjs"
+    "build:ai": "node scripts/build-ai-config.mjs",
+    "build": "npm run build:ai"
   },
   "devDependencies": {
     "@capacitor/cli": "7.4.3",

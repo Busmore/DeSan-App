@@ -6,10 +6,11 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
+  const speechAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const speakGerman = (text) => {
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+    if (!speechAvailable) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new window.SpeechSynthesisUtterance(text);
     utterance.lang = 'de-DE';
     utterance.rate = 0.88;
     window.speechSynthesis.speak(utterance);
@@ -78,12 +79,13 @@
     };
     const startUnit = (levelId, unitIndex) => {
       if (!course.isLevelUnlocked(levelId, progress)) return;
-      session = { type: 'unit', level: levelId, unitIndex, questionIndex: -1, answers: [] };
+      session = { type: 'unit', level: levelId, unitIndex, questionIndex: -1, questions: course.shuffleAssessment(course.UNIT_LESSONS[levelId][unitIndex].quiz), answers: [] };
       drawUnit();
     };
     const drawUnit = () => {
       root.replaceChildren();
       const lesson = course.UNIT_LESSONS[session.level][session.unitIndex];
+      const questions = session.questions;
       const panel = $('section', 'card-panel max-w-3xl mx-auto p-5 sm:p-7 space-y-4');
       panel.append(button('← Volver al curso', 'text-xs text-muted', () => { session = null; draw(); }));
       panel.append($('div', 'badge bg-gold/15 text-gold', session.level + ' · Unidad ' + (session.unitIndex + 1)));
@@ -97,15 +99,15 @@
         const exampleText = $('div', 'font-semibold text-sm', pair[0]);
         const translation = $('div', 'text-xs text-muted mt-1', pair[1]);
         const exampleHead = $('div', 'flex items-center justify-between gap-2');
-        exampleHead.append(exampleText, button('🔊 Escuchar', 'text-xs text-gold shrink-0', () => speakGerman(pair[0])));
+        const audioButton=button(speechAvailable?'🔊 Escuchar':'Audio no disponible','text-xs text-gold shrink-0',()=>speakGerman(pair[0]));\n        audioButton.disabled=!speechAvailable;\n        exampleHead.append(exampleText,audioButton);
         example.append(exampleHead, translation);
         panel.append(example);
       });
       if (session.questionIndex < 0) {
-        panel.append(button('Practicar esta unidad', 'btn-primary w-full py-3', () => { session.questionIndex = 0; session.answers = Array(lesson.quiz.length).fill(null); drawUnit(); }));
+        panel.append(button('Practicar esta unidad', 'btn-primary w-full py-3', () => { session.questionIndex = 0; session.answers = Array(questions.length).fill(null); drawUnit(); }));
       } else {
-        const q = lesson.quiz[session.questionIndex];
-        panel.append($('div', 'text-xs text-muted', 'Práctica ' + (session.questionIndex + 1) + ' de ' + lesson.quiz.length));
+        const q = questions[session.questionIndex];
+        panel.append($('div', 'text-xs text-muted', 'Práctica ' + (session.questionIndex + 1) + ' de ' + questions.length));
         panel.append($('h3', 'font-semibold text-lg', q.q));
         q.a.forEach((answer,i) => {
           const option = button(String.fromCharCode(65+i)+'. '+answer,'w-full text-left p-3 rounded-xl border text-sm '+(session.answers[session.questionIndex]===i?'border-gold bg-gold/10':'border-borderc bg-surface2/50'),()=>{
@@ -114,10 +116,10 @@
           option.setAttribute('aria-pressed',String(session.answers[session.questionIndex]===i));
           panel.append(option);
         });
-        const next=button(session.questionIndex===lesson.quiz.length-1?'Comprobar unidad':'Siguiente','btn-primary w-full py-3',()=>{
+        const next=button(session.questionIndex===questions.length-1?'Comprobar unidad':'Siguiente','btn-primary w-full py-3',()=>{
           if(session.answers[session.questionIndex]===null)return;
-          if(session.questionIndex<lesson.quiz.length-1){session.questionIndex++;drawUnit();return;}
-          const result=course.evaluateUnit(session.level,session.unitIndex,session.answers);
+          if(session.questionIndex<questions.length-1){session.questionIndex++;drawUnit();return;}
+          const ordered=Array(questions.length);\n          questions.forEach((question,i)=>{ordered[question.originalIndex]=question.optionMap[session.answers[i]];});\n          const result=course.evaluateUnit(session.level,session.unitIndex,ordered);
           progress=course.recordUnit(progress,result);appState.courseProgress=progress;save();
           session=null;drawUnitResult(result,lesson);
         });
@@ -141,7 +143,7 @@
     };
     const drawExam = () => {
       root.replaceChildren();
-      const questions = course.EXAMS[session.level];
+      const questions = session.questions;
       const q = questions[session.index];
       const panel = $('section', 'card-panel max-w-3xl mx-auto p-5 sm:p-7 space-y-4');
       panel.append(button('← Volver al curso', 'text-xs text-muted', () => { session = null; draw(); }));

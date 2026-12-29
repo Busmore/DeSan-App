@@ -36,6 +36,15 @@ function rateLimit(ip) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === 'OPTIONS') {
+    const origin = req.headers.origin;
+    if (!allowedOrigin(origin)) return send(res, 403, { error: 'Origen no autorizado para DeSan.' });
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    return res.status(204).end();
+  }
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return send(res, 405, { error: 'Método no permitido.' });
@@ -48,7 +57,6 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-  if (req.method === 'OPTIONS') return res.status(204).end();
   if (!process.env.GEMINI_API_KEY) return send(res, 503, { error: 'El servicio de IA de DeSan aún no está configurado.' });
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();

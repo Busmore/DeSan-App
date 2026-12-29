@@ -316,20 +316,20 @@
       </div>
       <div class="p-4 border-b border-borderc space-y-2.5">
         <div class="flex gap-2">
-          <input id="modalTransInput" type="text" onkeydown="if(event.key==='Enter')runContrastiveTranslator()" placeholder="Ej: qué ladilla, no me eches carro, sobreimpulso PID..." class="flex-1 bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold" />
+          <input id="modalTransInput" type="text" onkeydown="if(event.key==='Enter')runContrastiveTranslator()" placeholder="Ej: tengo hambre, ¿me puedes ayudar?, no entiendo esta palabra..." class="flex-1 bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold" />
           <button id="modalTransBtn" onclick="runContrastiveTranslator()" class="btn-primary px-4 py-2 text-sm shrink-0">Traducir</button>
         </div>
         <div id="modalTransUmlauts"></div>
         <div class="flex flex-wrap gap-1.5">
-          <button onclick="quickTranslate('Qué ladilla, no tengo ganas hoy')" class="badge bg-surface2 text-muted hover:text-textmain border border-borderc cursor-pointer py-1">qué ladilla</button>
+          <button onclick="quickTranslate('Hoy no tengo ganas de salir')" class="badge bg-surface2 text-muted hover:text-textmain border border-borderc cursor-pointer py-1">hoy no puedo</button>
           <button onclick="quickTranslate('Me pasaste el dato tarde')" class="badge bg-surface2 text-muted hover:text-textmain border border-borderc cursor-pointer py-1">dato tarde</button>
           <button onclick="quickTranslate('Keinen Bock auf gar nix')" class="badge bg-surface2 text-muted hover:text-textmain border border-borderc cursor-pointer py-1">keinen Bock</button>
-          <button onclick="quickTranslate('Ajustar la ganancia derivativa del PID')" class="badge bg-surface2 text-muted hover:text-textmain border border-borderc cursor-pointer py-1">ganancia PID</button>
+          <button onclick="quickTranslate('Necesito cambiar mi cita')" class="badge bg-surface2 text-muted hover:text-textmain border border-borderc cursor-pointer py-1">ganancia PID</button>
         </div>
       </div>
       <div id="modalTransResult" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-sm">
         <div class="text-center py-8 text-muted text-xs">
-          Escribe cualquier frase en español (incluso jerga venezolana) o en alemán para ver sus 4 registros nativos, IPA, trampa literal y añadirla directo a tus tarjetas.
+          Escribe cualquier frase en español (también expresiones coloquiales) o en alemán para ver sus 4 registros nativos, IPA, trampa literal y añadirla directo a tus tarjetas.
         </div>
       </div>
     </div>
@@ -708,7 +708,7 @@
     const SLANG_BANK = [
       ['Krass', 'extrem / beeindruckend', 'brutal / fuerte', "Krass, was für ein Tor!"],
       ['Digga / Alter', 'Kumpel / Freund', 'pana / tío (coloquial)', "Ey Alter, hast du kurz Zeit?"],
-      ['Keinen Bock', 'keine Lust', 'cero ganas / qué ladilla', "Ich hab heute null Bock drauf."],
+      ['Keinen Bock', 'keine Lust', 'cero ganas / hoy no puedo', "Ich hab heute null Bock drauf."],
       ['Passt schon', 'ist in Ordnung', 'tranquilo, todo bien', "Passt schon, lass stecken!"],
       ['Feierabend', 'Ende der Arbeitszeit', 'hora de salir del trabajo', "Endlich Feierabend!"],
       ['Läuft bei dir', 'es klappt super (o ironía)', 'te va de lujo', "Zwei Tore geschossen — läuft bei dir!"],
@@ -816,7 +816,7 @@
       { id: 'r1', lvl: 'A1–A2', title: 'Oído & Fonética Base', desc: 'Dominar Umlauts (ä, ö, ü), vocales largas vs cortas, Knacklaut y ich/ach-Laut.' },
       { id: 'r2', lvl: 'A2–B1', title: 'V2, Satzklammer & 4 Casos', desc: 'Automatizar el salto del verbo al final en subordinadas y género der/die/das.' },
       { id: 'r3', lvl: 'B1–B2', title: 'Compresión Oral & Alltag', desc: 'Entender "haste", "gehn wa", "auf\'m", "willste" sin subtítulos y hablar fluido con nativos.' },
-      { id: 'r4', lvl: 'B2–C1', title: 'Ingeniería, Prensa & Argumentación', desc: 'Dominar pasiva, Genitiv formal, conectores C1 y entrevistas técnicas en Alemania.' },
+      { id: 'r4', lvl: 'B2–C1', title: 'Prensa, cultura & argumentación', desc: 'Dominar pasiva, Genitiv formal, conectores C1 y entrevistas técnicas en Alemania.' },
       { id: 'r5', lvl: 'C1–C2', title: 'Modalpartikeln & Konjunktiv I/II', desc: 'Inyectar matiz emocional exacto, ironía sutil, doble infinitivo y fluidez total.' }
     ];
 
@@ -1349,7 +1349,7 @@
         { id: 'immersion', title: 'Lectura Activa', desc: '7 textos B1–C2', fn: "closeMoreDrawer();setView('immersion')" },
         { id: 'lexicon', title: 'Jerga & Falsos Amigos', desc: 'Banco offline real', fn: "closeMoreDrawer();lexiconTab='slang';setView('lexicon')" },
         { id: 'export', title: 'Exportar a Móvil', desc: 'Iconos PNG & Guía PWA', fn: "closeMoreDrawer();lexiconTab='export';setView('lexicon')" },
-        { id: 'settings', title: 'Ajustes & API Key', desc: 'Voz, velocidad y JSON', fn: "closeMoreDrawer();lexiconTab='settings';setView('lexicon')" },
+        { id: 'settings', title: 'Ajustes de voz y datos', desc: 'Voz, velocidad y JSON', fn: "closeMoreDrawer();lexiconTab='settings';setView('lexicon')" },
         { id: 'trans', title: 'Traductor 4 Reg.', desc: 'Español ⇄ Alemán al instante', fn: "closeMoreDrawer();openTranslator()" }
       ];
       items.unshift({ id: 'tutor', title: 'Tutor IA', desc: 'Conversación guiada y práctica contextual', fn: "closeMoreDrawer();setView('tutor')" });

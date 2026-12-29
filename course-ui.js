@@ -62,7 +62,7 @@
       hero.append($('div', 'badge bg-gold/15 text-gold border border-gold/30', '★ ' + (appState.courseXP || 0) + ' puntos DeSan'));
       const track = $('div', 'h-2 rounded-full bg-surface2 overflow-hidden');
       const fill = $('div', 'h-full bg-emerald rounded-full');
-      fill.style.width = (completed / 6 * 100) + '%';
+      fill.style.width = (completed / course.LEVELS.length * 100) + '%';
       track.append(fill); hero.append(track); wrap.append(hero);
       const currentLevel = course.LEVELS.find(level => course.isLevelUnlocked(level.id, progress) && !progress.passed[level.id]) || course.LEVELS[course.LEVELS.length - 1];
       wrap.append(button(showAllLevels ? 'Ocultar otros niveles' : 'Ver todos los niveles', 'text-xs text-muted underline underline-offset-4 justify-self-center', () => { showAllLevels = !showAllLevels; draw(); }));
@@ -373,8 +373,21 @@
         review.append(row);
       });
       wrap.append(review);
-      wrap.append(button('Repetir misión', 'btn-primary w-full py-3', () => startUnit(levelId, unitIndex)));
-      wrap.append(button('Volver a las unidades', 'btn-ghost w-full py-3', draw));
+      if (result.passed) {
+        const nextIndex = unitIndex + 1;
+        if (nextIndex < course.UNIT_LESSONS[levelId].length) {
+          wrap.append(button('Continuar automáticamente · Siguiente unidad →', 'btn-primary w-full py-3', () => startUnit(levelId, nextIndex)));
+        } else {
+          wrap.append(button('Ir a la evaluación del nivel →', 'btn-primary w-full py-3', () => {
+            const questions = course.EXAMS[levelId];
+            session = { level: levelId, index: 0, questions: course.shuffleAssessment(questions), answers: Array(questions.length).fill(null) };
+            drawExam();
+          }));
+        }
+      } else {
+        wrap.append(button('Reintentar misión', 'btn-primary w-full py-3', () => startUnit(levelId, unitIndex)));
+      }
+      wrap.append(button('Ver mi ruta de aprendizaje', 'btn-ghost w-full py-3', draw));
       root.append(wrap);
     };
     const drawExam = () => {

@@ -2069,7 +2069,6 @@
       { topic: 'Adjetivos', prompt: 'Das ist ___ schönes Haus.', options: ['ein', 'eine', 'einen'], ans: 0, why: 'Haus es neutro; en nominativo se usa ein schönes Haus.' },
       { topic: 'Konjunktiv II', prompt: 'Wenn ich mehr Zeit ___, würde ich mehr lesen.', options: ['habe', 'hatte', 'hätte'], ans: 2, why: 'hätte es Konjunktiv II de haben para situaciones hipotéticas.' }
     ];
-    let drillData = null;
     function renderGrammarDrill(body) {
       if (!drillData) drillData = [...GRAMMAR_PRACTICE].sort(() => Math.random() - 0.5).slice(0, 4);
       body.innerHTML = `

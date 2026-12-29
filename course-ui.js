@@ -31,20 +31,25 @@
   function renderCourse(root, appState, save) {
     let progress = course.normalizeUnitProgress(appState.courseProgress || {});
     let session = null;
+    let showAllLevels = false;
     const draw = () => {
       root.replaceChildren();
       const wrap = $('div', 'space-y-5');
       const hero = $('section', 'card-panel p-5 sm:p-7 space-y-3');
-      hero.append($('div', 'badge bg-gold/15 text-gold border border-gold/30', 'Ruta de aprendizaje · MCER'));
-      hero.append($('h2', 'font-de font-extrabold text-2xl sm:text-3xl', 'Un nivel cada vez.'));
-      hero.append($('p', 'text-sm text-muted leading-relaxed', 'Avanza de A1 a C2. Cada evaluación comprueba los objetivos del nivel. Necesitas al menos ' + course.PASS_THRESHOLD + '% para aprobar; el nivel siguiente no se desbloquea antes.'));
+      hero.append($('div', 'badge bg-gold/15 text-gold border border-gold/30', 'Tu aventura con el alemán'));
+      hero.append($('h2', 'font-de font-extrabold text-2xl sm:text-3xl', '¡Vamos paso a paso!'));
+      hero.append($('p', 'text-sm text-muted leading-relaxed', 'Aprende con lecciones cortas, escucha cómo suenan las palabras y practica jugando. Empiezas por lo más sencillo y avanzas cuando estés preparado.'));
       const completed = course.LEVELS.filter(level => progress.passed[level.id]).length;
       hero.append($('div', 'text-xs text-muted', completed + ' de 6 niveles aprobados'));
       const track = $('div', 'h-2 rounded-full bg-surface2 overflow-hidden');
       const fill = $('div', 'h-full bg-emerald rounded-full');
       fill.style.width = (completed / 6 * 100) + '%';
       track.append(fill); hero.append(track); wrap.append(hero);
-      course.LEVELS.forEach((level, index) => {
+      const currentLevel = course.LEVELS.find(level => course.isLevelUnlocked(level.id, progress) && !progress.passed[level.id]) || course.LEVELS[course.LEVELS.length - 1];
+      wrap.append(button(showAllLevels ? 'Ocultar otros niveles' : 'Ver todos los niveles', 'text-xs text-muted underline underline-offset-4 justify-self-center', () => { showAllLevels = !showAllLevels; draw(); }));
+      const levelsToShow = showAllLevels ? course.LEVELS : [currentLevel];
+      levelsToShow.forEach(level => {
+        const index = course.LEVELS.findIndex(item => item.id === level.id);
         const unlocked = course.isLevelUnlocked(level.id, progress);
         const passed = progress.passed[level.id];
         const attempts = progress.attempts[level.id] || [];
@@ -73,7 +78,7 @@
         const footer = $('div', 'flex flex-wrap items-center justify-between gap-2');
         const last = attempts[attempts.length - 1];
         footer.append($('span', 'text-xs text-muted', unitDone.filter(Boolean).length + '/4 unidades completadas · ' + (attempts.length ? 'Intentos de examen: ' + attempts.length + ' · Último: ' + last.score + '%' : course.EXAMS[level.id].length + ' preguntas finales')));
-        footer.append(button(passed ? 'Repetir evaluación' : 'Evaluación final', unlocked && unitsComplete ? 'btn-primary px-4 py-2.5 text-xs' : 'btn-ghost px-4 py-2.5 text-xs opacity-50', () => {
+        footer.append(button(passed ? 'Repetir prueba' : 'Prueba final', unlocked && unitsComplete ? 'btn-primary px-4 py-2.5 text-xs' : 'btn-ghost px-4 py-2.5 text-xs opacity-50', () => {
           if (!unlocked || !unitsComplete) return;
           session = { level: level.id, index: 0, questions: course.shuffleAssessment(course.EXAMS[level.id]), answers: Array(course.EXAMS[level.id].length).fill(null) };
           drawExam();
@@ -97,10 +102,11 @@
       panel.append(button('← Volver al curso', 'text-xs text-muted', () => { session = null; draw(); }));
       panel.append($('div', 'badge bg-gold/15 text-gold', session.level + ' · Unidad ' + (session.unitIndex + 1)));
       panel.append($('h2', 'font-de font-bold text-2xl', lesson.title));
-      panel.append($('p', 'text-sm text-muted', 'Objetivo: ' + lesson.objective));
-      panel.append($('h3', 'font-bold', 'Explicación'));
-      panel.append($('p', 'text-sm leading-relaxed whitespace-pre-line', lesson.explain));
-      panel.append($('h3', 'font-bold', 'Vocabulario clave'));
+      panel.append($('p', 'text-sm text-muted', 'Hoy vas a aprender: ' + lesson.objective));
+      const explanation = $('details', 'card-soft p-3');
+      explanation.append($('summary', 'font-semibold text-sm cursor-pointer', 'Ver explicación sencilla'));
+      explanation.append($('p', 'text-sm leading-relaxed whitespace-pre-line mt-3', lesson.explain));
+      panel.append($('h3', 'font-bold', 'Palabras para aprender'));
       const extension = course.LESSON_EXTENSIONS?.[session.level]?.[session.unitIndex];
       if (extension?.vocabulary) {
         const vocabulary = $('div', 'grid sm:grid-cols-2 gap-2');
@@ -127,8 +133,9 @@
         panel.append(example);
       });
       if (extension?.dialogue) {
-        panel.append($('h3', 'font-bold', 'Diálogo contextual'));
-        const dialogue = $('div', 'space-y-2');
+        const dialogueDetails = $('details', 'card-soft p-3');
+        dialogueDetails.append($('summary', 'font-semibold text-sm cursor-pointer', 'Escuchar una conversación'));
+        const dialogue = $('div', 'space-y-2 mt-3');
         extension.dialogue.forEach(([speaker, line]) => {
           const turn = $('div', 'card-soft p-3 flex items-start justify-between gap-2');
           const speakerLabel = $('div', 'min-w-0');
@@ -139,10 +146,13 @@
           turn.append(audio);
           dialogue.append(turn);
         });
-        panel.append(dialogue);
+        dialogueDetails.append(dialogue);
+        panel.append(dialogueDetails);
       }
+      panel.append(explanation);
       if (extension?.task) {
-        const task = $('section', 'card-soft p-4 space-y-2');
+        const task = $('details', 'card-soft p-4 space-y-2');
+        task.append($('summary', 'font-semibold text-sm cursor-pointer', 'Reto opcional para practicar'));
         task.append($('h3', 'font-bold', 'Desafío comunicativo'), $('p', 'text-sm leading-relaxed', extension.task));
         (extension.selfCheck || []).forEach(item => task.append($('p', 'text-xs text-muted', '□ ' + item)));
         panel.append(task);

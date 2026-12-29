@@ -65,6 +65,9 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Configure Android microphone permissions
+        run: node scripts/patch-android-manifest.mjs
+
       - name: Generate official DeSan launcher icons
         run: npm run build:brand
 

@@ -50,3 +50,36 @@ DeSan no utiliza modelos generativos, claves API ni servicios de inteligencia ar
 ## Estado de calidad
 
 Las pruebas automatizadas y el arranque en emulador son controles necesarios, pero no sustituyen la validación en teléfonos Android físicos, pruebas de accesibilidad, evaluación de contenidos por docentes de alemán, verificación de audio/dictado y pruebas prolongadas de persistencia y funcionamiento offline. No se debe publicar como producto final hasta completar esas verificaciones.
+
+
+## Lanzamiento público de Android
+
+El workflow `.github/workflows/public-release.yml` genera dos entregables firmados a partir de una etiqueta `vX.Y.Z` o de una ejecución manual:
+
+- **APK firmado**: distribución directa mediante GitHub Releases.
+- **AAB firmado**: paquete para cargar en Google Play Console.
+- **SHA256SUMS.txt**: comprobación de integridad de ambos archivos.
+
+### Firma de producción
+
+La clave de firma es privada y debe conservarse de forma segura. No se debe subir al repositorio, adjuntar a incidencias ni compartir por chat. Genera una única clave de lanzamiento y conserva una copia de respaldo cifrada. Perderla puede impedir actualizar la aplicación publicada con la misma identidad de firma.
+
+Configura estos cuatro GitHub Actions secrets en el repositorio:
+
+- `ANDROID_KEYSTORE_BASE64`: archivo keystore codificado en Base64.
+- `ANDROID_KEYSTORE_PASSWORD`: contraseña del keystore.
+- `ANDROID_KEY_ALIAS`: alias de la clave.
+- `ANDROID_KEY_PASSWORD`: contraseña de la clave.
+
+El workflow falla de forma explícita si falta alguno. La clave se restaura en el runner temporal y no se incorpora al APK, al AAB ni al repositorio.
+
+### Publicar una versión
+
+1. Configura los cuatro secrets de firma.
+2. Ejecuta las pruebas y revisa la compilación Android.
+3. Crea una etiqueta de versión, por ejemplo `v1.1.0`, sobre el commit aprobado de `desan-android`. También se puede ejecutar manualmente el workflow desde GitHub Actions cuando esté disponible en la rama predeterminada.
+4. El workflow genera el APK y el AAB firmados, verifica las firmas y crea un borrador de GitHub Release.
+5. Instala y prueba el APK en dispositivos Android reales antes de publicar el borrador.
+6. Sube el AAB a Google Play Console y completa las declaraciones, ficha de tienda, política de privacidad, clasificación de contenido y pruebas que solicite Play Console.
+
+Cada actualización debe incrementar `versionCode`; no reutilices un código ya publicado. La primera publicación pública debe considerarse bloqueada hasta completar pruebas físicas, revisión de accesibilidad, validación de contenido y revisión de privacidad. La compilación automatizada no equivale a aprobación de Google Play ni a certificación lingüística.

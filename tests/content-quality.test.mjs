@@ -38,5 +38,5 @@ test('the app loads the bundled scheduler and does not persist Gemini keys', () 
   assert.match(html, /vendor\/fsrs-adapter\.js/);
   assert.match(html, /window\.DeSanFSRS\.review/);
   assert.doesNotMatch(html, /state\.userApiKey|localStorage[^\n]*userApiKey/i);
-  assert.doesNotMatch(html, /sessionApiKey|userApiKey|Gemini|callGemini/);
+  assert.doesNotMatch(html, /sessionApiKey|DeSanAI|Gemini|callGemini/);
 });

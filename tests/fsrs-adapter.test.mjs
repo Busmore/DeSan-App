@@ -9,22 +9,22 @@ test('uses the official FSRS-7 model', () => {
 test('creates a valid new card and previews all four grades', async () => {
   const now = new Date('2026-01-01T12:00:00.000Z');
   const card = await newCard(now);
-  assert.ok(card.due instanceof Date);
+  assert.ok(card.dueAt instanceof Date);
   const options = await preview(card, now);
   assert.equal(options.length, 4);
   assert.deepEqual(options.map(x => x.grade), [1, 2, 3, 4]);
-  assert.ok(options.every(x => x.due instanceof Date && x.due > now));
+  assert.ok(options.every(x => x.dueAt instanceof Date && x.dueAt > now));
 });
 
 test('review returns a new scheduled card and a review log without mutating input', async () => {
   const now = new Date('2026-01-01T12:00:00.000Z');
   const card = await newCard(now);
-  const originalDue = card.due.getTime();
+  const originalDue = card.dueAt.getTime();
   const result = await review(card, 3, now);
-  assert.ok(result.card.due instanceof Date);
-  assert.ok(result.card.due > now);
+  assert.ok(result.card.dueAt instanceof Date);
+  assert.ok(result.card.dueAt > now);
   assert.ok(result.revlog);
-  assert.equal(card.due.getTime(), originalDue);
+  assert.equal(card.dueAt.getTime(), originalDue);
   assert.equal(result.card.reps, 1);
 });
 

@@ -783,7 +783,7 @@
 
     let currentCard = null;
     let fsrsFlipped = false;
-    let fsrsMode = 'study'; // study | cloze | gender | deck | factory
+    let fsrsMode = 'study'; // study | cloze | gender | deck
     let fsrsCatFilter = 'Todas';
     let genderCard = null;
     let genderStreak = 0;
@@ -812,7 +812,6 @@
     let immersionRegister = 'written'; // written | spoken
     let quizAnswerIdx = null;
 
-    let tutorMode = 'chat'; // chat | improv
     let activeScenarioId = 'daily';
     let improvPromptIdx = 0;
     let improvSecondsLeft = 90;
@@ -851,61 +850,6 @@
           { id: 'f3', wrong: 'Ich habe gekonnt machen', right: 'Ich habe das machen können', note: 'Ersatzinfinitiv (doble infinitivo)' }
         ],
         cards: INITIAL_CARDS.filter(c => c.lvl === 'A1').map(c => ({ ...c, s: 0, d: 5, reps: 0, lapses: 0, due: Date.now() })),
-        tutorMessages: [
-          { role: 'assistant', scenario: 'daily', reply: TUTOR_SCENARIOS[0].starter, correction: null, native: null }
-        ]
-      };
-    }
-
-    function loadState() {
-      try {
-        let raw = localStorage.getItem(STORAGE_KEY);
-        // Migración automática transparente desde versiones previas (kern_de_state_v1)
-        if (!raw) {
-          for (const oldKey of LEGACY_KEYS) {
-            const legacy = localStorage.getItem(oldKey);
-            if (legacy) { raw = legacy; break; }
-          }
-        }
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        const def = defaultState();
-        // Las claves API heredadas nunca deben volver a persistirse en el progreso.
-        delete parsed.userApiKey;
-        const today = new Date().toISOString().slice(0, 10);
-        if (parsed.lastSessionDate !== today) {
-          const prev = new Date(parsed.lastSessionDate + 'T12:00:00');
-          const nowD = new Date(today + 'T12:00:00');
-          const diffDays = Math.round((nowD - prev) / 86400000);
-          parsed.streak = diffDays === 1 ? (parsed.streak || 0) + 1 : 1;
-          parsed.sessionMinutesToday = 0;
-          parsed.reviewsToday = 0;
-          parsed.lastSessionDate = today;
-        }
-        const stockMap = new Map(INITIAL_CARDS.map(c => [c.id, c]));
-        let mergedCards = def.cards;
-        if (Array.isArray(parsed.cards) && parsed.cards.length) {
-          const seen = new Set();
-          mergedCards = parsed.cards.map(c => {
-            if (/^d(?:1[3-9]|2[0-9]|3[7-9]|[4-6][0-9])$/.test(String(c.id))) return null;
-            seen.add(c.id);
-            const s = stockMap.get(c.id);
-            if (!s) return c;
-            return { ...c, cat: s.cat, lvl: s.lvl, gender: s.gender || '', genderNoun: s.genderNoun || '', de: s.de, es: s.es, ipa: s.ipa, tip: s.tip, gehoben: s.gehoben, alltag: s.alltag, umgang: s.umgang, trap: s.trap };
-          }).filter(Boolean);
-          INITIAL_CARDS.filter(s => s.lvl === 'A1').forEach(s => {
-            if (!seen.has(s.id)) mergedCards.push({ ...s, s: 0, d: 5, reps: 0, lapses: 0, due: Date.now() });
-          });
-        }
-        return {
-          ...def,
-          ...parsed,
-          activeView: parsed.onboardingV2 ? (parsed.activeView || 'course') : 'course',
-          onboardingV2: true,
-          cards: mergedCards,
-          fossils: Array.isArray(parsed.fossils) ? parsed.fossils : def.fossils,
-          tutorMessages: Array.isArray(parsed.tutorMessages) ? parsed.tutorMessages : def.tutorMessages,
-          reviewLogs: Array.isArray(parsed.reviewLogs) ? parsed.reviewLogs.slice(-1000) : [],
           roadmapDone: parsed.roadmapDone && typeof parsed.roadmapDone === 'object' ? parsed.roadmapDone : {},
           courseProgress: window.DeSanCourse.normalizeUnitProgress(parsed.courseProgress || {})
         };
@@ -2080,27 +2024,30 @@
       `;
     }
 
+    const GRAMMAR_PRACTICE = [
+      { topic: 'Wechselpräpositionen', prompt: 'Ich lege das Buch ___ den Tisch.', options: ['auf', 'auf dem', 'auf den'], ans: 2, why: 'auf + Akkusativ expresa dirección: colocar el libro sobre la mesa.' },
+      { topic: 'Perfekt', prompt: 'Gestern ___ ich nach Hause gegangen.', options: ['habe', 'bin', 'werde'], ans: 1, why: 'gehen forma el Perfekt con sein: ich bin gegangen.' },
+      { topic: 'Orden verbal', prompt: 'Elige la frase correcta.', options: ['Heute ich lerne Deutsch.', 'Heute lerne ich Deutsch.', 'Heute Deutsch ich lerne.'], ans: 1, why: 'En una oración principal, el verbo conjugado ocupa la segunda posición (V2).' },
+      { topic: 'Dativ', prompt: 'Ich helfe ___ Mann.', options: ['der', 'den', 'dem'], ans: 2, why: 'helfen rige Dativ: dem Mann.' },
+      { topic: 'Subordinadas', prompt: 'Ich bleibe zu Hause, weil ich krank ___.', options: ['bin', 'ist', 'sein'], ans: 0, why: 'En una subordinada introducida por weil, el verbo conjugado va al final.' },
+      { topic: 'Adjetivos', prompt: 'Das ist ___ schönes Haus.', options: ['ein', 'eine', 'einen'], ans: 0, why: 'Haus es neutro; en nominativo se usa ein schönes Haus.' },
+      { topic: 'Konjunktiv II', prompt: 'Wenn ich mehr Zeit ___, würde ich mehr lesen.', options: ['habe', 'hatte', 'hätte'], ans: 2, why: 'hätte es Konjunktiv II de haben para situaciones hipotéticas.' }
+    ];
+    let drillData = null;
     function renderGrammarDrill(body) {
+      if (!drillData) drillData = [...GRAMMAR_PRACTICE].sort(() => Math.random() - 0.5).slice(0, 4);
       body.innerHTML = `
         <div class="card-panel p-5 max-w-2xl mx-auto space-y-4">
-          <div class="flex flex-wrap gap-2">
-            <select id="drillTopic" class="flex-1 bg-bg border border-borderc rounded-xl px-3 py-2 text-xs">
-              <option>Wechselpräpositionen (Dativ vs Akkusativ)</option>
-              <option>Declinación de adjetivos (B2/C1)</option>
-              <option>Konjunktiv I & II (C1/C2)</option>
-              <option>Satzklammer y orden V2 / subordinadas</option>
-              <option>Modalpartikeln nativas</option>
-            </select>
-            <button id="drillBtn" onclick="generateGrammarDrill()" class="btn-primary px-4 py-2 text-xs">Practicar 4 ejercicios</button>
+          <div class="flex items-center justify-between gap-2">
+            <div><div class="font-semibold text-sm">Práctica de gramática</div><p class="text-[11px] text-muted">Ejercicios preparados; funcionan sin conexión y ofrecen corrección inmediata.</p></div>
+            <button onclick="drillData=[...GRAMMAR_PRACTICE].sort(()=>Math.random()-0.5).slice(0,4);renderGrammarDrill(document.getElementById('grammarBody'))" class="btn-ghost px-3 py-2 text-xs">↻ Nuevos</button>
           </div>
-          <div id="drillOut" class="space-y-3 text-xs">
-            ${drillData ? renderDrillHTML(drillData) : '<div class="text-muted text-center py-6">Practica con ejercicios preparados y recibe corrección inmediata.</div>'}
-          </div>
-        </div>
-      `;
+          <div class="space-y-3">${renderDrillHTML(drillData)}</div>
+        </div>`;
     }
     function renderDrillHTML(items) {
       return items.map((q, idx) => `<div class="card-soft p-3.5 space-y-2">
+        <div class="text-[10px] uppercase tracking-wide text-muted">${escapeHtml(q.topic)}</div>
         <div class="font-de font-semibold text-sm">${idx + 1}. ${escapeHtml(q.prompt)}</div>
         <div class="grid sm:grid-cols-3 gap-2">
           ${q.options.map((opt, oi) => `<button onclick="checkDrillOpt(${idx},${oi})" class="btn-ghost px-3 py-2 text-xs text-left hover:border-gold">${escapeHtml(opt)}</button>`).join('')}
@@ -2109,14 +2056,14 @@
       </div>`).join('');
     }
     function checkDrillOpt(qIdx, oIdx) {
-      const q = drillData?.[qIdx];
-      const fb = document.getElementById(`drillFb${qIdx}`);
+      const q = drillData?.[qIdx], fb = document.getElementById(`drillFb${qIdx}`);
       if (!q || !fb) return;
       fb.classList.remove('hidden');
       const ok = oIdx === q.ans;
       fb.className = `text-[11px] p-2 rounded-lg ${ok ? 'bg-emerald/15 text-emerald' : 'bg-crimson/15 text-crimson'}`;
-      fb.textContent = `${ok ? '✓ Correcto: ' : '✗ Respuesta: ' + q.options[q.ans] + ' — '}${q.why}`;
+      fb.textContent = `${ok ? '✓ Correcto. ' : '✗ Respuesta: ' + q.options[q.ans] + '. '}${q.why}`;
     }
+
     function renderImmersion(el) {
       const t = IMMERSION_TEXTS.find(x => x.id === activeTextId) || IMMERSION_TEXTS[0];
       const shown = (immersionRegister === 'spoken' && t.spoken) ? t.spoken : t.text;

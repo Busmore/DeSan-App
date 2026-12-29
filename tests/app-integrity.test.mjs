@@ -225,3 +225,30 @@ test('Wechselpräpositionen grammar item keys the preposition without duplicatin
   assert.match(html, /prompt: 'Ich lege das Buch ___ den Tisch\.', options: \['auf', 'auf dem', 'auf den'\], ans: 0/);
   assert.match(html, /auf den Tisch expresa dirección y acusativo/);
 });
+
+
+test('zero-beginner curriculum starts with German alphabet and phonetics before A1', () => {
+  assert.match(courseEngine, /id:'PRE_A1', name:'Desde cero'/);
+  assert.match(courseEngine, /PRE_A1:\[/);
+  assert.match(courseEngine, /El alfabeto alemán/);
+  assert.match(courseEngine, /Vocales y sonidos básicos/);
+  assert.match(courseEngine, /Umlauts y letra ß/);
+  assert.match(courseEngine, /Combina sonidos y lee tus primeras palabras/);
+  assert.match(courseEngine, /alphabet:\[\['A','aː'\]/);
+  assert.match(courseEngine, /'ä, ö, ü'/);
+});
+
+test('new learners must pass foundations before A1 while existing learners retain progress', () => {
+  assert.match(courseEngine, /if \(!passed\[LEVELS\[i-1\]\.id\]\) passed\[LEVELS\[i\]\.id\]=false/);
+  assert.match(courseEngine, /hadLegacyProgress/);
+  assert.match(courseEngine, /passed\.PRE_A1 = true/);
+});
+
+test('every course lesson teaches first and offers tap-to-hear examples', () => {
+  assert.match(courseUi, /PRIMERO APRENDE/);
+  assert.match(courseUi, /lesson\.explain/);
+  assert.match(courseUi, /lesson\.alphabet/);
+  assert.match(courseUi, /speakGerman\(letter\)/);
+  assert.match(courseUi, /speakGerman\(german\)/);
+  assert.match(courseUi, /course\.LEVELS\.length/);
+});

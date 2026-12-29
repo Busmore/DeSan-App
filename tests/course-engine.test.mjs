@@ -188,3 +188,18 @@ test('unit mastery is recorded after a successful PRE-A1 lesson attempt',()=>{
  progress=recordUnit(progress,result);
  assert.equal(progress.units.PRE_A1[0],true);
 });
+
+
+test('every real-life mission is explicitly aligned with its lesson objective',()=>{
+ for(const level of LEVELS){
+  assert.equal(LESSON_EXTENSIONS[level.id].length,4,level.id+' must have four contextual missions');
+  for(let i=0;i<4;i++){
+   assert.equal(LESSON_EXTENSIONS[level.id][i].title,UNIT_LESSONS[level.id][i].title,
+    level.id+' unit '+(i+1)+' contextual mission must match its lesson title');
+   assert.ok(LESSON_EXTENSIONS[level.id][i].task.length>40,
+    level.id+' unit '+(i+1)+' needs an actionable real-life task');
+   assert.ok(LESSON_EXTENSIONS[level.id][i].vocabulary.length>=6,
+    level.id+' unit '+(i+1)+' needs contextual vocabulary');
+  }
+ }
+});

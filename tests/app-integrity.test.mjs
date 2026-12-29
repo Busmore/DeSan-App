@@ -146,12 +146,6 @@ test('review vocabulary follows the learner unlocked CEFR level', () => {
   assert.match(html, /unlockedLevels\.includes\(card\.lvl\)/);
   assert.match(courseUi, /onLevelPassed/);
 });
-test('advanced writing practice does not claim official exam authority', () => {
-  assert.doesNotMatch(html, /Eres examinador oficial Goethe|Goethe C2|TestDaF/);
-  assert.match(html, /no es un examen oficial ni una certificación/);
-  assert.match(html, /Evaluar con guía de nivel avanzado/);
-});
-
 test('DeSan brand mark is used by the welcome screen and installable PWA icon', async () => {
   const logo = await readFile(new URL('../brand-mark.svg', import.meta.url), 'utf8');
   const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'));

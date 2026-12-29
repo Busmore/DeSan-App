@@ -41,6 +41,7 @@
       hero.append($('p', 'text-sm text-muted leading-relaxed', 'Aprende con lecciones cortas, escucha cómo suenan las palabras y practica jugando. Empiezas por lo más sencillo y avanzas cuando estés preparado.'));
       const completed = course.LEVELS.filter(level => progress.passed[level.id]).length;
       hero.append($('div', 'text-xs text-muted', completed + ' de 6 niveles aprobados'));
+      hero.append($('div', 'badge bg-gold/15 text-gold border border-gold/30', '★ ' + (appState.courseXP || 0) + ' puntos DeSan'));
       const track = $('div', 'h-2 rounded-full bg-surface2 overflow-hidden');
       const fill = $('div', 'h-full bg-emerald rounded-full');
       fill.style.width = (completed / 6 * 100) + '%';
@@ -188,7 +189,10 @@
           const ordered=Array(questions.length);
           questions.forEach((question,i)=>{ordered[question.originalIndex]=question.optionMap[session.answers[i]];});
           const result=course.evaluateUnit(session.level,session.unitIndex,ordered);
-          progress=course.recordUnit(progress,result);appState.courseProgress=progress;save();
+          const wasCompleted = Boolean(progress.units[session.level]?.[session.unitIndex]);
+          progress=course.recordUnit(progress,result);appState.courseProgress=progress;
+          if (result.passed && !wasCompleted) appState.courseXP = (appState.courseXP || 0) + 10;
+          save();
           session=null;drawUnitResult(result,lesson);
         });
         next.disabled=session.answers[session.questionIndex]===null;panel.append(next);

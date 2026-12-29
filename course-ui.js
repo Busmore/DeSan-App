@@ -459,7 +459,19 @@
         row.append($('p', 'text-xs text-muted mt-1', item.why));
         review.append(row);
       });
-      wrap.append(review, button('Volver a la ruta', 'btn-primary w-full py-3', draw));
+      wrap.append(review);
+      if (result.passed) {
+        const levelIndex = course.LEVELS.findIndex(level => level.id === result.level);
+        const nextLevel = course.LEVELS[levelIndex + 1];
+        if (nextLevel) {
+          wrap.append(button('¡Siguiente nivel! Empezar ' + nextLevel.id + ' →', 'btn-primary w-full py-3', () => startUnit(nextLevel.id, 0)));
+        } else {
+          wrap.append(button('¡Curso completado! Ver mi recorrido', 'btn-primary w-full py-3', draw));
+        }
+      } else {
+        wrap.append(button('Volver a practicar este nivel', 'btn-primary w-full py-3', draw));
+      }
+      wrap.append(button('Volver a la ruta', 'btn-ghost w-full py-3', draw));
       root.append(wrap);
     };
     draw();

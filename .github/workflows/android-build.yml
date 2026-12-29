@@ -8,6 +8,8 @@ on:
       - desan-android
     paths:
       - 'index.html'
+      - 'api/**'
+      - 'brand-mark.svg'
       - 'course-ui.js'
       - 'manifest.json'
       - 'sw.js'
@@ -19,6 +21,7 @@ on:
       - 'src/**'
       - 'tailwind.config.cjs'
       - 'tests/**'
+      - 'README.md'
       - '.github/workflows/android-build.yml'
 
 concurrency:
@@ -54,6 +57,9 @@ jobs:
         run: npm test
 
       - name: Prepare web assets
+        env:
+          CAPACITOR_BUILD: 'true'
+          DESAN_AI_ENDPOINT: ${{ vars.DESAN_AI_ENDPOINT }}
         run: npm run prepare:web
 
       - name: Generate Android project

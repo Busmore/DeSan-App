@@ -92,3 +92,13 @@ test('course UI renders user-facing content with safe DOM APIs and keyboard-oper
   assert.match(ui,/aria-pressed/);
   assert.doesNotMatch(ui,/\.innerHTML\s*=/);
  });
+
+
+test('audio controls have descriptive accessible names and unavailable audio is disabled', async()=>{
+  const ui=await readFile(new URL('../course-ui.js',import.meta.url),'utf8');
+  assert.match(ui,/aria-label', 'Escuchar pronunciación de /);
+  assert.match(ui,/aria-label del ejemplo:/);
+  assert.match(ui,/aria-label del diálogo:/);
+  assert.match(ui,/audio\.disabled = !speechAvailable/);
+  assert.match(ui,/aria-live', 'polite'/);
+});

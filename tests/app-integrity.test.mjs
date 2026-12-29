@@ -183,3 +183,16 @@ test('Vercel deployment builds the web endpoint configuration', async () => {
   assert.equal(vercel.outputDirectory, '.');
   assert.equal(vercel.functions['api/tutor.js'].maxDuration, 30);
 });
+
+test('review vocabulary follows the learner unlocked CEFR level', () => {
+  assert.match(html, /INITIAL_CARDS\.filter\(c => c\.lvl === 'A1'\)/);
+  assert.match(html, /function syncUnlockedCourseCards/);
+  assert.match(html, /unlockedLevels\.includes\(card\.lvl\)/);
+  assert.match(courseUi, /onLevelPassed/);
+});
+test('tutor chat includes recent context and is capped for beginner-friendly turns', () => {
+  assert.match(html, /conversationContext/);
+  assert.match(html, /slice\(-8\)/);
+  assert.match(html, /maxlength="1000"/);
+  assert.match(html, /getCurrentLearningLevel\(\)/);
+});

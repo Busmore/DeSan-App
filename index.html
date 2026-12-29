@@ -346,7 +346,7 @@
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5v-11zM4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h6"/>' },
       { id: 'fsrs', label: 'Repaso FSRS', short: 'Repaso', sub: 'Repetición espaciada, Cloze y der/die/das',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 7a2 2 0 012-2h9a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V7zm5-2V4a2 2 0 012-2h7a2 2 0 012 2v10a2 2 0 01-2 2h-1"/>' },
-      { id: 'phonetics', label: 'Fonética', short: 'Fonética', sub: 'IPA, compresión oral real y Shadowing IA',
+      { id: 'phonetics', label: 'Fonética', short: 'Fonética', sub: 'IPA, compresión oral real y práctica de pronunciación',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 18a6 6 0 006-6V7a6 6 0 10-12 0v5a6 6 0 006 6zm0 0v3m-4 0h8"/>' },
       { id: 'grammar', label: 'Gramática', short: 'Gramática', sub: '10 módulos, declinaciones y 24 verbos',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>' },
@@ -1097,7 +1097,6 @@
       if (stopBtn) stopBtn.classList.add('hidden');
     }
 
-    // DeSan funciona sin servicios de IA ni llamadas a proveedores externos.
     /* -----------------------------------------------------------
        11. MOTOR DE REPASO FSRS-7 (ts-fsrs oficial)
     ------------------------------------------------------------ */
@@ -1499,7 +1498,7 @@
     }
 
     /* -----------------------------------------------------------
-       14. VISTA: REPASO FSRS (Estudiar / Cloze / der-die-das / Mazo / IA)
+       14. VISTA: REPASO FSRS (Estudiar / Cloze / der-die-das / Mazo)
     ------------------------------------------------------------ */
     function renderFSRS(el) {
       if (!currentCard) pickNextCard();
@@ -1507,8 +1506,7 @@
         ['study', 'Estudiar'],
         ['cloze', 'Cloze'],
         ['gender', 'der/die/das'],
-        ['deck', `Mazo (${state.cards.length})`],
-        ['factory', 'Crear IA']
+        ['deck', `Mazo (${state.cards.length})`]
       ];
       el.innerHTML = `
         <div class="space-y-5">
@@ -1523,7 +1521,7 @@
       else if (fsrsMode === 'cloze') renderFSRSCloze(body);
       else if (fsrsMode === 'gender') renderFSRSGender(body);
       else if (fsrsMode === 'deck') renderFSRSDeck(body);
-      else renderFSRSFactory(body);
+      else renderFSRSDeck(body);
     }
 
     function renderFSRSStudy(body) {
@@ -1766,12 +1764,8 @@
       }).join('');
     }
 
-    function renderFSRSFactory(body) {
-      body.innerHTML = `
-      `;
-    }
     function renderPhonetics(el) {
-      const tabs = [['ipa', 'Sonidos IPA (18)'], ['compression', 'Alemán real'], ['pairs', 'Pares mínimos'], ['shadowing', 'Shadowing guiado']];
+      const tabs = [['ipa', 'Sonidos IPA (18)'], ['compression', 'Alemán real'], ['pairs', 'Pares mínimos'], ['shadowing', 'Shadowing y grabación']];
       el.innerHTML = `
         <div class="space-y-5">
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -1971,7 +1965,7 @@
     }
 
     function renderGrammar(el) {
-      const tabs = [['modules', '10 Módulos'], ['declension', 'Declinación'], ['verbs', 'Verbos (24)']];
+      const tabs = [['modules', '10 Módulos'], ['declension', 'Declinación'], ['verbs', 'Verbos (24)'], ['practice', 'Práctica']];
       el.innerHTML = `
         <div class="space-y-5">
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -1984,6 +1978,7 @@
       if (grammarTab === 'modules') renderGrammarModules(body);
       else if (grammarTab === 'declension') renderDeclension(body);
       else if (grammarTab === 'verbs') renderVerbs(body);
+      else renderGrammarDrill(body);
     }
 
     function renderGrammarModules(body) {
@@ -2096,10 +2091,10 @@
               <option>Satzklammer y orden V2 / subordinadas</option>
               <option>Modalpartikeln nativas</option>
             </select>
-            <button id="drillBtn" onclick="generateGrammarDrill()" class="btn-primary px-4 py-2 text-xs">Generar 4 ejercicios IA</button>
+            <button id="drillBtn" onclick="generateGrammarDrill()" class="btn-primary px-4 py-2 text-xs">Practicar 4 ejercicios</button>
           </div>
           <div id="drillOut" class="space-y-3 text-xs">
-            ${drillData ? renderDrillHTML(drillData) : '<div class="text-muted text-center py-6">Pulsa el botón para generar ejercicios adaptativos corregidos al instante.</div>'}
+            ${drillData ? renderDrillHTML(drillData) : '<div class="text-muted text-center py-6">Practica con ejercicios preparados y recibe corrección inmediata.</div>'}
           </div>
         </div>
       `;
@@ -2497,65 +2492,23 @@
       const inp = document.getElementById('modalTransInput');
       if (inp) { inp.value = txt; runContrastiveTranslator(); }
     }
-    async function runContrastiveTranslator() {
+    function runContrastiveTranslator() {
       const inp = document.getElementById('modalTransInput');
-      const btn = document.getElementById('modalTransBtn');
       const out = document.getElementById('modalTransResult');
       const q = inp?.value.trim();
-      if (!q) return;
-      btn.disabled = true; btn.textContent = '...';
-      out.innerHTML = '<div class="text-center py-6 text-muted text-xs">Calculando los 4 registros alemanes reales...</div>';
-      try {
-        const schema = {
-          type: 'OBJECT',
-          properties: {
-            meaningES: { type: 'STRING' },
-            gehoben: { type: 'STRING' },
-            alltag: { type: 'STRING' },
-            umgang: { type: 'STRING' },
-            jugend: { type: 'STRING' },
-            ipaAlltag: { type: 'STRING' },
-            trap: { type: 'STRING' }
-          },
-          required: ['meaningES', 'gehoben', 'alltag', 'umgang', 'jugend', 'trap']
-        };
-        const r = await callGemini(
-          `Traduce/explica de forma contrastiva español ⇄ alemán: "${q}". Entrega los 4 registros naturales en alemán (con ortografía Duden): gehoben, alltag, umgang, jugend; IPA de alltag y trampa literal a evitar.`,
-          'Eres un traductor de español y alemán, preciso y sensible al registro.',
-          schema
-        );
-        const rows = [
-          ['Gehoben / Formal', r.gehoben, 'text-cobalt'],
-          ['Alltag / Estándar', r.alltag, 'text-emerald'],
-          ['Umgangssprache / Calle', r.umgang, 'text-gold'],
-          ['Jugendsprache / Jerga', r.jugend, 'text-crimson']
-        ];
-        const cardKey = regCard({
-          de: r.alltag, es: r.meaningES, ipa: r.ipaAlltag || '',
-          cat: 'Traductor', lvl: 'B2', gehoben: r.gehoben, alltag: r.alltag, umgang: r.umgang, trap: r.trap
-        });
-        out.innerHTML = `
-          <div class="card-soft p-3 text-xs"><span class="text-muted font-mono">Sentido real:</span> <b class="text-textmain">${escapeHtml(r.meaningES)}</b> ${r.ipaAlltag ? `<span class="font-mono text-muted ml-2">${escapeHtml(r.ipaAlltag)}</span>` : ''}</div>
-          <div class="space-y-2">
-            ${rows.map(([lbl, val, col]) => {
-              const ak = regText(val);
-              return `<div class="card-soft p-3 flex items-center justify-between gap-2">
-                <div><div class="text-[10px] font-mono uppercase ${col}">${lbl}</div><div class="font-de font-semibold text-sm mt-0.5">${escapeHtml(val)}</div></div>
-                <div class="flex gap-1 shrink-0">
-                  <button onclick="speakByKey('${ak}')" class="btn-ghost px-2.5 py-1.5 text-xs">▶</button>
-                  <button onclick="copyByKey('${ak}')" class="btn-ghost px-2.5 py-1.5 text-xs">⧉</button>
-                </div>
-              </div>`;
-            }).join('')}
-          </div>
-          ${r.trap ? `<div class="p-3 rounded-xl bg-crimson/10 border border-crimson/30 text-xs text-crimson">⚠ ${escapeHtml(r.trap)}</div>` : ''}
-          <button onclick="addRegCard('${cardKey}')" class="btn-primary w-full py-2.5 text-xs">+ Guardar en mazo de Repaso FSRS</button>
-        `;
-      } catch (e) {
-        out.innerHTML = `<div class="p-3 rounded-xl bg-crimson/15 border border-crimson/35 text-crimson text-xs">${escapeHtml(e.message)}</div>`;
-      } finally {
-        btn.disabled = false; btn.textContent = 'Traducir';
-      }
+      if (!q || !out) return;
+      const norm = value => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+      const query = norm(q);
+      const matches = INITIAL_CARDS.filter(card => norm(card.de + ' ' + card.es).includes(query) || query.split(/\\s+/).some(word => word.length > 3 && norm(card.de + ' ' + card.es).includes(word))).slice(0, 5);
+      out.innerHTML = matches.length ? matches.map(card => {
+        const key = regText(card.de), saved = regCard(card);
+        return `<div class="card-soft p-3 space-y-2">
+          <div class="font-de font-semibold">${escapeHtml(card.de)}</div>
+          <div class="text-xs text-muted">${escapeHtml(card.es)}</div>
+          ${card.tip ? `<div class="text-[11px]">${escapeHtml(card.tip)}</div>` : ''}
+          <div class="flex gap-2"><button onclick="speakByKey('${key}')" class="btn-ghost px-3 py-1.5 text-xs">▶ Escuchar</button><button onclick="addRegCard('${saved}')" class="btn-primary px-3 py-1.5 text-xs">Añadir al repaso</button></div>
+        </div>`;
+      }).join('') : '<div class="card-soft p-3 text-xs text-muted">No encontramos esa expresión en el vocabulario disponible. Prueba con una palabra clave o una frase más corta.</div>';
     }
 
     /* -----------------------------------------------------------

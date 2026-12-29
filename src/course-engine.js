@@ -167,3 +167,20 @@ export function areUnitsComplete(levelId,progress={}) {
  const p=normalizeUnitProgress(progress);
  return Boolean(p.units[levelId]?.every(Boolean));
 }
+
+function shuffledIndices(length, random) {
+ const indices=Array.from({length},(_,i)=>i);
+ for(let i=indices.length-1;i>0;i--){
+  const j=Math.floor(random()*(i+1));
+  [indices[i],indices[j]]=[indices[j],indices[i]];
+ }
+ return indices;
+}
+export function shuffleAssessment(questions, random=Math.random) {
+ if(!Array.isArray(questions)) throw new TypeError('Evaluación no válida');
+ return shuffledIndices(questions.length,random).map(originalIndex=>{
+  const q=questions[originalIndex];
+  const optionMap=shuffledIndices(q.a.length,random);
+  return {...q,a:optionMap.map(i=>q.a[i]),correct:optionMap.indexOf(q.correct),originalIndex,optionMap};
+ });
+}

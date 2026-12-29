@@ -16,4 +16,5 @@ for (const file of rootFiles) {
 }
 
 await cp('vendor/fsrs-adapter.js', 'www/vendor/fsrs-adapter.js');
+await cp('vendor/tailwind.css', 'www/vendor/tailwind.css');
 console.log('DeSan web assets and the FSRS-7 engine copied to www/.');

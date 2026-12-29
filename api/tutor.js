@@ -53,7 +53,8 @@ export default async function handler(req, res) {
   if (!process.env.GEMINI_API_KEY) return send(res, 503, { error: 'El servicio de IA de DeSan aún no está configurado.' });
 
   if (!limiter) return send(res, 503, { error: 'El control de uso del tutor aún no está configurado.' });
-  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map(value => value.trim()).filter(Boolean);
+  const ip = String(req.headers['x-real-ip'] || forwarded[forwarded.length - 1] || req.socket?.remoteAddress || 'unknown').trim();
   try {
     const { success } = await limiter.limit(ip);
     if (!success) return send(res, 429, { error: 'Has alcanzado el límite temporal de consultas. Inténtalo de nuevo en un minuto.' });

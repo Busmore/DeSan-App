@@ -1870,7 +1870,7 @@
         };
         const res = await callGemini(
           `Crea 4 expresiones/chunks muy auténticos en alemán nativo sobre: "${topic}". Respeta ortografía Duden y mayúsculas.`,
-          'Eres un lingüista alemán C2 nativo especializado en hablantes de español (Venezuela). Devuelve JSON estricto.',
+          'Eres un lingüista alemán C2 nativo especializado en hablantes de español. Devuelve JSON estricto.',
           schema
         );
         out.innerHTML = res.map(item => {

@@ -13,7 +13,7 @@
     return node;
   };
   function renderCourse(root, appState, save) {
-    let progress = course.normalizeCourseProgress(appState.courseProgress || {});
+    let progress = course.normalizeUnitProgress(appState.courseProgress || {});
     let session = null;
     const draw = () => {
       root.replaceChildren();
@@ -32,6 +32,8 @@
         const unlocked = course.isLevelUnlocked(level.id, progress);
         const passed = progress.passed[level.id];
         const attempts = progress.attempts[level.id] || [];
+        const unitDone = progress.units[level.id];
+        const unitsComplete = course.areUnitsComplete(level.id, progress);
         const card = $('section', 'card-panel p-4 sm:p-5 space-y-3');
         if (!unlocked) card.style.opacity = '.62';
         const head = $('div', 'flex items-start justify-between gap-3');
@@ -41,25 +43,87 @@
         info.append($('p', 'text-sm text-muted mt-1', level.goal));
         head.append(info, $('span', 'badge ' + (passed ? 'bg-emerald/15 text-emerald' : unlocked ? 'bg-gold/15 text-gold' : 'bg-surface2 text-muted'), passed ? 'Aprobado' : unlocked ? 'Disponible' : 'Bloqueado'));
         card.append(head);
-        const units = $('div', 'grid sm:grid-cols-2 gap-2');
+        const units = $('div', 'grid sm:grid-cols-1 gap-2');
         level.units.forEach((unit, i) => {
-          const item = $('div', 'card-soft p-3 text-sm');
-          item.append($('div', 'text-xs text-muted', 'Unidad ' + (i + 1)), $('div', 'font-semibold mt-1', unit));
+          const item = button('', 'card-soft p-3 text-left text-sm flex items-center justify-between gap-3', () => startUnit(level.id, i));
+          const label = $('div');
+          label.append($('div', 'text-xs text-muted', 'Unidad ' + (i + 1)), $('div', 'font-semibold mt-1', unit));
+          item.append(label, $('span', 'text-xs ' + (unitDone[i] ? 'text-emerald' : unlocked ? 'text-gold' : 'text-muted'), unitDone[i] ? 'Completada ✓' : unlocked ? 'Estudiar →' : 'Bloqueada'));
+          item.disabled = !unlocked;
           units.append(item);
         });
         card.append(units);
         const footer = $('div', 'flex flex-wrap items-center justify-between gap-2');
         const last = attempts[attempts.length - 1];
-        footer.append($('span', 'text-xs text-muted', attempts.length ? 'Intentos: ' + attempts.length + ' · Último resultado: ' + last.score + '%' : course.EXAMS[level.id].length + ' preguntas de evaluación'));
-        footer.append(button(passed ? 'Repetir evaluación' : 'Iniciar evaluación', unlocked ? 'btn-primary px-4 py-2.5 text-xs' : 'btn-ghost px-4 py-2.5 text-xs opacity-50', () => {
-          if (!unlocked) return;
+        footer.append($('span', 'text-xs text-muted', unitDone.filter(Boolean).length + '/4 unidades completadas · ' + (attempts.length ? 'Intentos de examen: ' + attempts.length + ' · Último: ' + last.score + '%' : course.EXAMS[level.id].length + ' preguntas finales')));
+        footer.append(button(passed ? 'Repetir evaluación' : 'Evaluación final', unlocked && unitsComplete ? 'btn-primary px-4 py-2.5 text-xs' : 'btn-ghost px-4 py-2.5 text-xs opacity-50', () => {
+          if (!unlocked || !unitsComplete) return;
           session = { level: level.id, index: 0, answers: Array(course.EXAMS[level.id].length).fill(null) };
           drawExam();
         }));
-        footer.lastChild.disabled = !unlocked;
+        footer.lastChild.disabled = !unlocked || !unitsComplete;
         card.append(footer); wrap.append(card);
       });
-      wrap.append($('p', 'text-xs text-muted leading-relaxed', 'Las evaluaciones son controles internos de progreso de DeSan, no certificados oficiales. El curso se ampliará con tareas completas de escucha, expresión oral, escritura e interacción; una prueba de opción múltiple por sí sola no certifica dominio MCER.'));
+      wrap.append($('p', 'text-xs text-muted leading-relaxed', 'Completa las cuatro unidades para habilitar la evaluación final. Las prácticas y evaluaciones son controles internos de progreso, no certificados oficiales. La evaluación integral deberá incluir escucha, habla, escritura e interacción además de lectura y gramática.'));
+      root.append(wrap);
+    };
+    const startUnit = (levelId, unitIndex) => {
+      if (!course.isLevelUnlocked(levelId, progress)) return;
+      session = { type: 'unit', level: levelId, unitIndex, questionIndex: -1, answers: [] };
+      drawUnit();
+    };
+    const drawUnit = () => {
+      root.replaceChildren();
+      const lesson = course.UNIT_LESSONS[session.level][session.unitIndex];
+      const panel = $('section', 'card-panel max-w-3xl mx-auto p-5 sm:p-7 space-y-4');
+      panel.append(button('← Volver al curso', 'text-xs text-muted', () => { session = null; draw(); }));
+      panel.append($('div', 'badge bg-gold/15 text-gold', session.level + ' · Unidad ' + (session.unitIndex + 1)));
+      panel.append($('h2', 'font-de font-bold text-2xl', lesson.title));
+      panel.append($('p', 'text-sm text-muted', 'Objetivo: ' + lesson.objective));
+      panel.append($('h3', 'font-bold', 'Explicación'));
+      panel.append($('p', 'text-sm leading-relaxed whitespace-pre-line', lesson.explain));
+      panel.append($('h3', 'font-bold', 'Ejemplos'));
+      lesson.examples.forEach(pair => {
+        const example = $('div', 'card-soft p-3');
+        example.append($('div', 'font-semibold text-sm', pair[0]), $('div', 'text-xs text-muted mt-1', pair[1]));
+        panel.append(example);
+      });
+      if (session.questionIndex < 0) {
+        panel.append(button('Practicar esta unidad', 'btn-primary w-full py-3', () => { session.questionIndex = 0; session.answers = Array(lesson.quiz.length).fill(null); drawUnit(); }));
+      } else {
+        const q = lesson.quiz[session.questionIndex];
+        panel.append($('div', 'text-xs text-muted', 'Práctica ' + (session.questionIndex + 1) + ' de ' + lesson.quiz.length));
+        panel.append($('h3', 'font-semibold text-lg', q.q));
+        q.a.forEach((answer,i) => {
+          const option = button(String.fromCharCode(65+i)+'. '+answer,'w-full text-left p-3 rounded-xl border text-sm '+(session.answers[session.questionIndex]===i?'border-gold bg-gold/10':'border-borderc bg-surface2/50'),()=>{
+            session.answers[session.questionIndex]=i;drawUnit();
+          });
+          option.setAttribute('aria-pressed',String(session.answers[session.questionIndex]===i));
+          panel.append(option);
+        });
+        const next=button(session.questionIndex===lesson.quiz.length-1?'Comprobar unidad':'Siguiente','btn-primary w-full py-3',()=>{
+          if(session.answers[session.questionIndex]===null)return;
+          if(session.questionIndex<lesson.quiz.length-1){session.questionIndex++;drawUnit();return;}
+          const result=course.evaluateUnit(session.level,session.unitIndex,session.answers);
+          progress=course.recordUnit(progress,result);appState.courseProgress=progress;save();
+          session=null;drawUnitResult(result,lesson);
+        });
+        next.disabled=session.answers[session.questionIndex]===null;panel.append(next);
+      }
+      root.append(panel);
+    };
+    const drawUnitResult = (result,lesson) => {
+      root.replaceChildren();
+      const wrap=$('div','max-w-3xl mx-auto space-y-4');
+      const summary=$('section','card-panel p-6 text-center space-y-3');
+      summary.append($('h2','font-de font-bold text-2xl',result.passed?'Unidad completada':'Necesitas repasar'));
+      summary.append($('div','font-extrabold text-3xl',result.score+'%'));
+      summary.append($('p','text-sm text-muted',result.correct+' de '+result.total+' respuestas correctas. Necesitas al menos 67%.'));
+      summary.append($('p','text-sm',result.passed?'La unidad queda registrada como completada.':'Repasa la explicación y vuelve a intentarlo. La unidad sigue pendiente.'));
+      wrap.append(summary);
+      const review=$('section','card-panel p-5 space-y-3');review.append($('h3','font-bold','Corrección'));
+      result.feedback.forEach((f,i)=>{const row=$('div','border-b border-borderc pb-3');row.append($('div','text-sm font-semibold',String(i+1)+'. '+f.expected),$('p','text-xs text-muted mt-1',f.why));review.append(row);});
+      wrap.append(review,button('Volver a las unidades','btn-primary w-full py-3',draw));
       root.append(wrap);
     };
     const drawExam = () => {

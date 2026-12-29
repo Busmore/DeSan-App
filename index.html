@@ -2656,7 +2656,7 @@
           </div>
           ${umlautBar('improvText')}
           <textarea id="improvText" rows="5" placeholder="Escribe o dicta tu respuesta en alemán intentando usar las 3 anclas..." class="w-full bg-bg border border-borderc rounded-xl p-3.5 text-sm font-de focus:outline-none focus:border-gold"></textarea>
-          <button id="evalImprovBtn" onclick="evaluateImprov()" class="btn-primary w-full py-3 text-sm">Evaluar con rúbrica C2 / TestDaF</button>
+          <button id="evalImprovBtn" onclick="evaluateImprov()" class="btn-primary w-full py-3 text-sm">Evaluar con guía de nivel avanzado</button>
           <div id="improvEvalOut" class="text-xs leading-relaxed"></div>
         </div>
       `;
@@ -2696,7 +2696,7 @@
       } catch (e) {
         out.innerHTML = `<div class="text-crimson">${escapeHtml(e.message)}</div>`;
       } finally {
-        btn.disabled = false; btn.textContent = 'Evaluar con rúbrica C2 / TestDaF';
+        btn.disabled = false; btn.textContent = 'Evaluar con guía de nivel avanzado';
       }
     }
 

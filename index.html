@@ -898,7 +898,7 @@
           { id: 'f2', wrong: 'wegen dem Regen (C1)', right: 'wegen des Regens', note: 'Genitiv obligatorio en registro culto' },
           { id: 'f3', wrong: 'Ich habe gekonnt machen', right: 'Ich habe das machen können', note: 'Ersatzinfinitiv (doble infinitivo)' }
         ],
-        cards: INITIAL_CARDS.map(c => ({ ...c, s: 0, d: 5, reps: 0, lapses: 0, due: Date.now() })),
+        cards: INITIAL_CARDS.filter(c => c.lvl === 'A1').map(c => ({ ...c, s: 0, d: 5, reps: 0, lapses: 0, due: Date.now() })),
         tutorMessages: [
           { role: 'assistant', scenario: 'daily', reply: TUTOR_SCENARIOS[0].starter, correction: null, native: null }
         ]
@@ -941,7 +941,7 @@
             if (!s) return c;
             return { ...c, cat: s.cat, lvl: s.lvl, gender: s.gender || '', genderNoun: s.genderNoun || '', de: s.de, es: s.es, ipa: s.ipa, tip: s.tip, gehoben: s.gehoben, alltag: s.alltag, umgang: s.umgang, trap: s.trap };
           }).filter(Boolean);
-          INITIAL_CARDS.forEach(s => {
+          INITIAL_CARDS.filter(s => s.lvl === 'A1').forEach(s => {
             if (!seen.has(s.id)) mergedCards.push({ ...s, s: 0, d: 5, reps: 0, lapses: 0, due: Date.now() });
           });
         }

@@ -72,8 +72,8 @@ test('all CEFR unit lessons are structured for learning before assessment', () =
 });
 test('service worker caches the course engine and interface for offline use', async () => {
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /vendor\\/course-engine\\.js/);
-  assert.match(sw, /course-ui\\.js/);
+  assert.match(sw, /vendor\/course-engine\.js/);
+  assert.match(sw, /course-ui\.js/);
   assert.match(sw, /desan-pwa-v/);
-  assert.match(html, /serviceWorker\\.register/);
+  assert.match(html, /serviceWorker\.register/);
 });

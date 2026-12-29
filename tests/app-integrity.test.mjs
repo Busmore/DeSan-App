@@ -69,6 +69,9 @@ test('all CEFR unit lessons are structured for learning before assessment', () =
   assert.match(courseEngine, /export function areUnitsComplete/);
   assert.match(courseUi, /Practicar esta unidad/);
   assert.match(courseUi, /speechSynthesis/);
+  assert.match(courseUi, /Desafío comunicativo/);
+  assert.match(courseUi, /Diálogo contextual/);
+  assert.match(courseUi, /Vocabulario clave/);
   assert.match(courseUi, /de-DE/);
   assert.match(courseUi, /Evaluación final/);
   assert.ok(html.includes('courseProgress: window.DeSanCourse.normalizeUnitProgress'));

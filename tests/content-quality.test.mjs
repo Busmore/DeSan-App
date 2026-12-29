@@ -7,7 +7,9 @@ const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.me
 
 test('DeSan uses a generic product identity, not creator-specific copy', () => {
   assert.match(html, /<title>DeSan/);
-  assert.doesNotMatch(html, /Santiago|Mecatrónica|Karate\/Fútbol|Bundesliga|Shotokan-Karate/i);
+  const productCopy = html.replace(/<div class="splash-by">[^<]*<\/div>/i, '');
+  assert.match(html, /class="splash-by">BY SANTIAGO BUSTAMANTE<\/div>/);
+  assert.doesNotMatch(productCopy, /Santiago|Mecatrónica|Karate\/Fútbol|Bundesliga|Shotokan-Karate/i);
   assert.doesNotMatch(manifest.description, /Santiago|personal/i);
 });
 

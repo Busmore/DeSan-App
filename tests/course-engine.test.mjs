@@ -122,3 +122,17 @@ test('A1 lessons include contextual vocabulary, dialogue and communicative produ
   assert.ok(lesson.selfCheck.length>=3);
  }
 });
+
+test('A2 lessons provide contextual vocabulary, dialogue and communicative tasks',()=>{
+ assert.equal(LESSON_EXTENSIONS.A2.length,4);
+ for(const lesson of LESSON_EXTENSIONS.A2){
+  assert.ok(lesson.vocabulary.length>=8);
+  assert.ok(lesson.dialogue.length>=6);
+  assert.ok(lesson.task.length>35);
+  assert.ok(lesson.selfCheck.length>=3);
+ }
+});
+test('A2 lesson content covers its declared grammar and communicative situations',()=>{
+ const joined=LESSON_EXTENSIONS.A2.map(x=>[x.task,...x.dialogue.map(y=>y[1]),...x.vocabulary.map(y=>y[0])].join(' ')).join(' ');
+ for(const term of ['gestern','Wohnung','umsteigen','solltest','Kopfschmerzen']) assert.ok(joined.includes(term), 'Missing '+term);
+});

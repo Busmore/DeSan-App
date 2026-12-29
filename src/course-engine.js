@@ -141,6 +141,11 @@ export function normalizeUnitProgress(progress = {}) {
  }
  return { ...normalizeCourseProgress(source), units };
 }
+export function isUnitUnlocked(levelId, unitIndex, progress = {}) {
+ const p=normalizeUnitProgress(progress);
+ if (!isLevelUnlocked(levelId,p) || !Number.isInteger(unitIndex) || unitIndex<0 || unitIndex>3) return false;
+ return unitIndex===0 || p.units[levelId].slice(0,unitIndex).every(Boolean);
+}
 export function evaluateUnit(levelId, unitIndex, answers) {
  const lesson = UNIT_LESSONS[levelId]?.[unitIndex];
  if (!lesson) throw new RangeError('Unidad no válida');
@@ -153,7 +158,7 @@ export function evaluateUnit(levelId, unitIndex, answers) {
 export function recordUnit(progress,result) {
  const next=normalizeUnitProgress(progress);
  if(!result || !UNIT_LESSONS[result.level]?.[result.unitIndex]) throw new RangeError('Unidad no válida');
- if(!isLevelUnlocked(result.level,next)) throw new Error('Nivel bloqueado');
+ if(!isUnitUnlocked(result.level,result.unitIndex,next)) throw new Error('Completa primero la unidad anterior');
  if(!Number.isFinite(result.score) || result.score<0 || result.score>100 || result.passed!==(result.score>=67)) throw new TypeError('Resultado de unidad no válido');
  if(result.passed) next.units[result.level][result.unitIndex]=true;
  return next;

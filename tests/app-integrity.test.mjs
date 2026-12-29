@@ -194,3 +194,12 @@ test('grammar practice is pre-authored, offline and provides immediate explanati
   assert.match(html, /Ejercicios preparados; funcionan sin conexión/);
   assert.match(html, /\['practice', 'Práctica'\]/);
 });
+
+
+test('progress migration retains every bundled vocabulary card and streak requires learning activity', () => {
+  assert.doesNotMatch(html, /d\\(\?:1\[3-9\]\|2\[0-9\]\|3\[7-9\]\|\[4-6\]\[0-9\]\)/);
+  assert.match(html, /INITIAL_CARDS\.forEach\(s =>/);
+  assert.match(html, /function markLearningActivity\(\)/);
+  assert.match(html, /markLearningActivity\(\);[\\s\\S]{0,120}state\.reviewsToday/);
+  assert.match(courseUi, /markLearningActivity/);
+});

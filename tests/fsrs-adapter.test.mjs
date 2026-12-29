@@ -33,3 +33,17 @@ test('rejects invalid ratings', async () => {
   const card = await newCard(now);
   await assert.rejects(() => review(card, 5, now), RangeError);
 });
+
+test('serialised review cards can be restored and reviewed again', async () => {
+  const firstNow = new Date('2026-01-01T12:00:00.000Z');
+  const card = await newCard(firstNow);
+  const firstReview = await review(card, 3, firstNow);
+  const restored = JSON.parse(JSON.stringify(firstReview.card));
+  const secondNow = new Date(firstReview.card.dueAt.getTime() + 1000);
+  const nextOptions = await preview(restored, secondNow);
+  assert.equal(nextOptions.length, 4);
+  assert.ok(nextOptions.every(option => option.dueAt instanceof Date));
+  const secondReview = await review(restored, 3, secondNow);
+  assert.equal(secondReview.card.reps, 2);
+  assert.ok(secondReview.revlog);
+});

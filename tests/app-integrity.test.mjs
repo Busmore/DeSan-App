@@ -71,6 +71,7 @@ test('all CEFR unit lessons are structured for learning before assessment', () =
   assert.match(courseUi, /speechSynthesis/);
   assert.match(courseUi, /de-DE/);
   assert.match(courseUi, /Evaluación final/);
+  assert.match(html, /courseProgress: window\\.DeSanCourse\\.normalizeUnitProgress/);
 });
 test('service worker caches the course engine and interface for offline use', async () => {
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');

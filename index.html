@@ -385,9 +385,9 @@
     const LEGACY_KEYS = ['kern_de_state_v1'];
 
     const NAV_ITEMS = [
-      { id: 'dashboard', label: 'Inicio', short: 'Inicio', sub: 'Panel diario · Alemán nativo A1 → C2',
+      { id: 'dashboard', label: 'Inicio', short: 'Inicio', sub: 'Tu progreso de aprendizaje',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/>' },
-      { id: 'course', label: 'Curso por niveles', short: 'Curso', sub: 'Ruta estructurada MCER A1 → C2',
+      { id: 'course', label: 'Curso por niveles', short: 'Curso', sub: 'Aprende desde cero, paso a paso',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5v-11zM4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h6"/>' },
       { id: 'fsrs', label: 'Repaso FSRS', short: 'Repaso', sub: 'Repetición espaciada, Cloze y der/die/das',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 7a2 2 0 012-2h9a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V7zm5-2V4a2 2 0 012-2h7a2 2 0 012 2v10a2 2 0 01-2 2h-1"/>' },
@@ -397,7 +397,7 @@
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>' },
       { id: 'immersion', label: 'Lectura', short: 'Lectura', sub: 'Textos B1–C2 interactivos con inspector',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>' },
-      { id: 'tutor', label: 'Tutor IA', short: 'Tutor', sub: 'Conversación real en 3 capas y C2 sin guion',
+      { id: 'tutor', label: 'Tutor IA', short: 'Tutor', sub: 'Practica alemán con ayuda de DeSan',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>' },
       { id: 'lexicon', label: 'Léxico & App', short: 'Más', sub: 'Jerga, falsos amigos, ajustes y exportar PWA',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>' }
@@ -2442,8 +2442,8 @@
         <div class="space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div class="flex gap-1.5">
-              <button onclick="tutorMode='chat';renderTutor(document.getElementById('appMain'))" class="px-4 py-2 rounded-xl text-xs font-semibold border transition ${tutorMode === 'chat' ? 'bg-gold text-[#0b0e14] border-gold' : 'bg-surface border-borderc text-muted'}">Tutor en vivo (3 capas)</button>
-              <button onclick="tutorMode='improv';renderTutor(document.getElementById('appMain'))" class="px-4 py-2 rounded-xl text-xs font-semibold border transition ${tutorMode === 'improv' ? 'bg-gold text-[#0b0e14] border-gold' : 'bg-surface border-borderc text-muted'}">Sin Guion (C2)</button>
+              <button onclick="tutorMode='chat';renderTutor(document.getElementById('appMain'))" class="px-4 py-2 rounded-xl text-xs font-semibold border transition ${tutorMode === 'chat' ? 'bg-gold text-[#0b0e14] border-gold' : 'bg-surface border-borderc text-muted'}">Conversación guiada</button>
+              <button onclick="tutorMode='improv';renderTutor(document.getElementById('appMain'))" class="px-4 py-2 rounded-xl text-xs font-semibold border transition ${tutorMode === 'improv' ? 'bg-gold text-[#0b0e14] border-gold' : 'bg-surface border-borderc text-muted'}">Desafío avanzado</button>
             </div>
             ${tutorMode === 'chat' ? `<button onclick="clearTutorChat()" class="text-xs text-muted hover:text-crimson">Reiniciar charla</button>` : ''}
           </div>
@@ -2492,9 +2492,9 @@
                       <button onclick="speakByKey('${rk}')" class="text-gold shrink-0 px-1.5" title="Escuchar">▶</button>
                     </div>
                   </div>
-                  ${m.correction ? `<div class="px-3 py-2 rounded-xl bg-crimson/10 border border-crimson/30 text-xs text-crimson"><b>Corrección quirúrgica:</b> ${escapeHtml(m.correction)}</div>` : ''}
+                  ${m.correction ? `<div class="px-3 py-2 rounded-xl bg-crimson/10 border border-crimson/30 text-xs text-crimson"><b>Pequeña corrección:</b> ${escapeHtml(m.correction)}</div>` : ''}
                   ${m.native ? `<div class="px-3 py-2 rounded-xl bg-emerald/10 border border-emerald/30 text-xs text-emerald flex items-center justify-between gap-2">
-                    <div><b>Versión nativa:</b> <span class="font-de">${escapeHtml(m.native)}</span></div>
+                    <div><b>Una forma más natural:</b> <span class="font-de">${escapeHtml(m.native)}</span></div>
                     <div class="flex gap-1 shrink-0">
                       <button onclick="speakByKey('${nk}')" class="px-1.5">▶</button>
                       <button onclick="addRegCard('${nck}')" class="badge bg-emerald/20 text-emerald border border-emerald/30 cursor-pointer">+ FSRS</button>
@@ -2551,6 +2551,13 @@
       r.start();
     }
 
+    function getCurrentLearningLevel() {
+      const engine = window.DeSanCourse;
+      if (!engine) return 'A1';
+      const progress = engine.normalizeCourseProgress(state.courseProgress || {});
+      return engine.LEVELS.find(level => engine.isLevelUnlocked(level.id, progress) && !progress.passed[level.id])?.id || 'C2';
+    }
+
     async function sendTutorMsg() {
       const inp = document.getElementById('tutorInput');
       const btn = document.getElementById('tutorSendBtn');
@@ -2576,8 +2583,8 @@
           required: ['reply', 'correction', 'nativeUpgrade']
         };
         const res = await callGemini(
-          `Escenario: ${sc.name} (Registro: ${sc.reg}). Estudiante hispanohablante dijo: "${msg}". Responde EN PERSONAJE en "reply" (alemán real). En "correction" explica en español cualquier error de casos/V2/género/ortografía (o "" si está perfecto). Si hubo error grave, rellena "fossilWrong" y "fossilRight". En "nativeUpgrade" propón una versión natural, clara y adecuada al nivel estimado del estudiante; no eleves la dificultad innecesariamente.`,
-          'Actúa como tutor pedagógico de alemán para hispanohablantes. Prioriza alemán estándar contemporáneo y explicaciones breves adecuadas al nivel de la actividad. Corrige solo errores reales: distingue variantes gramaticales aceptadas de formas no estándar; separa registro formal, coloquial y regional; nunca inventes reglas, citas, etimologías ni datos de pronunciación. Si una forma depende del contexto o admite variantes, dilo con claridad. No te presentes como examinador oficial ni atribuyas certificaciones. En reply usa alemán natural y comprensible; en correction explica en español el motivo y ofrece un ejemplo mínimo.',
+          `Escenario: ${sc.name} (Registro: ${sc.reg}). Nivel de aprendizaje del estudiante: ${getCurrentLearningLevel()}. El estudiante hispanohablante dijo: "${msg}". Responde EN PERSONAJE en "reply" con alemán real y adecuado a su nivel. Para A1/A2 usa frases cortas, vocabulario frecuente y una sola idea nueva cada vez; no uses modismos avanzados ni explicaciones largas. En "correction" explica en español, con una frase sencilla, cualquier error real de casos/V2/género/ortografía (o "" si está correcto). Si hubo un error útil para recordar, rellena "fossilWrong" y "fossilRight". En "nativeUpgrade" ofrece una versión natural del mismo nivel, sin complicar la frase. Termina reply con una pregunta breve que invite a practicar.`,
+          'Eres el tutor personal de DeSan para aprender alemán desde cero. Habla con calidez, paciencia y claridad, como un buen profesor que acompaña a un niño o a un adulto principiante sin infantilizarlo. Ajusta siempre la dificultad al nivel actual del curso. A1/A2: frases cortas, vocabulario de alta frecuencia, una corrección por turno y una pregunta sencilla; no abrumes con gramática técnica. B1 en adelante: aumenta gradualmente la naturalidad y complejidad. Prioriza alemán estándar contemporáneo; distingue variantes aceptadas, registros formales, coloquiales y regionales. Corrige solo errores reales. Nunca inventes reglas, citas, etimologías ni datos de pronunciación. Si hay ambigüedad, pregunta antes de corregir. No te presentes como examinador oficial ni atribuyas certificaciones. En reply usa alemán claro y natural; en correction explica en español con un ejemplo mínimo.',
           schema
         );
         state.tutorMessages.push({

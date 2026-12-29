@@ -16,6 +16,8 @@ DeSan es una aplicación de aprendizaje de alemán para público general, con pr
 
 ## Motor pedagógico
 
+La vista **Curso por niveles** establece una progresión secuencial A1 → A2 → B1 → B2 → C1 → C2. El motor de evaluación exige un 80 % para aprobar y bloquea el nivel siguiente hasta registrar el aprobado del nivel previo. Cada nivel tiene unidades orientativas y una evaluación de selección múltiple con explicaciones de respuesta. Esta primera capa es un control de progreso, no un examen oficial ni una certificación MCER; todavía requiere ampliar tareas auténticas de comprensión auditiva, expresión oral, mediación y escritura antes de considerarse una evaluación integral.
+
 El repaso utiliza `ts-fsrs` con el modelo FSRS-7, retención deseada inicial de 90 %, pasos de aprendizaje y registro de revisiones. Los intervalos se calculan a partir de la tarjeta y de la valoración del estudiante; no son multiplicadores fijos.
 
 El plan pedagógico combina recuperación activa, repetición espaciada, exposición contextual, producción escrita/oral y retroalimentación. Los niveles A1–C2 deben validarse progresivamente con tareas alineadas al MCER; la etiqueta de nivel de una actividad no constituye por sí sola una certificación.

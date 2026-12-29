@@ -118,6 +118,18 @@
       };
       drawUnit();
     };
+    const visualForChoice = value => {
+      const text = String(value || '').toLocaleLowerCase('de-DE');
+      const visuals = [
+        [/wasser|water|trinken|regen|wasser/,'💧'],[/haus|wohnung|zimmer|wohnen/,'🏠'],[/bahn|zug|bahnhof|gleis|bus|verkehr/,'🚆'],
+        [/hotel|rezeption|buchung|unterkunft/,'🏨'],[/essen|brot|apfel|restaurant|küche|mahlzeit/,'🍎'],[/familie|vater|mutter|bruder|schwester/,'👨‍👩‍👧‍👦'],
+        [/buch|lesen|text|schrift|brief/,'📖'],[/schule|studium|universität|vorlesung/,'🎓'],[/arzt|krank|gesund|schmerz|apotheke/,'🩺'],
+        [/arbeit|beruf|büro|bewerbung|kollege/,'💼'],[/reise|flug|urlaub|tourismus|stadt/,'🧳'],[/zeit|uhr|montag|morgen|gestern/,'⏰'],
+        [/sprechen|sagen|dialog|frage|antwort/,'💬'],[/geld|kosten|preis|rechnung|kaufen/,'🛍️'],[/straße|links|rechts|weg|karte/,'🗺️'],
+        [/freund|hallo|name|person|mensch/,'👋'],[/sonne|wetter|warm|kalt/,'☀️']
+      ];
+      return visuals.find(([pattern])=>pattern.test(text))?.[1] || '✨';
+    };
     const normalizePhrase = value => String(value || '')
       .toLocaleLowerCase('de-DE').replace(/[.,!?;:¿¡]/g, '').replace(/\s+/g, ' ').trim();
     const drawUnit = () => {
@@ -130,7 +142,7 @@
       const answer = session.answers[qi];
       const answerText = q.a[q.correct];
       const answerWords = answerText.trim().split(/\s+/).filter(Boolean);
-      const mode = qi === 0 ? 'listen' : qi === 1 && answerWords.length > 1 ? 'build' : 'choice';
+      const mode = qi === 0 ? 'listen' : qi === 1 && answerWords.length > 1 ? 'build' : qi === 2 ? 'visual' : 'choice';
       const panel = $('section', 'card-panel max-w-3xl mx-auto p-5 sm:p-7 space-y-4');
       const top = $('div', 'flex items-center justify-between gap-3');
       top.append(button('← Salir', 'text-xs text-muted', () => { session = null; draw(); }));
@@ -141,7 +153,7 @@
       progressFill.style.width = ((qi + (answer !== null ? 1 : 0)) / questions.length * 100) + '%';
       progressTrack.append(progressFill);
       panel.append(progressTrack);
-      panel.append($('div', 'text-xs font-semibold tracking-widest text-gold', mode === 'listen' ? 'RETO DE OÍDO' : mode === 'build' ? 'CONSTRUYE LA FRASE' : 'RETO RÁPIDO'));
+      panel.append($('div', 'text-xs font-semibold tracking-widest text-gold', mode === 'listen' ? 'RETO DE OÍDO' : mode === 'build' ? 'CONSTRUYE LA FRASE' : mode === 'visual' ? 'RETO VISUAL' : 'RETO RÁPIDO'));
       panel.append($('h2', 'font-de font-extrabold text-2xl leading-tight', lesson.title));
       panel.append($('p', 'text-sm text-muted', 'Objetivo: ' + lesson.objective));
 
@@ -304,10 +316,12 @@
         }));
         challenge.lastChild.disabled = state.selected.length === 0 || answer !== null;
       } else {
-        const options = $('div', 'space-y-2');
+        const options = $('div', mode === 'visual' ? 'grid grid-cols-2 sm:grid-cols-3 gap-3' : 'space-y-2');
         q.a.forEach((choice, i) => {
           const selected = answer === i;
-          const option = button(choice, 'w-full text-left p-3.5 rounded-xl border text-sm font-medium ' +
+          const visualContent = mode === 'visual' ? visualForChoice(choice) + '  ' + choice : choice;
+          const option = button(visualContent, 'w-full text-left p-3.5 rounded-xl border text-sm font-semibold ' +
+            (mode === 'visual' ? 'min-h-24 flex flex-col items-center justify-center gap-2 text-center text-base ' : '') +
             (selected ? (i === q.correct ? 'border-emerald bg-emerald/10' : 'border-crimson bg-crimson/10')
               : 'border-borderc bg-surface2/50'), () => {
                 if (session.answers[qi] !== null) return;

@@ -2537,7 +2537,7 @@
           required: ['reply', 'correction', 'nativeUpgrade']
         };
         const res = await callGemini(
-          `Escenario: ${sc.name} (Registro: ${sc.reg}). Estudiante hispanohablante dijo: "${msg}". Responde EN PERSONAJE en "reply" (alemán real). En "correction" explica en español cualquier error de casos/V2/género/ortografía (o "" si está perfecto). Si hubo error grave, rellena "fossilWrong" y "fossilRight". En "nativeUpgrade" propón una versión natural y adecuada al nivel C1/C2.`,
+          `Escenario: ${sc.name} (Registro: ${sc.reg}). Estudiante hispanohablante dijo: "${msg}". Responde EN PERSONAJE en "reply" (alemán real). En "correction" explica en español cualquier error de casos/V2/género/ortografía (o "" si está perfecto). Si hubo error grave, rellena "fossilWrong" y "fossilRight". En "nativeUpgrade" propón una versión natural, clara y adecuada al nivel estimado del estudiante; no eleves la dificultad innecesariamente.`,
           'Actúa como tutor pedagógico de alemán para hispanohablantes. Prioriza alemán estándar contemporáneo y explicaciones breves adecuadas al nivel de la actividad. Corrige solo errores reales: distingue variantes gramaticales aceptadas de formas no estándar; separa registro formal, coloquial y regional; nunca inventes reglas, citas, etimologías ni datos de pronunciación. Si una forma depende del contexto o admite variantes, dilo con claridad. No te presentes como examinador oficial ni atribuyas certificaciones. En reply usa alemán natural y comprensible; en correction explica en español el motivo y ofrece un ejemplo mínimo.',
           schema
         );

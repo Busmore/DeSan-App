@@ -134,7 +134,8 @@ test('branded startup and beginner-first navigation are present', () => {
 test('beginner missions reward correct answers and teach through immediate feedback', () => {
   assert.match(courseUi, /¡Correcto! Buen trabajo/);
   assert.match(courseUi, /Casi\. Así también se aprende/);
-  assert.match(courseUi, /earnedXP = result\.correct \* 5/);
+  assert.match(courseUi, /if \(result\.passed && !wasCompleted\)/);
+  assert.match(courseUi, /earnedXP = result\.correct \* 5 \+ 10/);
   assert.match(courseUi, /RETO DE OÍDO/);
   assert.match(courseUi, /CONSTRUYE LA FRASE/);
   assert.match(html, /courseXP: 0/);

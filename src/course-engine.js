@@ -60,9 +60,10 @@ export const EXAMS = {
 
 export const PASS_THRESHOLD = 80;
 export function normalizeCourseProgress(progress = {}) {
+ progress = progress && typeof progress === 'object' ? progress : {};
  const attempts = progress.attempts && typeof progress.attempts === 'object' ? progress.attempts : {};
  const passed = {};
- for (const level of LEVELS) passed[level.id] = Boolean(progress.passed?.[level.id]);
+ for (const level of LEVELS) passed[level.id] = progress.passed?.[level.id] === true;
  for (let i=1;i<LEVELS.length;i++) if (!passed[LEVELS[i-1].id]) passed[LEVELS[i].id]=false;
  return {passed, attempts};
 }

@@ -367,6 +367,8 @@
        LÓGICA DE LA APLICACIÓN DeSan (Autocontenida)
   ========================================================== -->
   <script src="./vendor/fsrs-adapter.js"></script>
+  <script src="./vendor/course-engine.js"></script>
+  <script src="./course-ui.js"></script>
   <script>
     'use strict';
 
@@ -379,6 +381,8 @@
     const NAV_ITEMS = [
       { id: 'dashboard', label: 'Inicio', short: 'Inicio', sub: 'Panel diario · Alemán nativo A1 → C2',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/>' },
+      { id: 'course', label: 'Curso por niveles', short: 'Curso', sub: 'Ruta estructurada MCER A1 → C2',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5v-11zM4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h6"/>' },
       { id: 'fsrs', label: 'Repaso FSRS', short: 'Repaso', sub: 'Repetición espaciada, Cloze y der/die/das',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 7a2 2 0 012-2h9a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V7zm5-2V4a2 2 0 012-2h7a2 2 0 012 2v10a2 2 0 01-2 2h-1"/>' },
       { id: 'phonetics', label: 'Fonética', short: 'Fonética', sub: 'IPA, compresión oral real y Shadowing IA',
@@ -880,6 +884,7 @@
         totalReviews: 0,
         reviewLogs: [],
         roadmapDone: {},
+        courseProgress: { passed: { A1: false, A2: false, B1: false, B2: false, C1: false, C2: false }, attempts: {} },
         fossils: [
           { id: 'f1', wrong: 'Ich bin arbeitend', right: 'Ich arbeite gerade', note: 'Sin gerundio continuo en alemán' },
           { id: 'f2', wrong: 'wegen dem Regen (C1)', right: 'wegen des Regens', note: 'Genitiv obligatorio en registro culto' },
@@ -939,7 +944,8 @@
           fossils: Array.isArray(parsed.fossils) ? parsed.fossils : def.fossils,
           tutorMessages: Array.isArray(parsed.tutorMessages) ? parsed.tutorMessages : def.tutorMessages,
           reviewLogs: Array.isArray(parsed.reviewLogs) ? parsed.reviewLogs.slice(-1000) : [],
-          roadmapDone: parsed.roadmapDone && typeof parsed.roadmapDone === 'object' ? parsed.roadmapDone : {}
+          roadmapDone: parsed.roadmapDone && typeof parsed.roadmapDone === 'object' ? parsed.roadmapDone : {},
+          courseProgress: window.DeSanCourse.normalizeCourseProgress(parsed.courseProgress || {})
         };
       } catch (e) {
         return defaultState();
@@ -1262,15 +1268,15 @@
         }).join('');
       }
 
-      const mobilePrimary = ['dashboard', 'fsrs', 'phonetics', 'tutor', 'lexicon'];
+      const mobilePrimary = ['dashboard', 'course', 'fsrs', 'phonetics', 'tutor'];
       const mGrid = document.getElementById('mobileNavGrid');
       if (mGrid) {
         mGrid.innerHTML = mobilePrimary.map(id => {
           const item = NAV_ITEMS.find(x => x.id === id);
-          const isMore = id === 'lexicon';
+          const isMore = false;
           const isA = isMore ? ['lexicon', 'grammar', 'immersion'].includes(active) : active === id;
-          const label = isMore ? 'Más' : item.short;
-          const onClick = isMore ? 'openMoreDrawer()' : `setView('${item.id}')`;
+          const label = item.short;
+          const onClick = `setView('${item.id}')`;
           return `<button onclick="${onClick}" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition ${isA ? 'text-gold' : 'text-muted'}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="${isA ? '2.2' : '1.75'}" viewBox="0 0 24 24">${item.icon}</svg>
             <span class="text-[10px] font-semibold mt-1 leading-none">${escapeHtml(label)}</span>
@@ -1327,6 +1333,7 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
 
       if (id === 'dashboard') renderDashboard(main);
+      else if (id === 'course') window.renderDeSanCourse(main, state, saveState);
       else if (id === 'fsrs') renderFSRS(main);
       else if (id === 'phonetics') renderPhonetics(main);
       else if (id === 'grammar') renderGrammar(main);

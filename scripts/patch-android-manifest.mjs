@@ -16,8 +16,8 @@ if (missing.length) {
   }
   const declarations = missing
     .map(permission => `    <uses-permission android:name="${permission}" />`)
-    .join('\\n');
-  manifest = manifest.replace(applicationTag, `${declarations}\\n\\n    <application`);
+    .join('\n');
+  manifest = manifest.replace(applicationTag, `${declarations}\n\n    <application`);
   await writeFile(manifestPath, manifest, 'utf8');
 }
 console.log('Android microphone permissions verified:', requiredPermissions.join(', '));

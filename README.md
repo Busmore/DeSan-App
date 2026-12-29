@@ -1,23 +1,30 @@
 # DeSan
 
-Aplicación para aprender alemán, creada por Santiago.
+DeSan es una aplicación de aprendizaje de alemán para público general, con progresión orientada al MCER (A1–C2), práctica contextual y repaso espaciado.
 
-## Aplicación web
+## Componentes principales
 
-La aplicación principal se mantiene en la raíz del repositorio:
 - `index.html`: interfaz y lógica de la aplicación.
 - `manifest.json`: metadatos de instalación PWA.
-- `sw.js`: caché y fallback offline.
-- `icon-192.png`, `icon-512.png`: iconos de la aplicación.
+- `sw.js`: caché y soporte offline.
+- `icon-192.png`, `icon-512.png`: identidad visual de DeSan.
+- `src/fsrs-adapter.js`: adaptador del planificador FSRS-7.
+- `vendor/fsrs-adapter.js`: bundle de navegador generado durante el build.
+- `tests/`: pruebas automatizadas de integridad, contenido y motor de repetición.
 
-## Android (Capacitor)
+## Motor pedagógico
 
-El proyecto Android se genera durante la compilación automatizada. Los recursos web de la raíz se copian a `www/` mediante `npm run prepare:web`.
+El repaso utiliza `ts-fsrs` con el modelo FSRS-7, retención deseada inicial de 90 %, pasos de aprendizaje y registro de revisiones. Los intervalos se calculan a partir de la tarjeta y de la valoración del estudiante; no son multiplicadores fijos.
 
-Requisitos para compilar localmente: Node.js 20, Java 17 y Android SDK.
+El plan pedagógico combina recuperación activa, repetición espaciada, exposición contextual, producción escrita/oral y retroalimentación. Los niveles A1–C2 deben validarse progresivamente con tareas alineadas al MCER; la etiqueta de nivel de una actividad no constituye por sí sola una certificación.
+
+## Desarrollo local
+
+Requisitos: Node.js 24, Java 21 y Android SDK.
 
 ```bash
 npm install
+npm test
 npm run prepare:web
 npx cap add android
 npm run android:build
@@ -25,12 +32,12 @@ npm run android:build
 
 El APK de depuración se genera en `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-También se puede ejecutar el workflow **Android APK** desde GitHub Actions. El APK se publica como artifact de la ejecución.
+El workflow **Android APK** ejecuta las pruebas, prepara los recursos, compila el APK y realiza una prueba de arranque en un emulador Android. El APK se publica como artifact de GitHub Actions.
 
-## Seguridad
+## Seguridad de IA
 
-No se debe incluir una clave privada de Gemini en el código fuente, en el repositorio ni en un APK distribuido. La versión actual permite que el usuario introduzca una clave en su propio dispositivo y la guarda en almacenamiento local del navegador. Esto no equivale a un backend seguro: para una distribución pública se debe migrar la llamada de IA a un servicio backend con autenticación, límites de uso y protección de secretos.
+No se incluye ninguna clave de Gemini en el código ni en el APK. Si el usuario introduce su propia clave, se utiliza directamente desde el dispositivo y solo se mantiene en memoria durante esa sesión; no se guarda en el progreso. Para ofrecer IA a todos los usuarios sin que cada uno gestione su clave, hace falta un backend con autenticación, límites de uso, control de costes y protección de secretos.
 
 ## Estado de calidad
 
-La compilación automatizada es una primera base de empaquetado, no una certificación de calidad. Antes de publicar se deben ejecutar pruebas funcionales en navegador y dispositivos Android reales, validar el modo offline, comprobar la persistencia de progreso y verificar las funciones de IA y voz.
+Las pruebas automatizadas y el arranque en emulador son controles necesarios, pero no sustituyen la validación en teléfonos Android físicos, pruebas de accesibilidad, evaluación de contenidos por docentes de alemán, verificación de audio/dictado y pruebas prolongadas de persistencia y funcionamiento offline. No se debe publicar como producto final hasta completar esas verificaciones.

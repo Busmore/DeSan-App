@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS, EXAMS, UNIT_LESSONS, PASS_THRESHOLD, isLevelUnlocked, normalizeCourseProgress, normalizeUnitProgress, evaluateExam, recordExam, evaluateUnit, recordUnit, areUnitsComplete, isUnitUnlocked } from '../src/course-engine.js';
+import { LEVELS, EXAMS, UNIT_LESSONS, PASS_THRESHOLD, isLevelUnlocked, normalizeCourseProgress, normalizeUnitProgress, evaluateExam, recordExam, evaluateUnit, recordUnit, areUnitsComplete, isUnitUnlocked, shuffleAssessment } from '../src/course-engine.js';
 
 test('course contains the six CEFR levels in the correct order',()=>{
  assert.deepEqual(LEVELS.map(x=>x.id),['A1','A2','B1','B2','C1','C2']);
@@ -91,4 +91,15 @@ test('units unlock sequentially and cannot be completed out of order',()=>{
  progress=recordUnit(progress,evaluateUnit('A1',0,UNIT_LESSONS.A1[0].quiz.map(q=>q.correct)));
  assert.equal(isUnitUnlocked('A1',1,progress),true);
  assert.equal(isUnitUnlocked('A1',2,progress),false);
+});
+
+test('assessment shuffling preserves the answer key and original question mapping',()=>{
+ const original=EXAMS.A1;
+ const shuffled=shuffleAssessment(original,()=>0);
+ assert.deepEqual(shuffled.map(q=>q.originalIndex),[5,4,3,2,1,0]);
+ shuffled.forEach(q=>{
+  assert.equal(q.a[q.correct],original[q.originalIndex].a[original[q.originalIndex].correct]);
+  assert.equal(q.optionMap[q.correct],original[q.originalIndex].correct);
+ });
+ assert.deepEqual(original,EXAMS.A1);
 });

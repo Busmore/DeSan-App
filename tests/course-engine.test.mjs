@@ -12,14 +12,18 @@ test('new learner can access only A1; passing A1 unlocks A2',()=>{
  assert.equal(isLevelUnlocked('A1',initial),true);
  assert.equal(isLevelUnlocked('A2',initial),false);
  const result=evaluateExam('A1',EXAMS.A1.map(q=>q.correct));
- let ready=normalizeUnitProgress(initial);\n for(let i=0;i<4;i++) ready=recordUnit(ready,evaluateUnit('A1',i,UNIT_LESSONS.A1[i].quiz.map(q=>q.correct)));\n const next=recordExam(ready,result);
+ let ready=normalizeUnitProgress(initial);
+ for(let i=0;i<4;i++) ready=recordUnit(ready,evaluateUnit('A1',i,UNIT_LESSONS.A1[i].quiz.map(q=>q.correct)));
+ const next=recordExam(ready,result);
  assert.equal(result.passed,true);
  assert.equal(isLevelUnlocked('A2',next),true);
  assert.equal(isLevelUnlocked('B1',next),false);
 });
 test('failed exam does not unlock the next level',()=>{
  const result=evaluateExam('A1',[1,1,1,1,1,1]);
- let ready=normalizeUnitProgress({});\n for(let i=0;i<4;i++) ready=recordUnit(ready,evaluateUnit('A1',i,UNIT_LESSONS.A1[i].quiz.map(q=>q.correct)));\n const next=recordExam(ready,result);
+ let ready=normalizeUnitProgress({});
+ for(let i=0;i<4;i++) ready=recordUnit(ready,evaluateUnit('A1',i,UNIT_LESSONS.A1[i].quiz.map(q=>q.correct)));
+ const next=recordExam(ready,result);
  assert.equal(result.passed,false);
  assert.equal(isLevelUnlocked('A2',next),false);
 });
@@ -42,7 +46,8 @@ test('all six levels have a pass path and unlock only the immediate next level',
  for(let i=0;i<LEVELS.length;i++){
   const level=LEVELS[i];
   const result=evaluateExam(level.id,EXAMS[level.id].map(q=>q.correct));
-  for(let u=0;u<4;u++) progress=recordUnit(progress,evaluateUnit(level.id,u,UNIT_LESSONS[level.id][u].quiz.map(q=>q.correct)));\n  progress=recordExam(progress,result);
+  for(let u=0;u<4;u++) progress=recordUnit(progress,evaluateUnit(level.id,u,UNIT_LESSONS[level.id][u].quiz.map(q=>q.correct)));
+  progress=recordExam(progress,result);
   if(i<LEVELS.length-1) assert.equal(isLevelUnlocked(LEVELS[i+1].id,progress),true);
  }
  assert.equal(LEVELS.every(level=>progress.passed[level.id]),true);

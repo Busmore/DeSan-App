@@ -141,7 +141,7 @@
       session = {
         type: 'unit', level: levelId, unitIndex, questionIndex: 0,
         questions, answers: Array(questions.length).fill(null),
-        hintVisible: false, buildState: null, streak: 0
+        hintVisible: false, buildState: null, streak: 0, intro: true
       };
       drawUnit();
     };
@@ -167,6 +167,41 @@
       const qi = session.questionIndex;
       const q = questions[qi];
       const answer = session.answers[qi];
+      if (session.intro) {
+        const intro = $('section', 'card-panel max-w-3xl mx-auto p-5 sm:p-7 space-y-5 lesson-intro');
+        const levelIndex = course.LEVELS.findIndex(item => item.id === session.level);
+        intro.append($('div', 'route-eyebrow', 'ETAPA ' + (levelIndex + 1) + ' · LECCIÓN ' + (session.unitIndex + 1) + ' DE 4'));
+        intro.append($('h2', 'font-de font-extrabold text-3xl leading-tight', lesson.title));
+        intro.append($('p', 'text-sm text-muted leading-relaxed', lesson.objective));
+        const guide = $('div', 'lesson-guide-card');
+        guide.append($('div', 'text-xs font-bold tracking-widest text-gold', 'HOY VAS A APRENDER'));
+        guide.append($('p', 'text-sm leading-relaxed', lesson.explain || 'Aprenderás con ejemplos sencillos y práctica guiada.'));
+        intro.append(guide);
+        if (lesson.examples?.length) {
+          const examples = $('section', 'space-y-2');
+          examples.append($('div', 'text-xs font-bold tracking-widest text-muted', 'MIRA Y ESCUCHA ESTOS EJEMPLOS'));
+          lesson.examples.slice(0, 3).forEach(([de, es]) => {
+            const item = $('div', 'lesson-example-row');
+            const copy = $('div', 'min-w-0');
+            copy.append($('div', 'font-de font-bold', de), $('div', 'text-xs text-muted mt-1', es));
+            const play = button('🔊', 'btn-ghost px-3 py-2', () => speakGerman(de), 'Escuchar ' + de);
+            play.disabled = !speechAvailable;
+            item.append(copy, play); examples.append(item);
+          });
+          intro.append(examples);
+        }
+        const steps = $('div', 'lesson-steps-grid');
+        [['1','Aprende','Lee la explicación y escucha los ejemplos.'],['2','Practica','Resuelve retos cortos con pistas y correcciones.'],['3','Aprueba','Necesitas al menos 67 % para desbloquear el siguiente paso.']].forEach(([n,title,desc]) => {
+          const item = $('div', 'lesson-step-card');
+          item.append($('span', 'lesson-step-number', n), $('div', 'font-bold text-sm', title), $('p', 'text-xs text-muted mt-1', desc));
+          steps.append(item);
+        });
+        intro.append(steps);
+        intro.append(button('Empezar esta lección →', 'btn-primary w-full py-3.5', () => { session.intro = false; drawUnit(); }));
+        intro.append(button('Volver a mi camino', 'btn-ghost w-full py-2', () => { session = null; draw(); }));
+        root.append(intro);
+        return;
+      }
       const answerText = q.a[q.correct];
       const answerWords = answerText.trim().split(/\s+/).filter(Boolean);
       const mode = qi === 0 ? 'listen' : qi === 1 && answerWords.length > 1 ? 'build' : qi === 2 ? 'visual' : 'choice';
@@ -180,6 +215,12 @@
       progressFill.style.width = ((qi + (answer !== null ? 1 : 0)) / questions.length * 100) + '%';
       progressTrack.append(progressFill);
       panel.append(progressTrack);
+      const correctSoFar = session.answers.filter((value, index) => value !== null && value === questions[index].correct).length;
+      const scoreLine = $('div', 'lesson-live-stats');
+      scoreLine.append($('span', '', 'Pregunta ' + (qi + 1) + ' de ' + questions.length));
+      scoreLine.append($('span', '', '✓ ' + correctSoFar + ' aciertos'));
+      scoreLine.append($('span', '', '🔥 ' + session.streak + ' seguidos'));
+      panel.append(scoreLine);
       panel.append($('div', 'text-xs font-semibold tracking-widest text-gold', mode === 'listen' ? 'RETO DE OÍDO' : mode === 'build' ? 'CONSTRUYE LA FRASE' : mode === 'visual' ? 'RETO VISUAL' : 'RETO RÁPIDO'));
       panel.append($('h2', 'font-de font-extrabold text-2xl leading-tight', lesson.title));
       panel.append($('p', 'text-sm text-muted', 'Objetivo: ' + lesson.objective));
@@ -413,7 +454,8 @@
       summary.append($('div', 'font-extrabold text-3xl', result.score + '%'));
       summary.append($('p', 'text-sm text-muted', result.correct + ' de ' + result.total + ' retos correctos.'));
       if (earnedXP) summary.append($('div', 'badge bg-gold/15 text-gold', '★ +' + earnedXP + ' XP DeSan'));
-      summary.append($('p', 'text-sm', result.passed ? 'Has desbloqueado el siguiente paso. ¡Sigue así!' : 'Vuelve a intentarlo. La práctica es parte del progreso.'));
+      summary.append($('p', 'text-sm', result.passed ? '¡Aprobaste esta lección! El siguiente paso ya está disponible.' : 'Todavía no está aprobada. Revisa las correcciones y vuelve a intentarlo. Necesitas 67 % o más.'));
+      if (result.passed) summary.append($('p', 'text-xs text-muted', 'Objetivo conseguido: ya puedes continuar sin saltarte ninguna base.'));
       wrap.append(summary);
       const review = $('section', 'card-panel p-5 space-y-3');
       review.append($('h3', 'font-bold', 'Lo que acabas de aprender'));
@@ -472,16 +514,22 @@
         questions.forEach((question, i) => { orderedAnswers[question.originalIndex] = question.optionMap[session.answers[i]]; });
         const result = course.evaluateExam(session.level, orderedAnswers);
         if (typeof window.markLearningActivity === 'function') window.markLearningActivity();
+        const wasPassed = Boolean(progress.passed[result.level]);
         progress = course.recordExam(progress, result);
+        let earnedXP = 0;
+        if (result.passed && !wasPassed) {
+          earnedXP = result.correct * 5 + 20;
+          appState.courseXP = (appState.courseXP || 0) + earnedXP;
+        }
         appState.courseProgress = progress; save();
         if (result.passed && typeof onLevelPassed === 'function') onLevelPassed(result.level);
-        session = null; drawResult(result);
+        session = null; drawResult(result, earnedXP);
       });
       next.disabled = session.answers[session.index] === null;
       controls.append(next); panel.append(controls);
       root.append(panel);
     };
-    const drawResult = result => {
+    const drawResult = (result, earnedXP = 0) => {
       root.replaceChildren();
       const wrap = $('div', 'max-w-3xl mx-auto space-y-5');
       const summary = $('section', 'card-panel p-6 sm:p-8 text-center space-y-3');
@@ -489,7 +537,8 @@
       summary.append($('div', 'badge ' + (result.passed ? 'bg-emerald/15 text-emerald' : 'bg-crimson/15 text-crimson'), result.passed ? 'Nivel aprobado' : 'Aún no aprobado'));
       summary.append($('h2', 'font-de font-extrabold text-3xl', result.score + '%'));
       summary.append($('p', 'text-sm text-muted', result.correct + ' de ' + result.total + ' respuestas correctas. Se requiere ' + course.PASS_THRESHOLD + '%.'));
-      summary.append($('p', 'text-sm', result.passed ? (result.level === 'C2' ? 'Has completado los niveles de DeSan.' : 'El siguiente nivel ya está desbloqueado.') : 'El siguiente nivel sigue bloqueado. Revisa las explicaciones y vuelve a intentarlo.'));
+      summary.append($('p', 'text-sm', result.passed ? (result.level === 'C2' ? 'Has completado los niveles de DeSan.' : '¡Aprobaste! El siguiente nivel ya está desbloqueado.') : 'El siguiente nivel sigue bloqueado. Revisa las explicaciones y vuelve a intentarlo.'));
+      if (earnedXP) summary.append($('div', 'badge bg-gold/15 text-gold', '★ +' + earnedXP + ' XP DeSan'));
       wrap.append(summary);
       const review = $('section', 'card-panel p-5 space-y-3');
       review.append($('h3', 'font-bold', 'Revisión de respuestas'));

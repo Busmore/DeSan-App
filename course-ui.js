@@ -28,7 +28,7 @@
     node.addEventListener('click', action);
     return node;
   };
-  function renderCourse(root, appState, save) {
+  function renderCourse(root, appState, save, onLevelPassed = null) {
     let progress = course.normalizeUnitProgress(appState.courseProgress || {});
     let session = null;
     let showAllLevels = false;
@@ -245,6 +245,7 @@
         const result = course.evaluateExam(session.level, orderedAnswers);
         progress = course.recordExam(progress, result);
         appState.courseProgress = progress; save();
+        if (result.passed && typeof onLevelPassed === 'function') onLevelPassed(result.level);
         session = null; drawResult(result);
       });
       next.disabled = session.answers[session.index] === null;

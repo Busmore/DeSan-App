@@ -93,6 +93,18 @@
       panel.append($('p', 'text-sm text-muted', 'Objetivo: ' + lesson.objective));
       panel.append($('h3', 'font-bold', 'Explicación'));
       panel.append($('p', 'text-sm leading-relaxed whitespace-pre-line', lesson.explain));
+      panel.append($('h3', 'font-bold', 'Vocabulario clave'));
+      const extension = course.LESSON_EXTENSIONS?.[session.level]?.[session.unitIndex];
+      if (extension?.vocabulary) {
+        const vocabulary = $('div', 'grid sm:grid-cols-2 gap-2');
+        extension.vocabulary.forEach(([word, meaning]) => {
+          const row = $('div', 'card-soft p-3 flex items-center justify-between gap-2');
+          row.append($('div', 'min-w-0', word), button(speechAvailable ? '🔊' : '—', 'text-xs text-gold shrink-0', () => speakGerman(word)));
+          row.append($('span', 'text-xs text-muted text-right', meaning));
+          vocabulary.append(row);
+        });
+        panel.append(vocabulary);
+      }
       panel.append($('h3', 'font-bold', 'Ejemplos'));
       lesson.examples.forEach(pair => {
         const example = $('div', 'card-soft p-3');
@@ -105,6 +117,23 @@
         example.append(exampleHead, translation);
         panel.append(example);
       });
+      if (extension?.dialogue) {
+        panel.append($('h3', 'font-bold', 'Diálogo contextual'));
+        const dialogue = $('div', 'space-y-2');
+        extension.dialogue.forEach(([speaker, line]) => {
+          const turn = $('div', 'card-soft p-3 flex items-start justify-between gap-2');
+          turn.append($('div', 'min-w-0', $('span', 'text-xs text-gold block mb-1', speaker)), $('p', 'text-sm leading-relaxed', line));
+          turn.append(button(speechAvailable ? '🔊' : '—', 'text-xs text-gold shrink-0', () => speakGerman(line)));
+          dialogue.append(turn);
+        });
+        panel.append(dialogue);
+      }
+      if (extension?.task) {
+        const task = $('section', 'card-soft p-4 space-y-2');
+        task.append($('h3', 'font-bold', 'Desafío comunicativo'), $('p', 'text-sm leading-relaxed', extension.task));
+        (extension.selfCheck || []).forEach(item => task.append($('p', 'text-xs text-muted', '□ ' + item)));
+        panel.append(task);
+      }
       if (session.questionIndex < 0) {
         panel.append(button('Practicar esta unidad', 'btn-primary w-full py-3', () => { session.questionIndex = 0; session.answers = Array(questions.length).fill(null); drawUnit(); }));
       } else {

@@ -1292,13 +1292,14 @@
     function openMoreDrawer() {
       const grid = document.getElementById('moreDrawerGrid');
       const items = [
-        { id: 'tutor', title: 'Tutor IA', desc: 'Conversación guiada y práctica contextual', fn: \"closeMoreDrawer();setView('tutor')\" },\n        { id: 'grammar', title: 'Gramática', desc: '10 módulos y 24 verbos', fn: "closeMoreDrawer();setView('grammar')" },
+        { id: 'grammar', title: 'Gramática', desc: '10 módulos y 24 verbos', fn: "closeMoreDrawer();setView('grammar')" },
         { id: 'immersion', title: 'Lectura Activa', desc: '7 textos B1–C2', fn: "closeMoreDrawer();setView('immersion')" },
         { id: 'lexicon', title: 'Jerga & Falsos Amigos', desc: 'Banco offline real', fn: "closeMoreDrawer();lexiconTab='slang';setView('lexicon')" },
         { id: 'export', title: 'Exportar a Móvil', desc: 'Iconos PNG & Guía PWA', fn: "closeMoreDrawer();lexiconTab='export';setView('lexicon')" },
         { id: 'settings', title: 'Ajustes & API Key', desc: 'Voz, velocidad y JSON', fn: "closeMoreDrawer();lexiconTab='settings';setView('lexicon')" },
         { id: 'trans', title: 'Traductor 4 Reg.', desc: 'Español ⇄ Alemán al instante', fn: "closeMoreDrawer();openTranslator()" }
       ];
+      items.unshift({ id: 'tutor', title: 'Tutor IA', desc: 'Conversación guiada y práctica contextual', fn: "closeMoreDrawer();setView('tutor')" });
       grid.innerHTML = items.map(it => `<button onclick="${it.fn}" class="card-soft p-3.5 text-left hover:border-gold/50 transition">
         <div class="font-semibold text-sm text-textmain">${escapeHtml(it.title)}</div>
         <div class="text-[11px] text-muted mt-0.5">${escapeHtml(it.desc)}</div>

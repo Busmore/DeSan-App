@@ -1,4 +1,4 @@
-const CACHE_NAME = 'desan-pwa-v9';
+const CACHE_NAME = 'desan-pwa-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -44,8 +44,9 @@ self.addEventListener('fetch', (event) => {
         if (response && response.ok) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put('./index.html', response.clone());
+          return response;
         }
-        return response;
+        return (await caches.match('./index.html')) || response;
       } catch {
         return (await caches.match('./index.html')) ||
           new Response('DeSan no está disponible sin conexión.', {

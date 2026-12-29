@@ -1,7 +1,7 @@
 {
-  "name": "DeSan — Alemán Nativo",
+  "name": "DeSan — Aprende alemán",
   "short_name": "DeSan",
-  "description": "Alemán para Santiago · A1 a C2 nativo",
+  "description": "Aprende alemán paso a paso, desde principiante hasta avanzado.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

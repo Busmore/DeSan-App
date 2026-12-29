@@ -44,7 +44,7 @@ jobs:
           else
             VERSION="$INPUT_VERSION"
           fi
-          VERSION_CODE="${INPUT_VERSION_CODE:-$RUN_NUMBER}"
+          VERSION_CODE="${INPUT_VERSION_CODE:-$((RUN_NUMBER + 1))}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "Preparing DeSan v$VERSION (Android versionCode $VERSION_CODE)"

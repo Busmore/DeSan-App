@@ -823,6 +823,7 @@
         defaultSpeed: 1.0,
         selectedVoiceURI: '',
         autoTTS: false,
+        soundEffects: true,
         reviewsToday: 0,
         totalReviews: 0,
         reviewLogs: [],
@@ -2278,6 +2279,10 @@
                 </div>
               </div>
             </div>
+            <label class="flex items-center gap-2 text-xs text-muted border-t border-borderc pt-4">
+              <input type="checkbox" ${state.soundEffects !== false ? "checked" : ""} onchange="state.soundEffects=this.checked;saveState()" />
+              Sonidos breves al acertar o equivocarse
+            </label>
             <div class="border-t border-borderc pt-4 flex flex-wrap gap-2">
               <button onclick="exportBackup()" class="btn-primary px-4 py-2 text-xs">Exportar progreso JSON</button>
               <label class="btn-ghost px-4 py-2 text-xs cursor-pointer">Importar JSON<input type="file" accept=".json" onchange="importBackup(event)" class="hidden" /></label>

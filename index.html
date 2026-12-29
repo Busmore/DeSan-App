@@ -252,11 +252,7 @@
             <span class="hidden sm:inline">Parar</span>
           </button>
           <span id="streakPill" class="badge bg-gold/15 text-gold border border-gold/30 py-1 px-2.5" title="Racha diaria">🔥 0d</span>
-          <button onclick="openTranslator()" class="h-9 px-2.5 sm:px-3 btn-ghost text-xs flex items-center gap-1.5" title="Traductor rápido (Ctrl+K)">
-            <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
-            <span class="hidden md:inline">Traducir</span>
-          </button>
-          <button onclick="toggleTheme()" class="lg:hidden h-9 w-9 btn-ghost flex items-center justify-center" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+<button onclick="toggleTheme()" class="lg:hidden h-9 w-9 btn-ghost flex items-center justify-center" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
             <span id="themeIconMobile"></span>
           </button>
         </div>
@@ -1445,7 +1441,7 @@
               <div class="flex items-center justify-between">
                 <div>
                   <h3 class="font-de font-bold text-sm sm:text-base">Fósiles a erradicar</h3>
-                  <p class="text-xs text-muted">Errores que el Tutor IA detecta y guarda automáticamente.</p>
+                  <p class="text-xs text-muted">Errores que el estudiante ha decidido revisar.</p>
                 </div>
                 <span class="badge bg-crimson/15 text-crimson">${state.fossils.length}</span>
               </div>
@@ -2568,11 +2564,7 @@
     document.addEventListener('keydown', e => {
       const tag = (document.activeElement?.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        openTranslator();
-      } else if (e.key === 'Escape') {
-        closeTranslator();
+      if (e.key === 'Escape') {
         closeWordPopover();
         closeMoreDrawer();
         resolveConfirm(false);

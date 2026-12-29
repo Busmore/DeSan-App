@@ -1184,6 +1184,19 @@
       }
     }
 
+    async function testGeminiConnection() {
+      const button = document.getElementById('testGeminiBtn');
+      if (button) { button.disabled = true; button.textContent = 'Comprobando…'; }
+      try {
+        await callGemini('Responde exactamente: conexión correcta.', 'Eres un asistente de prueba. Responde de forma breve.');
+        showToast('Gemini está conectado y responde correctamente.', 'success');
+      } catch (error) {
+        showToast(error.message || 'No se pudo conectar con Gemini.', 'err');
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'Probar conexión IA'; }
+      }
+    }
+
     /* -----------------------------------------------------------
        11. MOTOR DE REPASO FSRS-7 (ts-fsrs oficial)
     ------------------------------------------------------------ */
@@ -2734,6 +2747,7 @@
               <label class="text-[11px] font-mono text-gold uppercase">Clave de Gemini (opcional, solo para esta sesión)</label>
               <input type="password" autocomplete="off" value="${escapeHtml(sessionApiKey)}" oninput="sessionApiKey=this.value.trim()" placeholder="Pega aquí tu clave de Gemini" class="w-full bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-gold" />
               <p class="text-[11px] text-muted">La clave se utiliza directamente desde este dispositivo y solo permanece en memoria durante esta sesión. No se guarda en tu progreso ni en el repositorio. Para una versión pública multiusuario, las funciones de IA deberán conectarse a un backend seguro. Crea una clave gratuita o revisa sus límites en <b>Google AI Studio</b> (aistudio.google.com). La clave no se guarda y se pierde al cerrar la app.</p>
+              <button id="testGeminiBtn" onclick="testGeminiConnection()" class="btn-ghost px-3 py-2 text-xs">Probar conexión IA</button>
             </div>
 
             <div class="border-t border-borderc pt-4 flex flex-wrap gap-2">

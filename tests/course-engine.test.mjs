@@ -103,3 +103,12 @@ test('assessment shuffling preserves the answer key and original question mappin
  });
  assert.deepEqual(original,EXAMS.A1);
 });
+
+test('completed unit progress survives serialization and reload',()=>{
+ let progress=normalizeUnitProgress({});
+ progress=recordUnit(progress,evaluateUnit('A1',0,UNIT_LESSONS.A1[0].quiz.map(q=>q.correct)));
+ const restored=normalizeUnitProgress(JSON.parse(JSON.stringify(progress)));
+ assert.equal(restored.units.A1[0],true);
+ assert.equal(isUnitUnlocked('A1',1,restored),true);
+ assert.equal(restored.units.A1[1],false);
+});

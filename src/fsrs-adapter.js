@@ -17,7 +17,7 @@ export function getScheduler() {
       enableShortTerm: true,
       learningSteps: ['1m', '10m'],
       relearningSteps: ['10m'],
-      enableFuzz: false,
+      enableFuzz: true,
       maximumInterval: 36500
     });
   }

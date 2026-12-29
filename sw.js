@@ -1,10 +1,12 @@
-const CACHE_NAME = 'desan-pwa-v11';
+const CACHE_NAME = 'desan-pwa-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
+  './brand-mark.svg',
+  './vendor/ai-config.js',
   './vendor/fsrs-adapter.js',
   './vendor/tts-adapter.js',
   './vendor/course-engine.js',

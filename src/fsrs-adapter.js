@@ -30,10 +30,10 @@ function hydrateCard(card) {
   }
   return {
     ...card,
-    due: card.due instanceof Date ? card.due : new Date(card.due),
-    lastReview: card.lastReview
-      ? (card.lastReview instanceof Date ? card.lastReview : new Date(card.lastReview))
-      : undefined
+    dueAt: card.dueAt instanceof Date ? card.dueAt : new Date(card.dueAt),
+    lastReviewAt: card.lastReviewAt
+      ? (card.lastReviewAt instanceof Date ? card.lastReviewAt : new Date(card.lastReviewAt))
+      : null
   };
 }
 
@@ -49,7 +49,7 @@ export async function preview(card, now = new Date()) {
     now: new Date(now)
   })).map(item => ({
     grade: item.grade,
-    due: item.card.due,
+    dueAt: item.card.dueAt,
     scheduledDays: item.card.scheduledDays,
     card: item.card
   }));

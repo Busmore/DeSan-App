@@ -35,8 +35,8 @@ test('application content is generic and no longer creator-specific', () => {
   }
   assert.match(html, /A1/);
   assert.match(html, /C2/);
-  assert.match(html, /Conversación cotidiana/);
-  assert.match(html, /Viajes y orientación/);
+  assert.match(html, /IMMERSION_TEXTS/);
+  assert.match(html, /Viajes/);
 });
 
 test('official FSRS browser engine is loaded and review intervals are rendered', () => {

@@ -2745,9 +2745,9 @@
             </label>
 
             <div class="border-t border-borderc pt-4 space-y-2">
-              <label class="text-[11px] font-mono text-gold uppercase">API Key de Gemini (para usar DeSan fuera de Canvas)</label>
-              <input type="password" autocomplete="off" value="${escapeHtml(sessionApiKey)}" oninput="sessionApiKey=this.value.trim()" placeholder="Déjalo vacío dentro de Canvas · Solo se guarda en tu dispositivo" class="w-full bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-gold" />
-              <p class="text-[11px] text-muted">La clave se mantiene solo en memoria durante esta sesión y no se guarda en tu progreso. No la compartas ni la incluyas en el repositorio. Puedes crear una clave en <b>aistudio.google.com</b>.</p>
+              <label class="text-[11px] font-mono text-gold uppercase">Clave de Gemini (opcional, solo para esta sesión)</label>
+              <input type="password" autocomplete="off" value="${escapeHtml(sessionApiKey)}" oninput="sessionApiKey=this.value.trim()" placeholder="Pega tu clave de Gemini para esta sesión" class="w-full bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-gold" />
+              <p class="text-[11px] text-muted">La clave se utiliza directamente desde este dispositivo y solo permanece en memoria durante esta sesión. No se guarda en tu progreso ni en el repositorio. Para una versión pública multiusuario, las funciones de IA deberán conectarse a un backend seguro. Puedes crear una clave en <b>aistudio.google.com</b>.</p>
             </div>
 
             <div class="border-t border-borderc pt-4 flex flex-wrap gap-2">

@@ -202,3 +202,13 @@ test('advanced writing practice does not claim official exam authority', () => {
   assert.match(html, /no es un examen oficial ni una certificación/);
   assert.match(html, /Evaluar con guía de nivel avanzado/);
 });
+
+test('DeSan brand mark is used by the welcome screen and installable PWA icon', async () => {
+  const logo = await readFile(new URL('../brand-mark.svg', import.meta.url), 'utf8');
+  const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'));
+  assert.match(html, /id="desanSplash"/);
+  assert.match(html, /DeSan/);
+  assert.match(html, /BY SANTIAGO BUSTAMANTE/);
+  assert.match(logo, /<title id="title">DeSan<\/title>/);
+  assert.ok(manifest.icons.some(icon => icon.src === 'brand-mark.svg' && icon.type === 'image/svg+xml'));
+});

@@ -296,12 +296,31 @@ test('every course lesson teaches first and offers tap-to-hear examples', () => 
   assert.match(courseUi, /HOY VAS A APRENDER/);
   assert.match(courseUi, /lesson\.explain/);
   assert.match(courseUi, /lesson\.alphabet/);
-  assert.match(courseUi, /speakGerman\(letter\)/);
+  assert.match(courseUi, /speakLetter\(letter\)/);
+  assert.match(courseUi, /LETTER_NAMES/);
   assert.match(courseUi, /speakGerman\(de\)/);
   assert.match(courseUi, /speakGerman\(q\.audio\)/);
+  assert.match(courseUi, /speakLetter\(letter\)/);
   assert.match(courseUi, /course\.LEVELS\.length/);
 });
 
+
+test('every question and every answer option can be listened to, including assessments', async () => {
+  const ui=await readFile(new URL('../course-ui.js',import.meta.url),'utf8');
+  assert.match(ui,/Escuchar la pregunta/);
+  assert.match(ui,/speakText\(q\.promptAudio \|\| q\.q, q\.promptLang \|\| 'es-ES'\)/);
+  assert.match(ui,/speakOption\(q,choice,i\)/);
+  assert.match(ui,/speakOption\(q,answer,i\)/);
+  assert.match(ui,/Escuchar la respuesta correcta/);
+  assert.match(ui,/optionAudio\.disabled=!speechAvailable/);
+});
+
+test('Eddi is an original SVG eagle companion with reduced-motion support', () => {
+  assert.match(courseUi,/createEagleMascot/);
+  assert.match(courseUi,/Eddi/);
+  assert.match(html,/\.desan-eagle-avatar/);
+  assert.match(html,/prefers-reduced-motion:reduce/);
+});
 
 test('guided lesson flow explains the goal before practice and shows live progress', () => {
   assert.match(courseUi, /session\.intro/);
@@ -323,6 +342,7 @@ test('lesson explanations and context are shown once before practice, not repeat
   assert.ok(courseUi.includes('lesson.explain'));
   assert.ok(courseUi.includes("const mode = q.mode === 'build'"));
   assert.ok(courseUi.includes('speakGerman(q.audio)'));
+  assert.ok(courseUi.includes('speakText(q.promptAudio || q.q, q.promptLang || \'es-ES\')'));
   assert.ok(!courseUi.includes('sceneByUnit'));
   assert.ok(!courseUi.includes('PRIMERO APRENDE'));
 });
@@ -330,6 +350,8 @@ test('lesson explanations and context are shown once before practice, not repeat
 test('question interaction modes are explicit and listening never reads the translated answer', () => {
   assert.ok(courseUi.includes("q.audio ? 'listen'"));
   assert.ok(courseUi.includes('speakGerman(q.audio)'));
+  assert.ok(courseUi.includes('speakOption(q,choice,i)'));
+  assert.ok(courseUi.includes('speakText(q.promptAudio || q.q, q.promptLang || \'es-ES\')'));
   assert.ok(!courseUi.includes('speakGerman(answerText)'));
   assert.ok(courseEngine.includes("mode:'build'"));
 });

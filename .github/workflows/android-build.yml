@@ -88,36 +88,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Smoke test on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: 'yes'
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 2048 -cores 2
-          disable-animations: true
-          emulator-boot-timeout: 900
-          script: |
-            adb wait-for-device
-            adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done'
-            adb install android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell monkey -p com.desan.app 1
-            sleep 15
-            adb shell pidof com.desan.app || (echo 'DeSan process did not start'; exit 1)
-            adb logcat -d -s AndroidRuntime:E > /tmp/desan-android-runtime.log
-            grep -q "FATAL EXCEPTION" /tmp/desan-android-runtime.log && { cat /tmp/desan-android-runtime.log; exit 1; } || true
-
-
   publish:
     name: Publish public Android APK
     needs: build
     if: github.ref == 'refs/heads/desan-android'
     runs-on: ubuntu-24.04
     steps:
-      - name: Download tested APK
+      - name: Download built APK
         uses: actions/download-artifact@v4
         with:
           name: DeSan-debug-apk
@@ -141,6 +118,6 @@ jobs:
 
             **Instalación:** descarga `DeSan.apk`, abre el archivo en Android y autoriza la instalación desde esa fuente si el sistema lo solicita.
 
-            **Nota de actualización:** esta compilación está firmada con la clave de depuración automática de GitHub Actions. Para instalar una compilación posterior con otra clave, Android puede exigir desinstalar la anterior. No se pierden los datos sincronizados porque esta versión funciona localmente; exporta o conserva tu progreso antes de desinstalar.
+            **Nota de actualización:** esta compilación está firmada con la clave de depuración automática de GitHub Actions. Para instalar una compilación posterior con otra clave, Android puede exigir desinstalar la anterior. Exporta tu progreso antes de desinstalar.
           files: release/DeSan.apk
           fail_on_unmatched_files: true

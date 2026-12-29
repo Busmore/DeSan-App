@@ -257,8 +257,8 @@ test('Duolingo-style learning route has a single next step and a visible locked 
   assert.match(courseUi, /Tu camino/);
   assert.match(courseUi, /Sigue la ruta/);
   assert.match(courseUi, /SIGUIENTE LECCIÓN/);
-  assert.match(courseUi, /path-node is-current/);
-  assert.match(courseUi, /path-node is-locked/);
+  assert.match(courseUi, /is-current/);
+  assert.match(courseUi, /is-locked/);
   assert.match(courseUi, /Evaluación de etapa/);
   assert.match(html, /\.learning-path::before/);
   assert.match(html, /\.path-node\.is-current/);

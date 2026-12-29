@@ -265,9 +265,9 @@ test('Duolingo-style learning route has a single next step and a visible locked 
 });
 test('premium visual course interface includes glass surfaces and responsive illustrated scenes', () => {
   assert.match(html, /premium iOS glass interfaces/);
-  assert.match(html, /\.scene-art/);
-  assert.match(courseUi, /scene-art/);
-  assert.match(courseUi, /sceneByLevel/);
+  assert.match(courseUi, /Explorar la situación real/);
+  assert.match(courseUi, /lesson-intro/);
+  assert.match(courseUi, /lesson-steps-grid/);
 });
 test('Android release workflow deliberately skips emulator smoke tests', async () => {
   const workflow = await readFile(new URL('../.github/workflows/android-build.yml', import.meta.url), 'utf8');
@@ -284,21 +284,21 @@ test('lesson practice includes a visual recognition challenge with illustrated c
   assert.match(courseUi, /'🗺️'/);
 });
 test('real-life missions show visual scenes, vocabulary, guided dialogues and learner tasks', () => {
-  assert.match(courseUi, /ALEMÁN EN LA VIDA REAL/);
-  assert.match(courseUi, /sceneByUnit/);
-  assert.match(courseUi, /PALABRAS QUE NECESITAS/);
-  assert.match(courseUi, /CONVERSACIÓN GUIADA/);
+  assert.match(courseUi, /Explorar la situación real/);
+  assert.match(courseUi, /PALABRAS ÚTILES/);
+  assert.match(courseUi, /DIÁLOGO/);
   assert.match(courseUi, /TU MISIÓN/);
   assert.match(courseUi, /speakGerman\(line\)/);
-  assert.match(courseUi, /extension\.selfCheck\?\.length/);
+  assert.match(courseUi, /extension\.selfCheck\?\.slice/);
 });
 
 test('every course lesson teaches first and offers tap-to-hear examples', () => {
-  assert.match(courseUi, /PRIMERO APRENDE/);
+  assert.match(courseUi, /HOY VAS A APRENDER/);
   assert.match(courseUi, /lesson\.explain/);
   assert.match(courseUi, /lesson\.alphabet/);
   assert.match(courseUi, /speakGerman\(letter\)/);
   assert.match(courseUi, /speakGerman\(german\)/);
+  assert.match(courseUi, /speakGerman\(q\.audio\)/);
   assert.match(courseUi, /course\.LEVELS\.length/);
 });
 

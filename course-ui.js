@@ -162,6 +162,11 @@
       } else {
         const q = questions[session.questionIndex];
         panel.append($('div', 'text-xs text-muted', 'Práctica ' + (session.questionIndex + 1) + ' de ' + questions.length));
+        const practiceTrack = $('div', 'h-1.5 rounded-full bg-surface2 overflow-hidden');
+        const practiceFill = $('div', 'h-full bg-gold rounded-full transition-all');
+        practiceFill.style.width = ((session.questionIndex + 1) / questions.length * 100) + '%';
+        practiceTrack.append(practiceFill);
+        panel.append(practiceTrack);
         panel.append($('h3', 'font-semibold text-lg', q.q));
         q.a.forEach((answer,i) => {
           const option = button(String.fromCharCode(65+i)+'. '+answer,'w-full text-left p-3 rounded-xl border text-sm '+(session.answers[session.questionIndex]===i?'border-gold bg-gold/10':'border-borderc bg-surface2/50'),()=>{
@@ -170,7 +175,14 @@
           option.setAttribute('aria-pressed',String(session.answers[session.questionIndex]===i));
           panel.append(option);
         });
-        const next=button(session.questionIndex===questions.length-1?'Comprobar unidad':'Siguiente','btn-primary w-full py-3',()=>{
+        if (session.answers[session.questionIndex] !== null) {
+          const isCorrect = session.answers[session.questionIndex] === q.correct;
+          const feedback = $('div', 'rounded-xl p-3 space-y-1 ' + (isCorrect ? 'bg-emerald/10 border border-emerald/30' : 'bg-gold/10 border border-gold/30'));
+          feedback.append($('div', 'text-sm font-bold ' + (isCorrect ? 'text-emerald' : 'text-gold'), isCorrect ? '¡Muy bien!' : 'Casi. Aprende de este intento.'));
+          feedback.append($('p', 'text-xs leading-relaxed text-muted', q.why || 'Vuelve a leer la frase y fíjate en el contexto.'));
+          panel.append(feedback);
+        }
+        const next=button(session.questionIndex===questions.length-1?'Comprobar unidad':'Continuar','btn-primary w-full py-3',()=>{
           if(session.answers[session.questionIndex]===null)return;
           if(session.questionIndex<questions.length-1){session.questionIndex++;drawUnit();return;}
           const ordered=Array(questions.length);

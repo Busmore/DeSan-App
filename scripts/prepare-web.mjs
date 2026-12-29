@@ -9,10 +9,11 @@ const rootFiles = [
 ];
 
 await rm('www', { recursive: true, force: true });
-await mkdir('www', { recursive: true });
+await mkdir('www/vendor', { recursive: true });
 
 for (const file of rootFiles) {
   await cp(file, `www/${file}`);
 }
 
-console.log('DeSan web assets copied to www/.');
+await cp('vendor/fsrs-adapter.js', 'www/vendor/fsrs-adapter.js');
+console.log('DeSan web assets and the FSRS-7 engine copied to www/.');

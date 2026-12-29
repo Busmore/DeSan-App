@@ -62,3 +62,18 @@ test('legacy API keys are removed from migrated persisted state', () => {
   assert.match(html, /delete parsed\.userApiKey/);
   assert.doesNotMatch(html, /state\.userApiKey/);
 });
+
+test('all CEFR unit lessons are structured for learning before assessment', () => {
+  assert.match(courseEngine, /export const UNIT_LESSONS/);
+  assert.match(courseEngine, /export function evaluateUnit/);
+  assert.match(courseEngine, /export function areUnitsComplete/);
+  assert.match(courseUi, /Practicar esta unidad/);
+  assert.match(courseUi, /Evaluación final/);
+});
+test('service worker caches the course engine and interface for offline use', async () => {
+  const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+  assert.match(sw, /vendor\\/course-engine\\.js/);
+  assert.match(sw, /course-ui\\.js/);
+  assert.match(sw, /desan-pwa-v/);
+  assert.match(html, /serviceWorker\\.register/);
+});

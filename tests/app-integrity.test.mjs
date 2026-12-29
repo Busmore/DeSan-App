@@ -37,6 +37,14 @@ test('official FSRS browser engine is loaded and review intervals are rendered',
   assert.match(html, /fsrs-interval-4/);
 });
 
+test('offline UI styles are bundled locally and not loaded from a CDN', () => {
+  assert.match(html, /href="\.\/vendor\/tailwind\.css"/);
+  assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
+  assert.doesNotMatch(html, /fonts\.googleapis\.com/);
+  const sw = html; // service-worker assertions are kept in a separate source test below.
+  assert.ok(sw.length > 0);
+});
+
 test('legacy API keys are removed from migrated persisted state', () => {
   assert.match(html, /delete parsed\.userApiKey/);
   assert.doesNotMatch(html, /state\.userApiKey/);

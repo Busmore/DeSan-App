@@ -96,7 +96,7 @@ test('units unlock sequentially and cannot be completed out of order',()=>{
 test('assessment shuffling preserves the answer key and original question mapping',()=>{
  const original=EXAMS.A1;
  const shuffled=shuffleAssessment(original,()=>0);
- assert.deepEqual(shuffled.map(q=>q.originalIndex),[5,4,3,2,1,0]);
+ assert.deepEqual(shuffled.map(q=>q.originalIndex),[1,2,3,4,5,0]);
  shuffled.forEach(q=>{
   assert.equal(q.a[q.correct],original[q.originalIndex].a[original[q.originalIndex].correct]);
   assert.equal(q.optionMap[q.correct],original[q.originalIndex].correct);

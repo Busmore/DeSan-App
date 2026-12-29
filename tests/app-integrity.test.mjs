@@ -297,7 +297,7 @@ test('every course lesson teaches first and offers tap-to-hear examples', () => 
   assert.match(courseUi, /lesson\.explain/);
   assert.match(courseUi, /lesson\.alphabet/);
   assert.match(courseUi, /speakGerman\(letter\)/);
-  assert.match(courseUi, /speakGerman\(german\)/);
+  assert.match(courseUi, /speakGerman\(de\)/);
   assert.match(courseUi, /speakGerman\(q\.audio\)/);
   assert.match(courseUi, /course\.LEVELS\.length/);
 });

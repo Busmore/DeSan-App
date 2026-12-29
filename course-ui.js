@@ -91,126 +91,173 @@
       root.append(wrap);
     };
     const startUnit = (levelId, unitIndex) => {
-      if (!course.isLevelUnlocked(levelId, progress)) return;
-      session = { type: 'unit', level: levelId, unitIndex, questionIndex: -1, questions: course.shuffleAssessment(course.UNIT_LESSONS[levelId][unitIndex].quiz), answers: [] };
+      if (!course.isUnitUnlocked(levelId, unitIndex, progress)) return;
+      const questions = course.shuffleAssessment(course.UNIT_LESSONS[levelId][unitIndex].quiz);
+      session = {
+        type: 'unit', level: levelId, unitIndex, questionIndex: 0,
+        questions, answers: Array(questions.length).fill(null),
+        hintVisible: false, buildState: null, streak: 0
+      };
       drawUnit();
     };
+    const normalizePhrase = value => String(value || '')
+      .toLocaleLowerCase('de-DE').replace(/[.,!?;:¿¡]/g, '').replace(/\s+/g, ' ').trim();
     const drawUnit = () => {
       root.replaceChildren();
       const lesson = course.UNIT_LESSONS[session.level][session.unitIndex];
-      const questions = session.questions;
-      const panel = $('section', 'card-panel max-w-3xl mx-auto p-5 sm:p-7 space-y-4');
-      panel.append(button('← Volver al curso', 'text-xs text-muted', () => { session = null; draw(); }));
-      panel.append($('div', 'badge bg-gold/15 text-gold', session.level + ' · Unidad ' + (session.unitIndex + 1)));
-      panel.append($('h2', 'font-de font-bold text-2xl', lesson.title));
-      panel.append($('p', 'text-sm text-muted', 'Hoy vas a aprender: ' + lesson.objective));
-      const explanation = $('details', 'card-soft p-3');
-      explanation.append($('summary', 'font-semibold text-sm cursor-pointer', 'Ver explicación sencilla'));
-      explanation.append($('p', 'text-sm leading-relaxed whitespace-pre-line mt-3', lesson.explain));
-      panel.append($('h3', 'font-bold', 'Palabras para aprender'));
       const extension = course.LESSON_EXTENSIONS?.[session.level]?.[session.unitIndex];
-      if (extension?.vocabulary) {
-        const vocabulary = $('div', 'grid sm:grid-cols-2 gap-2');
-        extension.vocabulary.forEach(([word, meaning]) => {
-          const row = $('div', 'card-soft p-3 flex items-center justify-between gap-2');
-          const audio = button(speechAvailable ? '🔊' : '—', 'text-xs text-gold shrink-0', () => speakGerman(word), 'Escuchar pronunciación de ' + word);
-          audio.disabled = !speechAvailable;
-          row.append($('div', 'min-w-0', word), audio);
-          row.append($('span', 'text-xs text-muted text-right', meaning));
-          vocabulary.append(row);
-        });
-        panel.append(vocabulary);
+      const questions = session.questions;
+      const qi = session.questionIndex;
+      const q = questions[qi];
+      const answer = session.answers[qi];
+      const answerText = q.a[q.correct];
+      const answerWords = answerText.trim().split(/\s+/).filter(Boolean);
+      const mode = qi === 0 ? 'listen' : qi === 1 && answerWords.length > 1 ? 'build' : 'choice';
+      const panel = $('section', 'card-panel max-w-3xl mx-auto p-5 sm:p-7 space-y-4');
+      const top = $('div', 'flex items-center justify-between gap-3');
+      top.append(button('← Salir', 'text-xs text-muted', () => { session = null; draw(); }));
+      top.append($('span', 'badge bg-gold/15 text-gold', session.level + ' · MISIÓN ' + (qi + 1) + '/' + questions.length));
+      panel.append(top);
+      const progressTrack = $('div', 'h-2 rounded-full bg-surface2 overflow-hidden');
+      const progressFill = $('div', 'h-full bg-gold rounded-full transition-all');
+      progressFill.style.width = ((qi + (answer !== null ? 1 : 0)) / questions.length * 100) + '%';
+      progressTrack.append(progressFill);
+      panel.append(progressTrack);
+      panel.append($('div', 'text-xs font-semibold tracking-widest text-gold', mode === 'listen' ? 'RETO DE OÍDO' : mode === 'build' ? 'CONSTRUYE LA FRASE' : 'RETO RÁPIDO'));
+      panel.append($('h2', 'font-de font-extrabold text-2xl leading-tight', lesson.title));
+      panel.append($('p', 'text-sm text-muted', 'Misión: ' + lesson.objective));
+      panel.append($('div', 'rounded-2xl bg-surface2/70 border border-borderc p-4 space-y-2'));
+      const challenge = panel.lastChild;
+      challenge.append($('div', 'text-xs text-muted', mode === 'listen'
+        ? 'Escucha la expresión en alemán y reconoce la respuesta.'
+        : mode === 'build' ? 'Ordena las palabras para formar la respuesta correcta.'
+        : 'Elige la opción que resuelve el reto.'));
+      challenge.append($('h3', 'font-semibold text-lg leading-relaxed', q.q));
+      if (mode === 'listen') {
+        const listen = button('🔊 Escuchar en alemán', 'btn-ghost w-full py-3', () => speakGerman(answerText));
+        listen.disabled = !speechAvailable;
+        challenge.append(listen);
+        if (!speechAvailable) challenge.append($('p', 'text-xs text-muted', 'El audio no está disponible en este dispositivo. Puedes continuar con las opciones.'));
       }
-      panel.append($('h3', 'font-bold', 'Ejemplos'));
-      lesson.examples.forEach(pair => {
-        const example = $('div', 'card-soft p-3');
-        const exampleText = $('div', 'font-semibold text-sm', pair[0]);
-        const translation = $('div', 'text-xs text-muted mt-1', pair[1]);
-        const exampleHead = $('div', 'flex items-center justify-between gap-2');
-        const audioButton=button(speechAvailable?'🔊 Escuchar':'Audio no disponible','text-xs text-gold shrink-0',()=>speakGerman(pair[0]),'Escuchar pronunciación del ejemplo: '+pair[0]);
-        audioButton.disabled=!speechAvailable;
-        exampleHead.append(exampleText,audioButton);
-        example.append(exampleHead, translation);
-        panel.append(example);
-      });
-      if (extension?.dialogue) {
-        const dialogueDetails = $('details', 'card-soft p-3');
-        dialogueDetails.append($('summary', 'font-semibold text-sm cursor-pointer', 'Escuchar una conversación'));
-        const dialogue = $('div', 'space-y-2 mt-3');
-        extension.dialogue.forEach(([speaker, line]) => {
-          const turn = $('div', 'card-soft p-3 flex items-start justify-between gap-2');
-          const speakerLabel = $('div', 'min-w-0');
-          speakerLabel.append($('span', 'text-xs text-gold block mb-1', speaker));
-          turn.append(speakerLabel, $('p', 'text-sm leading-relaxed', line));
-          const audio = button(speechAvailable ? '🔊' : '—', 'text-xs text-gold shrink-0', () => speakGerman(line), 'Escuchar diálogo: ' + line);
-          audio.disabled = !speechAvailable;
-          turn.append(audio);
-          dialogue.append(turn);
-        });
-        dialogueDetails.append(dialogue);
-        panel.append(dialogueDetails);
-      }
-      panel.append(explanation);
-      if (extension?.task) {
-        const task = $('details', 'card-soft p-4 space-y-2');
-        task.append($('summary', 'font-semibold text-sm cursor-pointer', 'Reto opcional para practicar'));
-        task.append($('h3', 'font-bold', 'Desafío comunicativo'), $('p', 'text-sm leading-relaxed', extension.task));
-        (extension.selfCheck || []).forEach(item => task.append($('p', 'text-xs text-muted', '□ ' + item)));
-        panel.append(task);
-      }
-      if (session.questionIndex < 0) {
-        panel.append(button('Practicar esta unidad', 'btn-primary w-full py-3', () => { session.questionIndex = 0; session.answers = Array(questions.length).fill(null); drawUnit(); }));
-      } else {
-        const q = questions[session.questionIndex];
-        panel.append($('div', 'text-xs text-muted', 'Práctica ' + (session.questionIndex + 1) + ' de ' + questions.length));
-        const practiceTrack = $('div', 'h-1.5 rounded-full bg-surface2 overflow-hidden');
-        const practiceFill = $('div', 'h-full bg-gold rounded-full transition-all');
-        practiceFill.style.width = ((session.questionIndex + 1) / questions.length * 100) + '%';
-        practiceTrack.append(practiceFill);
-        panel.append(practiceTrack);
-        panel.append($('h3', 'font-semibold text-lg', q.q));
-        q.a.forEach((answer,i) => {
-          const option = button(String.fromCharCode(65+i)+'. '+answer,'w-full text-left p-3 rounded-xl border text-sm '+(session.answers[session.questionIndex]===i?'border-gold bg-gold/10':'border-borderc bg-surface2/50'),()=>{
-            session.answers[session.questionIndex]=i;drawUnit();
-          });
-          option.setAttribute('aria-pressed',String(session.answers[session.questionIndex]===i));
-          panel.append(option);
-        });
-        if (session.answers[session.questionIndex] !== null) {
-          const isCorrect = session.answers[session.questionIndex] === q.correct;
-          const feedback = $('div', 'rounded-xl p-3 space-y-1 ' + (isCorrect ? 'bg-emerald/10 border border-emerald/30' : 'bg-gold/10 border border-gold/30'));
-          feedback.append($('div', 'text-sm font-bold ' + (isCorrect ? 'text-emerald' : 'text-gold'), isCorrect ? '¡Muy bien!' : 'Casi. Aprende de este intento.'));
-          feedback.append($('p', 'text-xs leading-relaxed text-muted', q.why || 'Vuelve a leer la frase y fíjate en el contexto.'));
-          panel.append(feedback);
+      if (mode === 'build') {
+        if (!session.buildState) {
+          const distractor = q.a.find((value, index) => index !== q.correct) || '';
+          const tokens = [...answerWords, ...distractor.trim().split(/\s+/).filter(Boolean).slice(0, 2)]
+            .map((word, id) => ({ word, id }));
+          for (let i = tokens.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [tokens[i], tokens[j]] = [tokens[j], tokens[i]];
+          }
+          session.buildState = { tokens, selected: [] };
         }
-        const next=button(session.questionIndex===questions.length-1?'Comprobar unidad':'Continuar','btn-primary w-full py-3',()=>{
-          if(session.answers[session.questionIndex]===null)return;
-          if(session.questionIndex<questions.length-1){session.questionIndex++;drawUnit();return;}
-          const ordered=Array(questions.length);
-          questions.forEach((question,i)=>{ordered[question.originalIndex]=question.optionMap[session.answers[i]];});
-          const result=course.evaluateUnit(session.level,session.unitIndex,ordered);
-          const wasCompleted = Boolean(progress.units[session.level]?.[session.unitIndex]);
-          progress=course.recordUnit(progress,result);appState.courseProgress=progress;
-          if (result.passed && !wasCompleted) appState.courseXP = (appState.courseXP || 0) + 10;
-          save();
-          session=null;drawUnitResult(result,lesson);
+        const state = session.buildState;
+        const assembled = $('div', 'min-h-14 rounded-xl border border-dashed border-gold/50 bg-gold/5 p-3 flex flex-wrap gap-2 items-center');
+        if (!state.selected.length) assembled.append($('span', 'text-xs text-muted', 'Tu frase aparecerá aquí…'));
+        state.selected.forEach(id => {
+          const token = state.tokens.find(item => item.id === id);
+          assembled.append(button(token.word + ' ×', 'rounded-lg bg-gold/15 text-gold px-3 py-2 text-sm', () => {
+            state.selected = state.selected.filter(item => item !== id); drawUnit();
+          }));
         });
-        next.disabled=session.answers[session.questionIndex]===null;panel.append(next);
+        challenge.append(assembled);
+        const bank = $('div', 'flex flex-wrap gap-2');
+        state.tokens.forEach(token => {
+          const used = state.selected.includes(token.id);
+          const wordButton = button(token.word, 'rounded-xl border px-3 py-2.5 text-sm font-semibold ' + (used ? 'opacity-30 border-borderc' : 'border-borderc bg-surface2'), () => {
+            if (used) return;
+            state.selected.push(token.id); drawUnit();
+          });
+          wordButton.disabled = used;
+          bank.append(wordButton);
+        });
+        challenge.append(bank);
+        challenge.append(button('Borrar selección', 'text-xs text-muted underline', () => { state.selected = []; drawUnit(); }));
+        challenge.append(button('Comprobar frase', 'btn-primary w-full py-3', () => {
+          const phrase = state.selected.map(id => state.tokens.find(item => item.id === id).word).join(' ');
+          const matched = q.a.findIndex(value => normalizePhrase(value) === normalizePhrase(phrase));
+          session.answers[qi] = matched >= 0 ? matched : q.a.findIndex((_, index) => index !== q.correct);
+          session.streak = session.answers[qi] === q.correct ? session.streak + 1 : 0;
+          drawUnit();
+        }));
+        challenge.lastChild.disabled = state.selected.length === 0 || answer !== null;
+      } else {
+        const options = $('div', 'space-y-2');
+        q.a.forEach((choice, i) => {
+          const selected = answer === i;
+          const option = button(choice, 'w-full text-left p-3.5 rounded-xl border text-sm font-medium ' +
+            (selected ? (i === q.correct ? 'border-emerald bg-emerald/10' : 'border-crimson bg-crimson/10')
+              : 'border-borderc bg-surface2/50'), () => {
+                if (session.answers[qi] !== null) return;
+                session.answers[qi] = i;
+                session.streak = i === q.correct ? session.streak + 1 : 0;
+                drawUnit();
+              });
+          option.disabled = answer !== null;
+          option.setAttribute('aria-pressed', String(selected));
+          options.append(option);
+        });
+        challenge.append(options);
+      }
+      if (answer !== null) {
+        const correct = answer === q.correct;
+        const feedback = $('div', 'rounded-xl p-4 space-y-2 ' + (correct ? 'bg-emerald/10 border border-emerald/30' : 'bg-gold/10 border border-gold/30'));
+        feedback.append($('div', 'font-bold text-sm ' + (correct ? 'text-emerald' : 'text-gold'), correct ? '¡Correcto! Buen trabajo.' : 'Casi. Así también se aprende.'));
+        if (!correct) feedback.append($('p', 'text-sm font-semibold', 'Respuesta: ' + answerText));
+        feedback.append($('p', 'text-xs leading-relaxed text-muted', q.why || 'Fíjate en el contexto y vuelve a intentarlo.'));
+        if (correct && session.streak > 1) feedback.append($('p', 'text-xs font-semibold text-gold', '🔥 Racha de ' + session.streak + ' aciertos'));
+        panel.append(feedback);
+        panel.append(button(qi === questions.length - 1 ? 'Terminar misión' : 'Siguiente reto →', 'btn-primary w-full py-3', () => {
+          if (qi < questions.length - 1) {
+            session.questionIndex++; session.hintVisible = false; session.buildState = null; drawUnit(); return;
+          }
+          const ordered = Array(questions.length);
+          questions.forEach((question, i) => { ordered[question.originalIndex] = question.optionMap[session.answers[i]]; });
+          const result = course.evaluateUnit(session.level, session.unitIndex, ordered);
+          const wasCompleted = Boolean(progress.units[session.level]?.[session.unitIndex]);
+          progress = course.recordUnit(progress, result); appState.courseProgress = progress;
+          let earnedXP = 0;
+          if (!wasCompleted) {
+            earnedXP = result.correct * 5 + (result.passed ? 10 : 0);
+            appState.courseXP = (appState.courseXP || 0) + earnedXP;
+          }
+          save(); session = null; drawUnitResult(result, lesson, earnedXP, session.level, session.unitIndex);
+        }));
+      } else {
+        const hint = button(session.hintVisible ? 'Ocultar pista' : 'Necesito una pista', 'text-xs text-muted underline underline-offset-4', () => {
+          session.hintVisible = !session.hintVisible; drawUnit();
+        });
+        panel.append(hint);
+        if (session.hintVisible) panel.append($('p', 'rounded-xl bg-gold/5 border border-gold/20 p-3 text-xs leading-relaxed text-muted', q.why || 'Lee de nuevo la frase y busca la pista gramatical.'));
+      }
+      if (extension?.dialogue?.length && qi === questions.length - 1) {
+        const audioNote = $('p', 'text-xs text-muted', 'Al terminar podrás escuchar un diálogo de esta situación y practicarlo en voz alta.');
+        panel.append(audioNote);
       }
       root.append(panel);
     };
-    const drawUnitResult = (result,lesson) => {
+    const drawUnitResult = (result, lesson, earnedXP = 0, levelId, unitIndex) => {
       root.replaceChildren();
-      const wrap=$('div','max-w-3xl mx-auto space-y-4');
-      const summary=$('section','card-panel p-6 text-center space-y-3');summary.setAttribute('role','status');summary.setAttribute('aria-live','polite');
-      summary.append($('h2','font-de font-bold text-2xl',result.passed?'Unidad completada':'Necesitas repasar'));
-      summary.append($('div','font-extrabold text-3xl',result.score+'%'));
-      summary.append($('p','text-sm text-muted',result.correct+' de '+result.total+' respuestas correctas. Necesitas al menos 67%.'));
-      summary.append($('p','text-sm',result.passed?'La unidad queda registrada como completada.':'Repasa la explicación y vuelve a intentarlo. La unidad sigue pendiente.'));
+      const wrap = $('div', 'max-w-3xl mx-auto space-y-4');
+      const summary = $('section', 'card-panel p-6 text-center space-y-3');
+      summary.setAttribute('role', 'status'); summary.setAttribute('aria-live', 'polite');
+      summary.append($('div', 'text-4xl', result.passed ? '🏆' : '✨'));
+      summary.append($('h2', 'font-de font-bold text-2xl', result.passed ? '¡Misión completada!' : '¡Buen intento!'));
+      summary.append($('div', 'font-extrabold text-3xl', result.score + '%'));
+      summary.append($('p', 'text-sm text-muted', result.correct + ' de ' + result.total + ' retos correctos.'));
+      if (earnedXP) summary.append($('div', 'badge bg-gold/15 text-gold', '★ +' + earnedXP + ' XP DeSan'));
+      summary.append($('p', 'text-sm', result.passed ? 'Has desbloqueado el siguiente paso. ¡Sigue así!' : 'Vuelve a intentarlo. La práctica es parte del progreso.'));
       wrap.append(summary);
-      const review=$('section','card-panel p-5 space-y-3');review.append($('h3','font-bold','Corrección'));
-      result.feedback.forEach((f,i)=>{const row=$('div','border-b border-borderc pb-3');row.append($('div','text-sm font-semibold',String(i+1)+'. '+f.expected),$('p','text-xs text-muted mt-1',f.why));review.append(row);});
-      wrap.append(review,button('Volver a las unidades','btn-primary w-full py-3',draw));
+      const review = $('section', 'card-panel p-5 space-y-3');
+      review.append($('h3', 'font-bold', 'Lo que acabas de aprender'));
+      result.feedback.forEach((item, i) => {
+        const row = $('div', 'border-b border-borderc pb-3');
+        row.append($('div', 'text-sm font-semibold', (i + 1) + '. ' + item.expected));
+        row.append($('p', 'text-xs text-muted mt-1', item.why));
+        review.append(row);
+      });
+      wrap.append(review);
+      wrap.append(button('Repetir misión', 'btn-primary w-full py-3', () => startUnit(levelId, unitIndex)));
+      wrap.append(button('Volver a las unidades', 'btn-ghost w-full py-3', draw));
       root.append(wrap);
     };
     const drawExam = () => {

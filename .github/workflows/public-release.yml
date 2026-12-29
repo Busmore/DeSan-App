@@ -1,6 +1,9 @@
 name: DeSan Public Release
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       version:
@@ -24,10 +27,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - name: Checkout release branch
+      - name: Checkout release source
         uses: actions/checkout@v4
-        with:
-          ref: desan-android
+
+      - name: Resolve release version
+        id: release-meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_VERSION_CODE: ${{ inputs.version_code }}
+          RUN_NUMBER: ${{ github.run_number }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then
+            VERSION="${REF_NAME#v}"
+          else
+            VERSION="$INPUT_VERSION"
+          fi
+          VERSION_CODE="${INPUT_VERSION_CODE:-$RUN_NUMBER}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "Preparing DeSan v$VERSION (Android versionCode $VERSION_CODE)"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -72,8 +92,8 @@ jobs:
 
       - name: Configure signed release
         env:
-          DESAN_VERSION_NAME: ${{ inputs.version }}
-          DESAN_VERSION_CODE: ${{ inputs.version_code }}
+          DESAN_VERSION_NAME: ${{ steps.release-meta.outputs.version }}
+          DESAN_VERSION_CODE: ${{ steps.release-meta.outputs.version_code }}
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/desan-signing/release.keystore
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -95,7 +115,7 @@ jobs:
       - name: Upload release files
         uses: actions/upload-artifact@v4
         with:
-          name: DeSan-${{ inputs.version }}-Android-release
+          name: DeSan-${{ steps.release-meta.outputs.version }}-Android-release
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
@@ -106,9 +126,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version }}
-          name: DeSan v${{ inputs.version }}
-          target_commitish: desan-android
+          tag_name: v${{ steps.release-meta.outputs.version }}
+          name: DeSan v${{ steps.release-meta.outputs.version }}
           draft: true
           prerelease: false
           generate_release_notes: true

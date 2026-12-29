@@ -68,7 +68,7 @@
         footer.append($('span', 'text-xs text-muted', unitDone.filter(Boolean).length + '/4 unidades completadas · ' + (attempts.length ? 'Intentos de examen: ' + attempts.length + ' · Último: ' + last.score + '%' : course.EXAMS[level.id].length + ' preguntas finales')));
         footer.append(button(passed ? 'Repetir evaluación' : 'Evaluación final', unlocked && unitsComplete ? 'btn-primary px-4 py-2.5 text-xs' : 'btn-ghost px-4 py-2.5 text-xs opacity-50', () => {
           if (!unlocked || !unitsComplete) return;
-          session = { level: level.id, index: 0, answers: Array(course.EXAMS[level.id].length).fill(null) };
+          session = { level: level.id, index: 0, questions: course.shuffleAssessment(course.EXAMS[level.id]), answers: Array(course.EXAMS[level.id].length).fill(null) };
           drawExam();
         }));
         footer.lastChild.disabled = !unlocked || !unitsComplete;
@@ -172,7 +172,9 @@
       const next = button(session.index === questions.length - 1 ? 'Entregar evaluación' : 'Siguiente', 'btn-primary px-5 py-2.5 text-xs', () => {
         if (session.answers[session.index] === null) return;
         if (session.index < questions.length - 1) { session.index++; drawExam(); return; }
-        const result = course.evaluateExam(session.level, session.answers);
+        const orderedAnswers = Array(questions.length);
+        questions.forEach((question, i) => { orderedAnswers[question.originalIndex] = question.optionMap[session.answers[i]]; });
+        const result = course.evaluateExam(session.level, orderedAnswers);
         progress = course.recordExam(progress, result);
         appState.courseProgress = progress; save();
         session = null; drawResult(result);

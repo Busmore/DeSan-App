@@ -137,7 +137,7 @@ test('A2 lesson content covers its declared grammar and communicative situations
  for(const term of ['gestern','Wohnung','umsteigen','solltest','Kopfschmerzen']) assert.ok(joined.includes(term), 'Missing '+term);
 });
 
-test('lesson mastery awards points only on the first successful completion',()=>{
+test('unit mastery is recorded after a successful lesson attempt',()=>{
  let progress=normalizeUnitProgress({});
  const result=evaluateUnit('A1',0,UNIT_LESSONS.A1[0].quiz.map(q=>q.correct));
  assert.equal(result.passed,true);

@@ -45,11 +45,12 @@
         card.append(head);
         const units = $('div', 'grid sm:grid-cols-1 gap-2');
         level.units.forEach((unit, i) => {
+          const unitUnlocked = course.isUnitUnlocked(level.id, i, progress);
           const item = button('', 'card-soft p-3 text-left text-sm flex items-center justify-between gap-3', () => startUnit(level.id, i));
           const label = $('div');
           label.append($('div', 'text-xs text-muted', 'Unidad ' + (i + 1)), $('div', 'font-semibold mt-1', unit));
-          item.append(label, $('span', 'text-xs ' + (unitDone[i] ? 'text-emerald' : unlocked ? 'text-gold' : 'text-muted'), unitDone[i] ? 'Completada ✓' : unlocked ? 'Estudiar →' : 'Bloqueada'));
-          item.disabled = !unlocked;
+          item.append(label, $('span', 'text-xs ' + (unitDone[i] ? 'text-emerald' : unlocked ? 'text-gold' : 'text-muted'), unitDone[i] ? 'Completada ✓' : unitUnlocked ? 'Estudiar →' : 'Bloqueada'));
+          item.disabled = !unitUnlocked;
           units.append(item);
         });
         card.append(units);

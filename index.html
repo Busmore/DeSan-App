@@ -755,16 +755,6 @@
       { id: 'i8', cat: 'Technologie', title: 'Erleichtert neue Technologie den Alltag immer, oder schafft sie neue Probleme?', anchors: ['Anwendung', 'Auswirkung', 'abwägen'] }
     ];
 
-    const TUTOR_SCENARIOS = [
-      { id: 'daily', name: 'Conversación cotidiana', reg: 'A1–B2', desc: 'Saludar, hablar de rutinas, gustos, planes y experiencias.', starter: 'Hallo! Wie geht es dir heute? Was hast du heute gemacht?' },
-      { id: 'travel', name: 'Viajes y orientación', reg: 'Práctico', desc: 'Reservas, transporte, indicaciones y situaciones de viaje.', starter: 'Guten Tag! Können Sie mir sagen, wie ich zum Bahnhof komme?' },
-      { id: 'shopping', name: 'Compras y servicios', reg: 'A1–B1', desc: 'Preguntar precios, comparar opciones y resolver incidencias.', starter: 'Guten Tag! Kann ich Ihnen helfen, oder suchen Sie etwas Bestimmtes?' },
-      { id: 'study', name: 'Estudios y trabajo', reg: 'B1–C1', desc: 'Explicar ideas, colaborar, pedir aclaraciones y dar opiniones.', starter: 'Woran arbeitest du gerade, und was ist dabei die größte Herausforderung?' },
-      { id: 'culture', name: 'Cultura y actualidad', reg: 'B2–C2', desc: 'Argumentar, matizar opiniones y debatir temas generales.', starter: 'Welche gesellschaftliche Entwicklung findest du derzeit besonders bemerkenswert?' },
-      { id: 'appointments', name: 'Citas y trámites', reg: 'Práctico', desc: 'Concertar citas, explicar necesidades y entender instrucciones.', starter: 'Guten Tag! Ich würde gern einen Termin vereinbaren.' },
-      { id: 'free', name: 'Práctica libre', reg: 'Adaptativo', desc: 'Pregunta cualquier duda o practica una conversación sobre un tema que elijas.', starter: 'Worüber möchtest du heute sprechen? Wir können gemeinsam üben.' }
-    ];
-
     const ROADMAP_STEPS = [
       { id: 'r1', lvl: 'A1–A2', title: 'Oído & Fonética Base', desc: 'Dominar Umlauts (ä, ö, ü), vocales largas vs cortas, Knacklaut y ich/ach-Laut.' },
       { id: 'r2', lvl: 'A2–B1', title: 'V2, Satzklammer & 4 Casos', desc: 'Automatizar el salto del verbo al final en subordinadas y género der/die/das.' },
@@ -812,11 +802,6 @@
     let immersionRegister = 'written'; // written | spoken
     let quizAnswerIdx = null;
 
-    let activeScenarioId = 'daily';
-    let improvPromptIdx = 0;
-    let improvSecondsLeft = 90;
-    let improvTimerHandle = null;
-    let improvRunning = false;
 
     let lexiconTab = 'slang'; // slang | falsefriends | settings | export
     let ffQuery = '';

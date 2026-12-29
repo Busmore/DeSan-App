@@ -76,6 +76,17 @@ test('every stage has four complete lessons with explanations, examples and prac
   }
  }
 });
+test('every lesson has an explicit German audio prompt and build tasks are valid',()=>{
+ for(const level of LEVELS){
+  for(const [index,lesson] of UNIT_LESSONS[level.id].entries()){
+   const audio=lesson.quiz.filter(question=>typeof question.audio==='string' && question.audio.trim().length>0);
+   assert.ok(audio.length>=1, level.id+' unit '+index+' needs a real German audio prompt');
+   for(const question of lesson.quiz.filter(item=>item.mode==='build')){
+    assert.ok(question.a[question.correct].trim().split(/\s+/).length>1, level.id+' build task needs a multiword answer');
+   }
+  }
+ }
+});
 test('PRE-A1 introduces all 26 letters, umlauts, ß and reading combinations',()=>{
  const alphabet=UNIT_LESSONS.PRE_A1[0].alphabet;
  assert.equal(alphabet.length,26);

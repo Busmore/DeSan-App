@@ -2642,7 +2642,7 @@
       body.innerHTML = `
         <div class="card-panel p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="badge bg-cobalt/15 text-cobalt">${escapeHtml(p.cat)} · Goethe C2 / TestDaF</span>
+            <span class="badge bg-cobalt/15 text-cobalt">${escapeHtml(p.cat)} · Práctica avanzada</span>
             <span id="improvClock" class="font-mono font-bold text-lg text-gold">${String(Math.floor(improvSecondsLeft/60)).padStart(2,'0')}:${String(improvSecondsLeft%60).padStart(2,'0')}</span>
           </div>
           <h3 class="font-de font-bold text-lg leading-snug">${escapeHtml(p.title)}</h3>
@@ -2689,8 +2689,8 @@
       btn.disabled = true; btn.textContent = 'Evaluando...';
       try {
         const res = await callGemini(
-          `Tema: "${p.title}". Anclas requeridas: ${p.anchors.join(', ')}. Texto del estudiante: "${text}". Evalúa en español con rigor Goethe C2 / TestDaF: nivel estimado (A2–C2), uso de anclas, errores de casos/V2/género y versión reescrita como nativo.`,
-          'Eres examinador oficial Goethe-Institut C2.'
+          `Tema: "${p.title}". Anclas requeridas: ${p.anchors.join(', ')}. Texto del estudiante: "${text}". Evalúa de forma orientativa en español: nivel aproximado (A2–C2), uso de las anclas, errores relevantes y una versión más natural. Aclara que no es un examen oficial ni una certificación.`,
+          'Eres un tutor evaluador formativo de alemán avanzado. No eres examinador oficial ni otorgas certificaciones.'
         );
         out.innerHTML = `<div class="card-soft p-4 whitespace-pre-line">${escapeHtml(res)}</div>`;
       } catch (e) {

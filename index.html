@@ -370,6 +370,7 @@
   <!-- =========================================================
        LÓGICA DE LA APLICACIÓN DeSan (Autocontenida)
   ========================================================== -->
+  <script src="./vendor/ai-config.js"></script>
   <script src="./vendor/fsrs-adapter.js"></script>
   <script src="./vendor/course-engine.js"></script>
   <script src="./vendor/tts-adapter.js"></script>
@@ -1147,45 +1148,57 @@
     ------------------------------------------------------------ */
     const apiKey = "";
     async function callGemini(userPrompt, systemInstruction = '', jsonSchema = null) {
+      const endpoint = window.DeSanAI?.endpoint || '';
       const effectiveKey = sessionApiKey.trim() || apiKey;
-      if (!effectiveKey) throw new Error('La IA necesita una clave de Gemini. Ve a Ajustes, crea una clave en Google AI Studio y pégala en el campo «Clave de Gemini».');
+      const delays = [1000, 2000, 4000];
+      if (endpoint) {
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const resp = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ prompt: userPrompt, systemInstruction, jsonSchema })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (resp.status === 429 && attempt < delays.length) {
+              await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+              continue;
+            }
+            if (!resp.ok) throw new Error(data.error || (resp.status === 429 ? 'El tutor está ocupado. Inténtalo en un minuto.' : 'El tutor de DeSan no pudo responder.'));
+            if (!data.text) throw new Error('El tutor de DeSan devolvió una respuesta vacía.');
+            return jsonSchema ? JSON.parse(data.text) : data.text;
+          } catch (error) {
+            if (attempt < delays.length && /Failed to fetch|NetworkError/i.test(error.message)) {
+              await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+              continue;
+            }
+            throw error;
+          }
+        }
+      }
+      if (!effectiveKey) throw new Error('El servidor propio de IA de DeSan todavía no está conectado. En esta compilación de desarrollo puedes usar una clave temporal en Ajustes.');
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(effectiveKey)}`;
       const payload = { contents: [{ parts: [{ text: userPrompt }] }] };
       if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
-      if (jsonSchema) {
-        payload.generationConfig = { responseMimeType: 'application/json', responseSchema: jsonSchema };
-      }
-
-      const delays = [1000, 2000, 4000];
+      if (jsonSchema) payload.generationConfig = { responseMimeType: 'application/json', responseSchema: jsonSchema };
       for (let attempt = 0; attempt <= delays.length; attempt++) {
         try {
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (resp.status === 429 && attempt < delays.length) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
-            continue;
-          }
+          const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (resp.status === 429 && attempt < delays.length) { await new Promise(resolve => setTimeout(resolve, delays[attempt])); continue; }
           if (!resp.ok) {
-            const errTxt = await resp.text().catch(() => '');
-            if (resp.status === 400) throw new Error('Gemini rechazó la solicitud. Comprueba la clave y vuelve a intentarlo.');
-            if (resp.status === 401 || resp.status === 403) throw new Error('La clave de Gemini no es válida o no tiene acceso a la API. Revisa Google AI Studio.');
-            if (resp.status === 404) throw new Error('El modelo de IA no está disponible para esta clave. Revisa el acceso a Gemini.');
-            if (resp.status === 429) throw new Error('Se alcanzó el límite de uso de Gemini. Espera un momento y vuelve a intentarlo.');
-            throw new Error(`Gemini devolvió el error ${resp.status}. ${errTxt.slice(0, 140)}`);
+            if (resp.status === 400) throw new Error('Gemini rechazó la solicitud. Comprueba la clave.');
+            if (resp.status === 401 || resp.status === 403) throw new Error('La clave de Gemini no es válida o no tiene acceso.');
+            if (resp.status === 404) throw new Error('El modelo de IA no está disponible para esta clave.');
+            if (resp.status === 429) throw new Error('Se alcanzó el límite de uso de Gemini. Espera un momento.');
+            throw new Error(`Gemini devolvió el error ${resp.status}.`);
           }
           const data = await resp.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (!text) throw new Error('Respuesta vacía de Gemini.');
           return jsonSchema ? JSON.parse(text) : text;
-        } catch (err) {
-          if (attempt < delays.length && /Failed to fetch|NetworkError/i.test(err.message)) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
-            continue;
-          }
-          throw err;
+        } catch (error) {
+          if (attempt < delays.length && /Failed to fetch|NetworkError/i.test(error.message)) { await new Promise(resolve => setTimeout(resolve, delays[attempt])); continue; }
+          throw error;
         }
       }
     }
@@ -1195,7 +1208,7 @@
       if (button) { button.disabled = true; button.textContent = 'Comprobando…'; }
       try {
         await callGemini('Responde exactamente: conexión correcta.', 'Eres un asistente de prueba. Responde de forma breve.');
-        showToast('Gemini está conectado y responde correctamente.', 'success');
+        showToast('El tutor IA de DeSan está conectado y responde correctamente.', 'success');
       } catch (error) {
         showToast(error.message || 'No se pudo conectar con Gemini.', 'err');
       } finally {
@@ -2750,10 +2763,17 @@
             </label>
 
             <div class="border-t border-borderc pt-4 space-y-2">
-              <label class="text-[11px] font-mono text-gold uppercase">Clave de Gemini (opcional, solo para esta sesión)</label>
-              <input type="password" autocomplete="off" value="${escapeHtml(sessionApiKey)}" oninput="sessionApiKey=this.value.trim()" placeholder="Pega aquí tu clave de Gemini" class="w-full bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-gold" />
-              <p class="text-[11px] text-muted">La clave se utiliza directamente desde este dispositivo y solo permanece en memoria durante esta sesión. No se guarda en tu progreso ni en el repositorio. Para una versión pública multiusuario, las funciones de IA deberán conectarse a un backend seguro. Crea una clave gratuita o revisa sus límites en <b>Google AI Studio</b> (aistudio.google.com). La clave no se guarda y se pierde al cerrar la app.</p>
-              <button id="testGeminiBtn" onclick="testGeminiConnection()" class="btn-ghost px-3 py-2 text-xs">Probar conexión IA</button>
+              <div class="text-[11px] font-mono text-gold uppercase">Tutor inteligente DeSan</div>
+              <p class="text-sm font-semibold">Una IA integrada en la aplicación</p>
+              <p class="text-[11px] text-muted">La versión pública se conectará al servidor privado de DeSan. Los estudiantes no tendrán que crear ni pegar claves de Gemini. La clave maestra permanece en el servidor y nunca se incluye en el APK.</p>
+              <div class="card-soft p-3 text-[11px] text-muted">${window.DeSanAI?.endpoint ? 'Servidor de IA configurado.' : 'Servidor propio pendiente de despliegue. La clave temporal de desarrollo solo sirve para pruebas.'}</div>
+              <details class="space-y-2">
+                <summary class="text-xs text-muted cursor-pointer">Modo de prueba para desarrolladores</summary>
+                <label class="text-[11px] font-mono text-muted uppercase block mt-2">Clave temporal de Gemini (solo esta sesión)</label>
+                <input type="password" autocomplete="off" value="${escapeHtml(sessionApiKey)}" oninput="sessionApiKey=this.value.trim()" placeholder="Clave de prueba, no necesaria para estudiantes" class="w-full bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-gold" />
+                <p class="text-[11px] text-muted">Este recurso se retirará de la experiencia pública cuando el servidor esté desplegado. Nunca compartas esta clave ni la publiques en GitHub.</p>
+              </details>
+              <button id="testGeminiBtn" onclick="testGeminiConnection()" class="btn-ghost px-3 py-2 text-xs">Probar tutor IA</button>
             </div>
 
             <div class="border-t border-borderc pt-4 flex flex-wrap gap-2">

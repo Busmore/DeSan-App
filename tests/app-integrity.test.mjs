@@ -220,3 +220,8 @@ test('Android backup export has native share and safe copy fallbacks', () => {
   assert.match(html, /function showBackupCopyDialog\(json\)/);
   assert.match(html, /Se inició la descarga del respaldo JSON/);
 });
+
+test('Wechselpräpositionen grammar item keys the preposition without duplicating the article', () => {
+  assert.match(html, /prompt: 'Ich lege das Buch ___ den Tisch\.', options: \['auf', 'auf dem', 'auf den'\], ans: 0/);
+  assert.match(html, /auf den Tisch expresa dirección y acusativo/);
+});

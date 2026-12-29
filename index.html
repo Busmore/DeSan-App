@@ -945,7 +945,7 @@
           tutorMessages: Array.isArray(parsed.tutorMessages) ? parsed.tutorMessages : def.tutorMessages,
           reviewLogs: Array.isArray(parsed.reviewLogs) ? parsed.reviewLogs.slice(-1000) : [],
           roadmapDone: parsed.roadmapDone && typeof parsed.roadmapDone === 'object' ? parsed.roadmapDone : {},
-          courseProgress: window.DeSanCourse.normalizeCourseProgress(parsed.courseProgress || {})
+          courseProgress: window.DeSanCourse.normalizeUnitProgress(parsed.courseProgress || {})
         };
       } catch (e) {
         return defaultState();

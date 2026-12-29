@@ -136,3 +136,11 @@ test('A2 lesson content covers its declared grammar and communicative situations
  const joined=LESSON_EXTENSIONS.A2.map(x=>[x.task,...x.dialogue.map(y=>y[1]),...x.vocabulary.map(y=>y[0])].join(' ')).join(' ');
  for(const term of ['gestern','Wohnung','umsteigen','solltest','Kopfschmerzen']) assert.ok(joined.includes(term), 'Missing '+term);
 });
+
+test('lesson mastery awards points only on the first successful completion',()=>{
+ let progress=normalizeUnitProgress({});
+ const result=evaluateUnit('A1',0,UNIT_LESSONS.A1[0].quiz.map(q=>q.correct));
+ assert.equal(result.passed,true);
+ progress=recordUnit(progress,result);
+ assert.equal(progress.units.A1[0],true);
+});

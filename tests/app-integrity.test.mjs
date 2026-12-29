@@ -101,5 +101,5 @@ test('audio controls have descriptive accessible names and unavailable audio is 
   assert.match(ui,/Escuchar pronunciación del ejemplo:/);
   assert.match(ui,/Escuchar diálogo:/);
   assert.match(ui,/audio\.disabled = !speechAvailable/);
-  assert.match(ui,/setAttribute\('aria-live',\\s*'polite'\)/);
+  assert.match(ui,/setAttribute\('aria-live',\s*'polite'\)/);
 });

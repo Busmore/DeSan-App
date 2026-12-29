@@ -122,82 +122,31 @@ test('Android course audio uses the native TTS adapter with German locale and br
   assert.ok(html.indexOf('vendor/tts-adapter.js') < html.indexOf('course-ui.js'));
 });
 
-test('Gemini uses a stable model and reports missing or invalid credentials clearly', () => {
-  assert.match(html, /gemini-3\.5-flash:generateContent/);
-  assert.match(html, /El servidor propio de IA de DeSan todavía no está conectado/);
-  assert.match(html, /La clave de Gemini no es válida/);
-  assert.doesNotMatch(html, /gemini-3-flash-preview/);
-});
-
-test('branded startup and beginner-first navigation are present', () => {
+est('branded startup and beginner-first navigation are present', () => {
   assert.match(html, /id="desanSplash"/);
   assert.match(html, /BY SANTIAGO BUSTAMANTE/);
   assert.match(html, /brand-mark\.svg/);
   assert.match(html, /activeView: 'course'/);
-  assert.match(html, /mobilePrimary = \['course', 'fsrs', 'tutor', 'lexicon'\]/);
+  assert.match(html, /mobilePrimary = \['course', 'fsrs', 'lexicon'\]/);
   assert.match(courseUi, /¡Vamos paso a paso!/);
   assert.match(courseUi, /Ver todos los niveles/);
   assert.match(courseUi, /Ver explicación sencilla/);
 });
 
-test('AI client prefers the DeSan server endpoint and keeps developer-key fallback separate', () => {
-  assert.match(html, /window\.DeSanAI\?\.endpoint/);
-  assert.match(html, /prompt: userPrompt, systemInstruction, jsonSchema/);
-  assert.match(html, /Tutor inteligente DeSan/);
-  assert.match(html, /Modo de prueba para desarrolladores/);
-  assert.match(html, /vendor\/ai-config\.js/);
-});
-
-test('server-side tutor proxy protects Gemini credentials and requires distributed rate limiting', async () => {
-  const api = await readFile(new URL('../api/tutor.js', import.meta.url), 'utf8');
-  assert.match(api, /process\.env\.GEMINI_API_KEY/);
-  assert.match(api, /@upstash\/redis/);
-  assert.match(api, /@upstash\/ratelimit/);
-  assert.match(api, /slidingWindow\(20, '1 m'\)/);
-  assert.match(api, /DESAN_ALLOWED_ORIGINS/);
-  assert.doesNotMatch(api, /AIza[0-9A-Za-z_-]{20,}/);
-  assert.match(api, /maxOutputTokens: 1200/);
-  assert.doesNotMatch(api, /Santiago|Mecatrónica|Bundesliga/);
-  assert.doesNotThrow(() => transformSync(api, { loader: 'js', target: 'es2022', format: 'esm' }));
-});
-
-test('AI endpoint build config never embeds an API secret', async () => {
-  const builder = await readFile(new URL('../scripts/build-ai-config.mjs', import.meta.url), 'utf8');
-  assert.match(builder, /DESAN_AI_ENDPOINT/);
-  assert.match(builder, /window\.DeSanAI/);
-  assert.doesNotMatch(builder, /GEMINI_API_KEY/);
-});
-
-test('beginner practice gives immediate explanations and first-time learning points', () => {
+est('beginner practice gives immediate explanations and first-time learning points', () => {
   assert.match(courseUi, /¡Muy bien!/);
   assert.match(courseUi, /Casi\. Aprende de este intento/);
   assert.match(courseUi, /if \(result\.passed && !wasCompleted\) appState\.courseXP/);
   assert.match(html, /courseXP: 0/);
 });
 
-test('Vercel deployment builds the web endpoint configuration', async () => {
-  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-  const vercel = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.scripts.build, 'npm run build:ai');
-  assert.equal(vercel.buildCommand, 'npm run build');
-  assert.equal(vercel.outputDirectory, '.');
-  assert.equal(vercel.functions['api/tutor.js'].maxDuration, 30);
-});
-
-test('review vocabulary follows the learner unlocked CEFR level', () => {
+est('review vocabulary follows the learner unlocked CEFR level', () => {
   assert.match(html, /INITIAL_CARDS\.filter\(c => c\.lvl === 'A1'\)/);
   assert.match(html, /function syncUnlockedCourseCards/);
   assert.match(html, /unlockedLevels\.includes\(card\.lvl\)/);
   assert.match(courseUi, /onLevelPassed/);
 });
-test('tutor chat includes recent context and is capped for beginner-friendly turns', () => {
-  assert.match(html, /conversationContext/);
-  assert.match(html, /slice\(-8\)/);
-  assert.match(html, /maxlength="1000"/);
-  assert.match(html, /getCurrentLearningLevel\(\)/);
-});
-
-test('advanced writing practice does not claim official exam authority', () => {
+est('advanced writing practice does not claim official exam authority', () => {
   assert.doesNotMatch(html, /Eres examinador oficial Goethe|Goethe C2|TestDaF/);
   assert.match(html, /no es un examen oficial ni una certificación/);
   assert.match(html, /Evaluar con guía de nivel avanzado/);
@@ -211,4 +160,24 @@ test('DeSan brand mark is used by the welcome screen and installable PWA icon', 
   assert.match(html, /BY SANTIAGO BUSTAMANTE/);
   assert.match(logo, /<title id="title">DeSan<\/title>/);
   assert.ok(manifest.icons.some(icon => icon.src === 'brand-mark.svg' && icon.type === 'image/svg+xml'));
+});
+
+test('DeSan runs without generative AI, Gemini credentials, or remote AI endpoints', async () => {
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const prep = await readFile(new URL('../scripts/prepare-web.mjs', import.meta.url), 'utf8');
+  const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /Gemini|callGemini|DeSanAI|Tutor IA|api\/tutor/i);
+  assert.doesNotMatch(prep, /ai-config|build:ai/i);
+  assert.doesNotMatch(sw, /ai-config|api\/tutor/i);
+  assert.equal(pkg.scripts.build, 'npm run prepare:web');
+  assert.equal(pkg.scripts['prepare:web'].includes('build:ai'), false);
+  assert.equal('build:ai' in pkg.scripts, false);
+});
+
+test('grammar practice is pre-authored, offline and provides immediate explanations', () => {
+  assert.match(html, /GRAMMAR_PRACTICE/);
+  assert.match(html, /function checkDrillOpt/);
+  assert.match(html, /function renderGrammarDrill/);
+  assert.match(html, /Ejercicios preparados; funcionan sin conexión/);
+  assert.match(html, /\['practice', 'Práctica'\]/);
 });

@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { transformSync } from 'esbuild';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const courseUi = await readFile(new URL('../course-ui.js', import.meta.url), 'utf8');
+const courseEngine = await readFile(new URL('../src/course-engine.js', import.meta.url), 'utf8');
 
 test('main HTML has a document shell and accessible app name', () => {
   assert.match(html, /<html[\s>]/i);
@@ -11,7 +13,7 @@ test('main HTML has a document shell and accessible app name', () => {
   assert.match(html, /name="description"/);
 });
 
-test('inline JavaScript parses without syntax errors', () => {
+test('course runtime scripts parse without syntax errors', () => {\n  assert.doesNotThrow(() => transformSync(courseUi, { loader: 'js', target: 'es2020' }));\n  assert.doesNotThrow(() => transformSync(courseEngine, { loader: 'js', target: 'es2020' }));\n});\n\ntest('inline JavaScript parses without syntax errors', () => {
   const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
     .filter(source => source.trim());

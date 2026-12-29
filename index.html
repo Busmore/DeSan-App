@@ -1216,7 +1216,7 @@
         const sourceCard = c.fsrsCard || await window.DeSanFSRS.newCard(now);
         const result = await window.DeSanFSRS.review(sourceCard, rating, now);
         c.fsrsCard = result.card;
-        c.due = new Date(result.card.due).getTime();
+        c.due = new Date(result.card.dueAt).getTime();
         c.reps = result.card.reps;
         c.lapses = result.card.lapses;
         c.s = result.card.stability || c.s || 0;

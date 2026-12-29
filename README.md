@@ -41,7 +41,7 @@ npm run android:build
 
 El APK de depuración se genera en `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-El workflow **Android APK** ejecuta las pruebas, compila localmente Tailwind, prepara los recursos offline, compila el APK y realiza una prueba de arranque en un emulador Android. La interfaz no depende del CDN de Tailwind ni de Google Fonts para renderizarse; utiliza fuentes de sistema. El build instala el plugin nativo `@capacitor-community/text-to-speech` compatible con Capacitor 7. El APK se publica como artifact de GitHub Actions.
+El workflow **Android APK** ejecuta las pruebas, compila localmente Tailwind, prepara los recursos offline, compila el APK y realiza una prueba de arranque en un emulador Android. La interfaz no depende del CDN de Tailwind ni de Google Fonts para renderizarse; utiliza fuentes de sistema. El build instala el plugin nativo `@capacitor-community/text-to-speech` compatible con Capacitor 7. Cuando las pruebas y el arranque en emulador terminan correctamente, el workflow publica automáticamente el APK como una versión preliminar descargable en [GitHub Releases](https://github.com/Busmore/DeSan-App/releases). El archivo se llama `DeSan.apk`.
 
 ## Enfoque sin IA
 
@@ -52,34 +52,26 @@ DeSan no utiliza modelos generativos, claves API ni servicios de inteligencia ar
 Las pruebas automatizadas y el arranque en emulador son controles necesarios, pero no sustituyen la validación en teléfonos Android físicos, pruebas de accesibilidad, evaluación de contenidos por docentes de alemán, verificación de audio/dictado y pruebas prolongadas de persistencia y funcionamiento offline. No se debe publicar como producto final hasta completar esas verificaciones.
 
 
-## Distribución web gratuita\n\nEl workflow `.github/workflows/deploy-pages.yml` prepara la versión web, ejecuta `npm test` y publica `www/` en GitHub Pages desde la rama `desan-android`. Para habilitar el primer despliegue, entra en **Settings → Pages** del repositorio y selecciona **GitHub Actions** como Build and deployment source. Una vez completado el workflow, la URL pública será `https://busmore.github.io/DeSan-App/`. En Android, abre ese enlace en Chrome y usa **Instalar aplicación** o **Añadir a pantalla de inicio**. El icono se genera desde el logotipo original `brand-mark.svg`; no se redibuja ni reemplaza.\n\nLa versión web es la vía gratuita para el lanzamiento público inicial. El APK de Actions del workflow Android es de depuración y sirve para pruebas; no debe anunciarse como APK oficial de producción. Para publicar un APK de producción firmado, configura primero la clave privada de lanzamiento en GitHub Actions Secrets siguiendo las instrucciones siguientes.\n\n## Lanzamiento público de Android
+## Descarga pública
 
-El workflow `.github/workflows/public-release.yml` genera dos entregables firmados a partir de una etiqueta `vX.Y.Z` o de una ejecución manual:
+- **APK Android:** [Descargar DeSan desde GitHub Releases](https://github.com/Busmore/DeSan-App/releases).
+- **Versión web instalable:** [Abrir DeSan](https://busmore.github.io/DeSan-App/).
 
-- **APK firmado**: distribución directa mediante GitHub Releases.
-- **AAB firmado**: paquete para cargar en Google Play Console.
-- **SHA256SUMS.txt**: comprobación de integridad de ambos archivos.
+El workflow Android publica el APK como una versión preliminar después de que las pruebas automatizadas, la compilación y el arranque en emulador hayan terminado correctamente. En la página de Releases, abre la versión más reciente y descarga `DeSan.apk`; en Android, abre el archivo y autoriza la instalación desde el navegador o gestor de archivos si el sistema lo solicita.
 
-### Firma de producción
+**Firma de esta distribución inicial:** el APK se firma con la clave de depuración temporal de GitHub Actions. Por eso, al instalar una actualización posterior firmada con otra clave, Android puede pedir desinstalar la versión anterior antes de instalar la nueva. Para actualizaciones permanentes sin desinstalar, se debe configurar una clave de lanzamiento privada y estable mediante GitHub Actions Secrets. No compartas esa clave ni la subas al repositorio.
 
-La clave de firma es privada y debe conservarse de forma segura. No se debe subir al repositorio, adjuntar a incidencias ni compartir por chat. Genera una única clave de lanzamiento y conserva una copia de respaldo cifrada. Perderla puede impedir actualizar la aplicación publicada con la misma identidad de firma.
+El workflow `.github/workflows/deploy-pages.yml` prepara la versión web, ejecuta `npm test` y publica `www/` en GitHub Pages desde la rama `desan-android`. En **Settings → Pages**, selecciona **GitHub Actions** como fuente de publicación. El icono de la PWA y los iconos Android se generan desde el logotipo original `brand-mark.svg`; no se redibuja ni reemplaza.
 
-Configura estos cuatro GitHub Actions secrets en el repositorio:
+## Lanzamiento firmado de producción
+
+El workflow `.github/workflows/public-release.yml` puede generar un APK y un AAB firmados a partir de una etiqueta `vX.Y.Z` o de una ejecución manual. Para ello, configura estos cuatro GitHub Actions secrets:
 
 - `ANDROID_KEYSTORE_BASE64`: archivo keystore codificado en Base64.
 - `ANDROID_KEYSTORE_PASSWORD`: contraseña del keystore.
 - `ANDROID_KEY_ALIAS`: alias de la clave.
 - `ANDROID_KEY_PASSWORD`: contraseña de la clave.
 
-El workflow falla de forma explícita si falta alguno. La clave se restaura en el runner temporal y no se incorpora al APK, al AAB ni al repositorio.
+La clave de firma es privada y debe conservarse con una copia de respaldo cifrada. No se debe subir al repositorio ni compartir por chat. Perderla puede impedir actualizar la aplicación publicada con la misma identidad de firma.
 
-### Publicar una versión
-
-1. Configura los cuatro secrets de firma.
-2. Ejecuta las pruebas y revisa la compilación Android.
-3. Crea una etiqueta de versión, por ejemplo `v1.1.0`, sobre el commit aprobado de `desan-android`. También se puede ejecutar manualmente el workflow desde GitHub Actions cuando esté disponible en la rama predeterminada.
-4. El workflow genera el APK y el AAB firmados, verifica las firmas y crea un borrador de GitHub Release.
-5. Instala y prueba el APK en dispositivos Android reales antes de publicar el borrador.
-6. Sube el AAB a Google Play Console y completa las declaraciones, ficha de tienda, política de privacidad, clasificación de contenido y pruebas que solicite Play Console.
-
-Cada actualización debe incrementar `versionCode`; no reutilices un código ya publicado. La primera publicación pública debe considerarse bloqueada hasta completar pruebas físicas, revisión de accesibilidad, validación de contenido y revisión de privacidad. La compilación automatizada no equivale a aprobación de Google Play ni a certificación lingüística.
+La distribución directa por GitHub es gratuita. La versión web también puede instalarse desde Chrome con **Instalar aplicación** o **Añadir a pantalla de inicio**.

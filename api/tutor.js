@@ -1,7 +1,10 @@
+import { Redis } from '@upstash/redis';
+import { Ratelimit } from '@upstash/ratelimit';
+
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
-const windows = new Map();
-const WINDOW_MS = 60_000;
-const MAX_REQUESTS = 20;
+const limiter = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+  ? new Ratelimit({ redis: Redis.fromEnv(), limiter: Ratelimit.slidingWindow(20, '1 m'), analytics: true, prefix: 'desan:ai' })
+  : null;
 const SYSTEM_GUARD = [
   'Eres DeSan, un tutor de alemán para estudiantes hispanohablantes.',
   'Enseña con paciencia, lenguaje claro, pasos pequeños y ejemplos cotidianos.',
@@ -24,16 +27,6 @@ function allowedOrigin(origin) {
   return Boolean(origin && configured.includes(origin));
 }
 
-function rateLimit(ip) {
-  const now = Date.now();
-  const item = windows.get(ip);
-  if (!item || now - item.start >= WINDOW_MS) {
-    windows.set(ip, { start: now, count: 1 });
-    return true;
-  }
-  item.count += 1;
-  return item.count <= MAX_REQUESTS;
-}
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -59,8 +52,14 @@ export default async function handler(req, res) {
 
   if (!process.env.GEMINI_API_KEY) return send(res, 503, { error: 'El servicio de IA de DeSan aún no está configurado.' });
 
+  if (!limiter) return send(res, 503, { error: 'El control de uso del tutor aún no está configurado.' });
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-  if (!rateLimit(ip)) return send(res, 429, { error: 'Has alcanzado el límite temporal de consultas. Inténtalo de nuevo en un minuto.' });
+  try {
+    const { success } = await limiter.limit(ip);
+    if (!success) return send(res, 429, { error: 'Has alcanzado el límite temporal de consultas. Inténtalo de nuevo en un minuto.' });
+  } catch (error) {
+    return send(res, 503, { error: 'El control de uso del tutor no está disponible temporalmente.' });
+  }
 
   const body = req.body || {};
   const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';

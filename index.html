@@ -1687,7 +1687,7 @@
       const hours = Math.ceil(minutes / 60);
       if (hours < 24) return `${hours} h`;
       const days = Math.ceil(hours / 24);
-      return days < 30 ? `${days} d` : `${Math.round(days / 30)} мес.`;
+      return days < 30 ? `${days} d` : `${Math.round(days / 30)} mes`;
     }
 
     async function updateFSRSIntervals(card) {

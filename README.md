@@ -19,6 +19,19 @@ DeSan es una aplicación de aprendizaje de alemán para público general, con pr
 - `vendor/course-engine.js`: bundle de navegador del currículo generado durante el build.
 - `tests/`: pruebas automatizadas de integridad, contenido y motor de repetición.
 
+## Nueva ruta pedagógica desde cero (v2)
+
+La rama `pedagogical-v2` incorpora una etapa obligatoria **PRE-A1 · Desde cero**, anterior al nivel A1. Está diseñada para estudiantes que nunca han estudiado alemán:
+
+1. **El alfabeto alemán:** reconocimiento de las 26 letras, nombre de cada letra, transcripción fonética y botones para escucharla.
+2. **Vocales y sonidos básicos:** vocales, longitud vocálica y sonidos de J, W y H.
+3. **Umlauts y ß:** reconocimiento y práctica de ä, ö, ü y Eszett.
+4. **Lectura inicial:** combinaciones ei, ie, eu, äu, sch y primeras palabras.
+
+Cada unidad presenta primero una explicación breve y ejemplos traducidos con audio reproducible; después propone una misión con retroalimentación inmediata y evaluación. Las unidades se desbloquean en orden y la evaluación de etapa debe aprobarse antes de A1. El mismo formato de explicación previa y ejemplos con audio se aplica al resto de las lecciones A1–C2.
+
+La migración conserva el acceso de estudiantes que ya tenían progreso A1 o superior antes de esta ruta. Los nuevos estudiantes comienzan obligatoriamente en PRE-A1. La pronunciación de las letras y ejemplos se reproduce con el motor de texto a voz del dispositivo; la voz disponible depende de los paquetes de idioma instalados. Esta versión ofrece escucha y práctica guiada, pero no debe confundirse con reconocimiento automático de la pronunciación del estudiante.
+
 ## Motor pedagógico
 
 La vista **Curso por niveles** establece una progresión secuencial A1 → A2 → B1 → B2 → C1 → C2. La pantalla inicial muestra únicamente el nivel actual y permite desplegar los demás niveles cuando el estudiante lo desee. Las prácticas muestran retroalimentación inmediata y otorgan puntos DeSan al completar por primera vez cada unidad. Las explicaciones extensas, conversaciones y retos complementarios se mantienen plegados para reducir la carga inicial. La navegación principal prioriza Curso y Repaso; las herramientas complementarias quedan agrupadas aparte. El motor de evaluación exige un 80 % para aprobar y bloquea el nivel siguiente hasta registrar el aprobado del nivel previo. Cada nivel contiene cuatro lecciones con objetivos, explicación, ejemplos y práctica formativa. En A1 y A2 se incluyen vocabulario contextual traducido, diálogos situacionales con audio sintético y desafíos comunicativos guiados con listas de autoevaluación; estas tareas orales/escritas son prácticas guiadas y todavía no se califican automáticamente. Es obligatorio completar las cuatro unidades antes de habilitar el examen final. Cada práctica de unidad exige al menos dos respuestas correctas de tres; el examen de nivel requiere al menos un 80 %. Esta primera capa es un control de progreso, no un examen oficial ni una certificación MCER; todavía requiere ampliar tareas auténticas de comprensión auditiva, expresión oral, mediación y escritura antes de considerarse una evaluación integral. Los ejemplos, palabras y diálogos usan el motor nativo de texto a voz de Android con locale `de-DE`; si no está disponible, se utiliza Web Speech como alternativa. Si el dispositivo no tiene datos de voz alemana instalados, DeSan solicita instalarlos. La calidad y variedad de voces dependen del motor de voz y de los paquetes instalados en Android.

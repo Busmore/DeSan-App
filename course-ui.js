@@ -220,7 +220,9 @@
             earnedXP = result.correct * 5 + (result.passed ? 10 : 0);
             appState.courseXP = (appState.courseXP || 0) + earnedXP;
           }
-          save(); session = null; drawUnitResult(result, lesson, earnedXP, session.level, session.unitIndex);
+          const completedLevel = session.level;
+          const completedUnit = session.unitIndex;
+          save(); session = null; drawUnitResult(result, lesson, earnedXP, completedLevel, completedUnit);
         }));
       } else {
         const hint = button(session.hintVisible ? 'Ocultar pista' : 'Necesito una pista', 'text-xs text-muted underline underline-offset-4', () => {

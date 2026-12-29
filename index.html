@@ -1676,14 +1676,43 @@
           <!-- Botones FSRS -->
           <div class="grid grid-cols-4 gap-2 sm:gap-3">
             ${fsrsFlipped ? `
-              <button onclick="rateCard(1)" class="py-3 rounded-xl bg-crimson/15 border border-crimson/40 text-crimson font-semibold text-xs hover:bg-crimson/25 transition">Otra vez</button>
-              <button onclick="rateCard(2)" class="py-3 rounded-xl bg-gold/15 border border-gold/40 text-gold font-semibold text-xs hover:bg-gold/25 transition">Difícil</button>
-              <button onclick="rateCard(3)" class="py-3 rounded-xl bg-emerald/15 border border-emerald/40 text-emerald font-semibold text-xs hover:bg-emerald/25 transition">Bien</button>
-              <button onclick="rateCard(4)" class="py-3 rounded-xl bg-cobalt/15 border border-cobalt/40 text-cobalt font-semibold text-xs hover:bg-cobalt/25 transition">Fácil</button>
+              <button onclick="rateCard(1)" class="py-3 rounded-xl bg-crimson/15 border border-crimson/40 text-crimson font-semibold text-xs hover:bg-crimson/25 transition">Otra vez<span id="fsrs-interval-1" class="block text-[10px] opacity-80 mt-0.5">…</span></button>
+              <button onclick="rateCard(2)" class="py-3 rounded-xl bg-gold/15 border border-gold/40 text-gold font-semibold text-xs hover:bg-gold/25 transition">Difícil<span id="fsrs-interval-2" class="block text-[10px] opacity-80 mt-0.5">…</span></button>
+              <button onclick="rateCard(3)" class="py-3 rounded-xl bg-emerald/15 border border-emerald/40 text-emerald font-semibold text-xs hover:bg-emerald/25 transition">Bien<span id="fsrs-interval-3" class="block text-[10px] opacity-80 mt-0.5">…</span></button>
+              <button onclick="rateCard(4)" class="py-3 rounded-xl bg-cobalt/15 border border-cobalt/40 text-cobalt font-semibold text-xs hover:bg-cobalt/25 transition">Fácil<span id="fsrs-interval-4" class="block text-[10px] opacity-80 mt-0.5">…</span></button>
             ` : `<button onclick="flipCurrentCard()" class="col-span-4 btn-primary py-3.5 text-sm">Mostrar respuesta</button>`}
           </div>
         </div>
       `;
+      if (fsrsFlipped) updateFSRSIntervals(c);
+    }
+
+    function formatFSRSInterval(due, now = new Date()) {
+      const minutes = Math.max(1, Math.ceil((new Date(due).getTime() - now.getTime()) / 60000));
+      if (minutes < 60) return `${minutes} min`;
+      const hours = Math.ceil(minutes / 60);
+      if (hours < 24) return `${hours} h`;
+      const days = Math.ceil(hours / 24);
+      return days < 30 ? `${days} d` : `${Math.round(days / 30)} мес.`;
+    }
+
+    async function updateFSRSIntervals(card) {
+      if (!window.DeSanFSRS || !card) return;
+      const now = new Date();
+      try {
+        const fsrsCard = card.fsrsCard || await window.DeSanFSRS.newCard(now);
+        const options = await window.DeSanFSRS.preview(fsrsCard, now);
+        options.forEach(option => {
+          const node = document.getElementById(`fsrs-interval-${option.grade}`);
+          if (node) node.textContent = formatFSRSInterval(option.due, now);
+        });
+      } catch (error) {
+        console.warn('No se pudieron calcular las próximas revisiones FSRS:', error);
+        [1, 2, 3, 4].forEach(grade => {
+          const node = document.getElementById(`fsrs-interval-${grade}`);
+          if (node) node.textContent = '—';
+        });
+      }
     }
 
     function flipCurrentCard() {

@@ -103,3 +103,27 @@ test('audio controls have descriptive accessible names and unavailable audio is 
   assert.match(ui,/audio\.disabled = !speechAvailable/);
   assert.match(ui,/setAttribute\('aria-live',\s*'polite'\)/);
 });
+
+test('Android course audio uses the native TTS adapter with German locale and browser fallback', async () => {
+  const adapter = await readFile(new URL('../src/tts-adapter.js', import.meta.url), 'utf8');
+  const builder = await readFile(new URL('../scripts/build-audio.mjs', import.meta.url), 'utf8');
+  const prep = await readFile(new URL('../scripts/prepare-web.mjs', import.meta.url), 'utf8');
+  const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+  assert.match(adapter, /@capacitor-community\/text-to-speech/);
+  assert.match(adapter, /isLanguageSupported/);
+  assert.match(adapter, /openInstall/);
+  assert.match(adapter, /lang: options\.lang \|\| 'de-DE'/);
+  assert.match(adapter, /speechSynthesis/);
+  assert.match(builder, /src\/tts-adapter\.js/);
+  assert.match(prep, /vendor\/tts-adapter\.js/);
+  assert.match(sw, /vendor\/tts-adapter\.js/);
+  assert.match(html, /vendor\/tts-adapter\.js/);
+  assert.ok(html.indexOf('vendor/tts-adapter.js') < html.indexOf('course-ui.js'));
+});
+
+test('Gemini uses a stable model and reports missing or invalid credentials clearly', () => {
+  assert.match(html, /gemini-3\.5-flash:generateContent/);
+  assert.match(html, /La IA necesita una clave de Gemini/);
+  assert.match(html, /La clave de Gemini no es válida/);
+  assert.doesNotMatch(html, /gemini-3-flash-preview/);
+});

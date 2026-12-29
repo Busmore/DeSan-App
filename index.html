@@ -2306,7 +2306,7 @@
             <div class="space-y-2.5 text-center sm:text-left">
               <div class="badge bg-gold/15 text-gold border border-gold/30">Kit PWA listo para tu teléfono</div>
               <h3 class="font-de font-extrabold text-xl">DeSan · Deutsch lernen</h3>
-              <p class="text-xs text-muted leading-relaxed">El logotipo fusiona las <b>3 barras Bauhaus</b> (pizarra, rojo y oro alemán) evocando voz, precisión y la simetría de Alemania, junto a las letras <b class="text-textmain">De</b><b class="text-gold">San</b>.</p>
+              <p class="text-xs text-muted leading-relaxed">El mismo monograma de la app: una D abierta y una curva de conversación en rojo y dorado. Un único logo en todas tus pantallas.</p>
               <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
                 <button onclick="downloadDeSanIcon(512,'icon-512.png')" class="btn-primary px-3.5 py-2 text-xs">↓ Icono 512px</button>
                 <button onclick="downloadDeSanIcon(192,'icon-192.png')" class="btn-ghost px-3.5 py-2 text-xs">↓ Icono 192px</button>
@@ -2345,64 +2345,37 @@
       drawDeSanIcon(document.getElementById('iconPreviewCanvas'), 256);
     }
 
-    /* Dibujo vectorial nítido en Canvas para iconos PNG descargables */
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-    function drawDeSanIcon(canvas, size) {
+    /* Los iconos exportados reutilizan el mismo SVG que la pantalla de bienvenida y Android. */
+    function drawDeSanIcon(canvas, size, onReady) {
       if (!canvas) return;
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
-      const s = size / 192;
-      ctx.save();
-      ctx.scale(s, s);
-      // Fondo carbon oscuro
-      ctx.fillStyle = '#0B0E14';
-      ctx.fillRect(0, 0, 192, 192);
-      // Borde sutil interior
-      ctx.strokeStyle = '#252C3B';
-      ctx.lineWidth = 3;
-      drawRoundRect(ctx, 7, 7, 178, 178, 36);
-      ctx.stroke();
-      // 3 barras Bauhaus minimalistas (voz + bandera alemana)
-      ctx.fillStyle = '#5B6577'; drawRoundRect(ctx, 52, 52, 22, 28, 11); ctx.fill();
-      ctx.fillStyle = '#E54B4B'; drawRoundRect(ctx, 85, 38, 22, 42, 11); ctx.fill();
-      ctx.fillStyle = '#E6B85C'; drawRoundRect(ctx, 118, 52, 22, 28, 11); ctx.fill();
-      // Tipografía DeSan
-      ctx.font = '800 46px Inter, system-ui, -apple-system, sans-serif';
-      ctx.textBaseline = 'alphabetic';
-      const wDe = ctx.measureText('De').width;
-      const wSan = ctx.measureText('San').width;
-      const startX = (192 - (wDe + wSan)) / 2;
-      ctx.fillStyle = '#F8FAFC';
-      ctx.fillText('De', startX, 130);
-      ctx.fillStyle = '#E6B85C';
-      ctx.fillText('San', startX + wDe, 130);
-      // Subtítulo técnico
-      ctx.font = '600 12px JetBrains Mono, monospace';
-      ctx.fillStyle = '#7E899E';
-      ctx.textAlign = 'center';
-      ctx.fillText('DE · C2', 96, 156);
-      ctx.restore();
+      const image = new Image();
+      image.onload = () => {
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(image, 0, 0, size, size);
+        if (typeof onReady === 'function') onReady();
+      };
+      image.onerror = () => {
+        ctx.fillStyle = '#0B0E14';
+        ctx.fillRect(0, 0, size, size);
+        if (typeof onReady === 'function') onReady();
+      };
+      image.src = new URL('brand-mark.svg', document.baseURI).href;
     }
     function downloadDeSanIcon(size, filename) {
-      const c = document.createElement('canvas');
-      drawDeSanIcon(c, size);
-      c.toBlob(blob => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = filename; a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`Icono ${filename} descargado.`, 'ok');
-      }, 'image/png');
+      const canvas = document.createElement('canvas');
+      drawDeSanIcon(canvas, size, () => {
+        canvas.toBlob(blob => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url; anchor.download = filename; anchor.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Icono ${filename} descargado.`, 'ok');
+        }, 'image/png');
+      });
     }
     function downloadManifest() {
       const manifest = {

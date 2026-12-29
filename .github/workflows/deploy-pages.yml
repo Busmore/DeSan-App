@@ -17,6 +17,7 @@ on:
       - 'src/**'
       - 'vendor/**'
       - 'tests/**'
+      - 'README.md'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 

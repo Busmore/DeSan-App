@@ -127,3 +127,40 @@ test('Gemini uses a stable model and reports missing or invalid credentials clea
   assert.match(html, /La clave de Gemini no es válida/);
   assert.doesNotMatch(html, /gemini-3-flash-preview/);
 });
+
+test('branded startup and beginner-first navigation are present', () => {
+  assert.match(html, /id="desanSplash"/);
+  assert.match(html, /BY SANTIAGO BUSTAMANTE/);
+  assert.match(html, /brand-mark\.svg/);
+  assert.match(html, /activeView: 'course'/);
+  assert.match(html, /mobilePrimary = \['course', 'fsrs', 'tutor', 'lexicon'\]/);
+  assert.match(courseUi, /¡Vamos paso a paso!/);
+  assert.match(courseUi, /Ver todos los niveles/);
+  assert.match(courseUi, /Ver explicación sencilla/);
+});
+
+test('AI client prefers the DeSan server endpoint and keeps developer-key fallback separate', () => {
+  assert.match(html, /window\.DeSanAI\?\.endpoint/);
+  assert.match(html, /prompt: userPrompt, systemInstruction, jsonSchema/);
+  assert.match(html, /Tutor inteligente DeSan/);
+  assert.match(html, /Modo de prueba para desarrolladores/);
+  assert.match(html, /vendor\/ai-config\.js/);
+});
+
+test('server-side tutor proxy protects Gemini credentials and requires distributed rate limiting', async () => {
+  const api = await readFile(new URL('../api/tutor.js', import.meta.url), 'utf8');
+  assert.match(api, /process\.env\.GEMINI_API_KEY/);
+  assert.match(api, /@upstash\/redis/);
+  assert.match(api, /@upstash\/ratelimit/);
+  assert.match(api, /slidingWindow\(20, '1 m'\)/);
+  assert.match(api, /DESAN_ALLOWED_ORIGINS/);
+  assert.doesNotMatch(api, /AIza[0-9A-Za-z_-]{20,}/);
+  assert.match(api, /MAX_OUTPUT|1200/);
+});
+
+test('AI endpoint build config never embeds an API secret', async () => {
+  const builder = await readFile(new URL('../scripts/build-ai-config.mjs', import.meta.url), 'utf8');
+  assert.match(builder, /DESAN_AI_ENDPOINT/);
+  assert.match(builder, /window\.DeSanAI/);
+  assert.doesNotMatch(builder, /GEMINI_API_KEY/);
+});

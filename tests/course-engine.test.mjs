@@ -174,7 +174,7 @@ test('all seven stages include four contextual missions with vocabulary, dialogu
 });
 test('advanced contextual missions include tourism, professional and nuanced communication',()=>{
  const all=LEVELS.flatMap(level=>LESSON_EXTENSIONS[level.id]).map(x=>[x.task,...x.dialogue.map(y=>y.join(' ')),...x.vocabulary.map(y=>y[0])].join(' ')).join(' ');
- for(const term of ['Anschlussflug','Rezeption','Verhandlung','Forschungsfrage','Ironie','Vermittlerin','Deutsch']) assert.ok(all.includes(term), 'Missing contextual topic: '+term);
+ for(const term of ['Anschlussflug','Erlebnis','Verhandlung','Forschungsfrage','Ironie','Vermittlerin','Deutsch']) assert.ok(all.includes(term), 'Missing contextual topic: '+term);
 });
 
 test('A2 lesson content covers its declared grammar and communicative situations',()=>{

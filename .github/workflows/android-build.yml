@@ -123,6 +123,9 @@ jobs:
           name: DeSan-debug-apk
           path: release
 
+      - name: Name APK for public download
+        run: cp release/app-debug.apk release/DeSan.apk
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -139,5 +142,5 @@ jobs:
             **Instalación:** descarga `DeSan.apk`, abre el archivo en Android y autoriza la instalación desde esa fuente si el sistema lo solicita.
 
             **Nota de actualización:** esta compilación está firmada con la clave de depuración automática de GitHub Actions. Para instalar una compilación posterior con otra clave, Android puede exigir desinstalar la anterior. No se pierden los datos sincronizados porque esta versión funciona localmente; exporta o conserva tu progreso antes de desinstalar.
-          files: release/app-debug.apk
+          files: release/DeSan.apk
           fail_on_unmatched_files: true

@@ -11,12 +11,14 @@ DeSan es una aplicación de aprendizaje de alemán para público general, con pr
 - `vendor/tailwind.css`: estilos compilados e incluidos en PWA y APK.
 - `icon-192.png`, `icon-512.png`: identidad visual de DeSan.
 - `src/fsrs-adapter.js`: adaptador del planificador FSRS-7.
+- `src/course-engine.js`: currículo A1–C2, lecciones, prácticas y reglas de desbloqueo.
+- `course-ui.js`: interfaz del curso y reproducción de pronunciación alemana mediante voz del dispositivo (si está disponible).
 - `vendor/fsrs-adapter.js`: bundle de navegador generado durante el build.
 - `tests/`: pruebas automatizadas de integridad, contenido y motor de repetición.
 
 ## Motor pedagógico
 
-La vista **Curso por niveles** establece una progresión secuencial A1 → A2 → B1 → B2 → C1 → C2. El motor de evaluación exige un 80 % para aprobar y bloquea el nivel siguiente hasta registrar el aprobado del nivel previo. Cada nivel contiene cuatro lecciones con objetivos, explicación, ejemplos y práctica formativa. Es obligatorio completar las cuatro unidades antes de habilitar el examen final. Cada práctica de unidad exige al menos dos respuestas correctas de tres; el examen de nivel requiere al menos un 80 %. Esta primera capa es un control de progreso, no un examen oficial ni una certificación MCER; todavía requiere ampliar tareas auténticas de comprensión auditiva, expresión oral, mediación y escritura antes de considerarse una evaluación integral.
+La vista **Curso por niveles** establece una progresión secuencial A1 → A2 → B1 → B2 → C1 → C2. El motor de evaluación exige un 80 % para aprobar y bloquea el nivel siguiente hasta registrar el aprobado del nivel previo. Cada nivel contiene cuatro lecciones con objetivos, explicación, ejemplos y práctica formativa. Es obligatorio completar las cuatro unidades antes de habilitar el examen final. Cada práctica de unidad exige al menos dos respuestas correctas de tres; el examen de nivel requiere al menos un 80 %. Esta primera capa es un control de progreso, no un examen oficial ni una certificación MCER; todavía requiere ampliar tareas auténticas de comprensión auditiva, expresión oral, mediación y escritura antes de considerarse una evaluación integral. Los ejemplos incluyen reproducción de voz sintética `de-DE` cuando el navegador o dispositivo la ofrece; la voz y disponibilidad dependen del sistema.
 
 El repaso utiliza `ts-fsrs` con el modelo FSRS-7, retención deseada inicial de 90 %, pasos de aprendizaje y registro de revisiones. Los intervalos se calculan a partir de la tarjeta y de la valoración del estudiante; no son multiplicadores fijos.
 

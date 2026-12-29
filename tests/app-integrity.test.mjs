@@ -64,15 +64,15 @@ test('legacy API keys are removed from migrated persisted state', () => {
   assert.doesNotMatch(html, /state\.userApiKey/);
 });
 
-test('all CEFR unit lessons are structured for learning before assessment', () => {
+test('CEFR lessons support short interactive missions, audio and progression checks', () => {
   assert.match(courseEngine, /export const UNIT_LESSONS/);
+  assert.match(courseEngine, /export const LESSON_EXTENSIONS/);
   assert.match(courseEngine, /export function evaluateUnit/);
   assert.match(courseEngine, /export function areUnitsComplete/);
-  assert.match(courseUi, /Practicar esta unidad/);
+  assert.match(courseUi, /RETO DE OÍDO/);
+  assert.match(courseUi, /CONSTRUYE LA FRASE/);
+  assert.match(courseUi, /Escuchar en alemán/);
   assert.match(courseUi, /speechSynthesis/);
-  assert.match(courseUi, /Desafío comunicativo/);
-  assert.match(courseUi, /Escuchar una conversación/);
-  assert.match(courseUi, /Palabras para aprender/);
   assert.match(courseUi, /de-DE/);
   assert.match(courseUi, /Prueba final/);
   assert.ok(html.includes('courseProgress: window.DeSanCourse.normalizeUnitProgress'));
@@ -95,13 +95,11 @@ test('course UI renders user-facing content with safe DOM APIs and keyboard-oper
  });
 
 
-test('audio controls have descriptive accessible names and unavailable audio is disabled', async()=>{
+test('mission listening controls are accessible and unavailable audio is disabled', async()=>{
   const ui=await readFile(new URL('../course-ui.js',import.meta.url),'utf8');
   assert.match(ui,/setAttribute\('aria-label', ariaLabel\)/);
-  assert.match(ui,/Escuchar pronunciación de /);
-  assert.match(ui,/Escuchar pronunciación del ejemplo:/);
-  assert.match(ui,/Escuchar diálogo:/);
-  assert.match(ui,/audio\.disabled = !speechAvailable/);
+  assert.match(ui,/Escuchar en alemán/);
+  assert.match(ui,/listen\.disabled = !speechAvailable/);
   assert.match(ui,/setAttribute\('aria-live',\s*'polite'\)/);
 });
 
@@ -130,7 +128,7 @@ test('branded startup and beginner-first navigation are present', () => {
   assert.match(html, /mobilePrimary = \['course', 'fsrs', 'lexicon'\]/);
   assert.match(courseUi, /¡Vamos paso a paso!/);
   assert.match(courseUi, /Ver todos los niveles/);
-  assert.match(courseUi, /Ver explicación sencilla/);
+  assert.match(courseUi, /Necesito una pista/);
 });
 
 test('beginner missions reward correct answers and teach through immediate feedback', () => {

@@ -1,7 +1,7 @@
 {
-  "name": "DeSan — Aprende alemán",
+  "name": "DeSan — Alemán con Santiago",
   "short_name": "DeSan",
-  "description": "Aprende alemán paso a paso, desde principiante hasta avanzado.",
+  "description": "Aprende alemán desde cero, paso a paso, con DeSan de Santiago Bustamante.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

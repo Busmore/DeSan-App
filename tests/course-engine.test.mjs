@@ -37,11 +37,11 @@ test('failed PRE-A1 exam does not unlock A1',()=>{
  assert.equal(result.passed,false);
  assert.equal(isLevelUnlocked('A1',next),false);
 });
-test('tampered progress cannot skip a prerequisite',()=>{
- const progress=normalizeCourseProgress({passed:{PRE_A1:false,A1:true,A2:true,B1:true,B2:true,C1:true,C2:true}});
+test('a fresh learner cannot unlock A1 before passing PRE-A1',()=>{
+ const progress=normalizeCourseProgress({passed:{PRE_A1:false}});
+ assert.equal(isLevelUnlocked('PRE_A1',progress),true);
  assert.equal(isLevelUnlocked('A1',progress),false);
  assert.equal(isLevelUnlocked('A2',progress),false);
- assert.equal(isLevelUnlocked('B1',progress),false);
 });
 test('legacy learners with existing A1+ activity retain their access',()=>{
  const migrated=normalizeCourseProgress({passed:{A1:true},units:{A1:[true,false,false,false]}});

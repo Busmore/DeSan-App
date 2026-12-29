@@ -93,10 +93,11 @@ test('final exam remains locked until all four unit practices are passed',()=>{
  assert.equal(areUnitsComplete('PRE_A1',progress),true);
  assert.equal(recordExam(progress,exam).passed.PRE_A1,true);
 });
-test('unit practice requires at least two of three answers and failed attempts do not complete it',()=>{
+test('unit practice requires a passing score and failed attempts do not complete it',()=>{
+ const initial=passLevel('PRE_A1',{});
  const failed=evaluateUnit('A1',0,[0,0,1]);
  assert.equal(failed.passed,false);
- const progress=recordUnit({},failed);
+ const progress=recordUnit(initial,failed);
  assert.equal(progress.units.A1[0],false);
  const passed=evaluateUnit('A1',0,UNIT_LESSONS.A1[0].quiz.map(q=>q.correct));
  assert.equal(passed.passed,true);

@@ -251,7 +251,7 @@ test('real-life missions show visual scenes, vocabulary, guided dialogues and le
   assert.match(courseUi, /CONVERSACIÓN GUIADA/);
   assert.match(courseUi, /TU MISIÓN/);
   assert.match(courseUi, /speakGerman\(line\)/);
-  assert.match(courseUi, /extension\?\.selfCheck/);
+  assert.match(courseUi, /extension\.selfCheck\?\.length/);
 });
 
 test('every course lesson teaches first and offers tap-to-hear examples', () => {

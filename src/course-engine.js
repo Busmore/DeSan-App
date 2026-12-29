@@ -212,4 +212,31 @@ export const LESSON_EXTENSIONS = {
    selfCheck:['He usado Ich möchte… para pedir.','He usado bitte y danke.','He comprendido links, rechts y geradeaus.']
   }
  ]
+ ,
+ A2:[
+  {
+   vocabulary:[['gestern','ayer'],['letzte Woche','la semana pasada'],['die Reise','el viaje'],['besuchen','visitar'],['erleben','vivir / experimentar'],['gefahren','viajado / ido en vehículo'],['gesehen','visto'],['gekocht','cocinado']],
+   dialogue:[['Nora','Was hast du am Wochenende gemacht?'],['David','Ich habe meine Großeltern besucht.'],['Nora','Wie bist du dorthin gefahren?'],['David','Ich bin mit dem Zug gefahren.'],['Nora','Habt ihr zusammen gekocht?'],['David','Ja, wir haben ein neues Rezept ausprobiert.']],
+   task:'Cuenta una experiencia del fin de semana. Incluye cuándo ocurrió, adónde fuiste, cómo viajaste y qué hiciste.',
+   selfCheck:['He formado el Perfekt con haben o sein.','He colocado el Partizip II al final.','He usado al menos tres expresiones temporales.']
+  },
+  {
+   vocabulary:[['die Wohnung','el apartamento'],['das Zimmer','la habitación'],['die Küche','la cocina'],['das Badezimmer','el baño'],['der Schreibtisch','el escritorio'],['neben','al lado de'],['zwischen','entre'],['gegenüber','enfrente de']],
+   dialogue:[['Mara','Wie gefällt dir die neue Wohnung?'],['Jonas','Sehr gut. Das Wohnzimmer ist hell und groß.'],['Mara','Wo steht dein Schreibtisch?'],['Jonas','Er steht neben dem Fenster.'],['Mara','Und wo hängt das Bild?'],['Jonas','Es hängt an der Wand über dem Sofa.']],
+   task:'Describe una habitación de tu casa y explica dónde están tres objetos. Después, indica dónde colocarías otro objeto.',
+   selfCheck:['He distinguido Wo? (dativo) y Wohin? (acusativo).','He usado stehen, liegen o hängen.','He descrito posiciones con dos preposiciones.']
+  },
+  {
+   vocabulary:[['der Bahnhof','la estación'],['die Fahrkarte','el billete'],['der Anschluss','la conexión / enlace'],['umsteigen','hacer transbordo'],['einsteigen','subir al transporte'],['aussteigen','bajarse'],['die Verspätung','el retraso'],['die Unterkunft','el alojamiento']],
+   dialogue:[['Reisende','Entschuldigung, fährt dieser Zug nach Köln?'],['Mitarbeiter','Ja, aber Sie müssen in Dortmund umsteigen.'],['Reisende','Wie viel Zeit habe ich dort?'],['Mitarbeiter','Sie haben zehn Minuten. Gleis vier.'],['Reisende','Hat der Zug Verspätung?'],['Mitarbeiter','Nein, er fährt pünktlich ab.']],
+   task:'Representa una consulta en una estación: pregunta por el destino, el andén, un transbordo y un posible retraso.',
+   selfCheck:['He usado können o müssen con infinitivo al final.','He formulado una pregunta con verbo en segunda posición.','He comprendido el vocabulario de transporte.']
+  },
+  {
+   vocabulary:[['die Kopfschmerzen','el dolor de cabeza'],['sich ausruhen','descansar'],['solltest','deberías'],['besser als','mejor que'],['schlechter als','peor que'],['der Termin','la cita'],['vorhaben','tener pensado'],['die Bewegung','el movimiento / ejercicio']],
+   dialogue:[['Emil','Wie fühlst du dich heute?'],['Sara','Ich habe Kopfschmerzen und bin müde.'],['Emil','Du solltest dich ausruhen und Wasser trinken.'],['Sara','Gute Idee. Hast du heute etwas vor?'],['Emil','Ich wollte joggen, aber morgen ist es besser.'],['Sara','Ja, morgen habe ich mehr Zeit.']],
+   task:'Explica cómo te sientes en una situación cotidiana, pide o da un consejo y compara dos planes posibles.',
+   selfCheck:['He usado solltest para aconsejar.','He formado correctamente un comparativo.','He expresado un plan con vorhaben.']
+  }
+ ]
 };

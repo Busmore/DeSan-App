@@ -60,11 +60,13 @@ jobs:
       - name: Prepare web assets
         env:
           CAPACITOR_BUILD: 'true'
-          DESAN_AI_ENDPOINT: ${{ vars.DESAN_AI_ENDPOINT }}
         run: npm run prepare:web
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Generate official DeSan launcher icons
+        run: npm run build:brand
 
       - name: Sync Capacitor
         run: npx cap sync android

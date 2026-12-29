@@ -8,6 +8,24 @@
   };
   const speechAvailable = Boolean(window.DeSanTTS?.speak) ||
     ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window);
+  const playFeedbackSound = correct => {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    let context;
+    try {
+      context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(correct ? 740 : 220, context.currentTime);
+      gain.gain.setValueAtTime(0.0001, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.045, context.currentTime + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.14);
+      oscillator.connect(gain); gain.connect(context.destination);
+      oscillator.start(); oscillator.stop(context.currentTime + 0.15);
+      oscillator.onended = () => context.close();
+    } catch (_) { if (context) context.close().catch(() => {}); }
+  };
   const speakGerman = (text) => {
     if (!speechAvailable) return;
     if (window.DeSanTTS?.speak) {
@@ -71,7 +89,7 @@
           const item = button('', 'card-soft p-3 text-left text-sm flex items-center justify-between gap-3', () => startUnit(level.id, i));
           const label = $('div');
           label.append($('div', 'text-xs text-muted', 'Unidad ' + (i + 1)), $('div', 'font-semibold mt-1', unit));
-          item.append(label, $('span', 'text-xs ' + (unitDone[i] ? 'text-emerald' : unlocked ? 'text-gold' : 'text-muted'), unitDone[i] ? 'Completada ✓' : unitUnlocked ? 'Estudiar →' : 'Bloqueada'));
+          item.append(label, $('span', 'text-xs ' + (unitDone[i] ? 'text-emerald' : unlocked ? 'text-gold' : 'text-muted'), unitDone[i] ? 'Completada ✓' : unitUnlocked ? 'Jugar misión →' : 'Bloqueada'));
           item.disabled = !unitUnlocked;
           units.append(item);
         });
@@ -177,6 +195,7 @@
           const matched = q.a.findIndex(value => normalizePhrase(value) === normalizePhrase(phrase));
           session.answers[qi] = matched >= 0 ? matched : q.a.findIndex((_, index) => index !== q.correct);
           session.streak = session.answers[qi] === q.correct ? session.streak + 1 : 0;
+          if (appState.soundEffects !== false) playFeedbackSound(session.answers[qi] === q.correct);
           drawUnit();
         }));
         challenge.lastChild.disabled = state.selected.length === 0 || answer !== null;
@@ -190,6 +209,7 @@
                 if (session.answers[qi] !== null) return;
                 session.answers[qi] = i;
                 session.streak = i === q.correct ? session.streak + 1 : 0;
+                if (appState.soundEffects !== false) playFeedbackSound(i === q.correct);
                 drawUnit();
               });
           option.disabled = answer !== null;

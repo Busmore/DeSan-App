@@ -74,7 +74,7 @@ test('CEFR lessons support short interactive missions, audio and progression che
   assert.match(courseUi, /Escuchar en alemán/);
   assert.match(courseUi, /speechSynthesis/);
   assert.match(courseUi, /de-DE/);
-  assert.match(courseUi, /Prueba final/);
+  assert.match(courseUi, /Evaluación de etapa/);
   assert.ok(html.includes('courseProgress: window.DeSanCourse.normalizeUnitProgress'));
 });
 test('service worker caches the course engine and interface for offline use', async () => {

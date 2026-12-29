@@ -23,7 +23,7 @@ test('inline JavaScript parses without syntax errors', () => {
 
 test('application content is generic and no longer creator-specific', () => {
   for (const personalTerm of ['Santiago', 'Mecatrónica', 'Karate', 'Bundesliga', 'Siemens', 'BMW']) {
-    assert.equal(html.toLowerCase().includes(personalTerm.toLowerCase()), false, \`Found personal content: \${personalTerm}\`);
+    assert.equal(html.toLowerCase().includes(personalTerm.toLowerCase()), false, 'Found personal content: ' + personalTerm);
   }
   assert.match(html, /A1/);
   assert.match(html, /C2/);

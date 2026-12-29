@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -109,3 +109,35 @@ jobs:
               cat /tmp/desan-android-runtime.log
               exit 1
             fi
+
+
+  publish:
+    name: Publish public Android APK
+    needs: build
+    if: github.ref == 'refs/heads/desan-android'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download tested APK
+        uses: actions/download-artifact@v4
+        with:
+          name: DeSan-debug-apk
+          path: release
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-android.${{ github.run_number }}
+          name: DeSan Android — compilación pública ${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          body: |
+            **DeSan — Aprende alemán**
+
+            APK Android público para instalar y probar DeSan. Conserva el logotipo original y los iconos generados desde la marca oficial.
+
+            **Instalación:** descarga `DeSan.apk`, abre el archivo en Android y autoriza la instalación desde esa fuente si el sistema lo solicita.
+
+            **Nota de actualización:** esta compilación está firmada con la clave de depuración automática de GitHub Actions. Para instalar una compilación posterior con otra clave, Android puede exigir desinstalar la anterior. No se pierden los datos sincronizados porque esta versión funciona localmente; exporta o conserva tu progreso antes de desinstalar.
+          files: release/app-debug.apk
+          fail_on_unmatched_files: true

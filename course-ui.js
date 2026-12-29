@@ -99,7 +99,9 @@
         const exampleText = $('div', 'font-semibold text-sm', pair[0]);
         const translation = $('div', 'text-xs text-muted mt-1', pair[1]);
         const exampleHead = $('div', 'flex items-center justify-between gap-2');
-        const audioButton=button(speechAvailable?'🔊 Escuchar':'Audio no disponible','text-xs text-gold shrink-0',()=>speakGerman(pair[0]));\n        audioButton.disabled=!speechAvailable;\n        exampleHead.append(exampleText,audioButton);
+        const audioButton=button(speechAvailable?'🔊 Escuchar':'Audio no disponible','text-xs text-gold shrink-0',()=>speakGerman(pair[0]));
+        audioButton.disabled=!speechAvailable;
+        exampleHead.append(exampleText,audioButton);
         example.append(exampleHead, translation);
         panel.append(example);
       });
@@ -119,7 +121,9 @@
         const next=button(session.questionIndex===questions.length-1?'Comprobar unidad':'Siguiente','btn-primary w-full py-3',()=>{
           if(session.answers[session.questionIndex]===null)return;
           if(session.questionIndex<questions.length-1){session.questionIndex++;drawUnit();return;}
-          const ordered=Array(questions.length);\n          questions.forEach((question,i)=>{ordered[question.originalIndex]=question.optionMap[session.answers[i]];});\n          const result=course.evaluateUnit(session.level,session.unitIndex,ordered);
+          const ordered=Array(questions.length);
+          questions.forEach((question,i)=>{ordered[question.originalIndex]=question.optionMap[session.answers[i]];});
+          const result=course.evaluateUnit(session.level,session.unitIndex,ordered);
           progress=course.recordUnit(progress,result);appState.courseProgress=progress;save();
           session=null;drawUnitResult(result,lesson);
         });

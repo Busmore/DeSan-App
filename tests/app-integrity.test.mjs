@@ -83,3 +83,12 @@ test('service worker caches the course engine and interface for offline use', as
   assert.match(sw, /desan-pwa-v/);
   assert.match(html, /serviceWorker\.register/);
 });
+
+test('course UI renders user-facing content with safe DOM APIs and keyboard-operable buttons', async()=>{
+  const ui=await readFile(new URL('../course-ui.js',import.meta.url),'utf8');
+  assert.match(ui,/document\.createElement/);
+  assert.match(ui,/node\.textContent = text/);
+  assert.match(ui,/addEventListener\('click'/);
+  assert.match(ui,/aria-pressed/);
+  assert.doesNotMatch(ui,/\.innerHTML\s*=/);
+ });

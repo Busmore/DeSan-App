@@ -61,7 +61,18 @@ jobs:
           git add vendor/fsrs-adapter.js vendor/tailwind.css
           if ! git diff --cached --quiet; then
             git commit -m "build: update generated FSRS browser bundle"
-            git push
+            for attempt in 1 2 3; do
+              git fetch origin "$GITHUB_REF_NAME"
+              git rebase -X theirs "origin/$GITHUB_REF_NAME"
+              if git push origin "HEAD:$GITHUB_REF_NAME"; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Could not push generated assets after three attempts."
+                exit 1
+              fi
+              sleep 3
+            done
           fi
 
       - name: Generate Android project

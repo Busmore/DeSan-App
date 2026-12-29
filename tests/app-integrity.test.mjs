@@ -196,3 +196,9 @@ test('tutor chat includes recent context and is capped for beginner-friendly tur
   assert.match(html, /maxlength="1000"/);
   assert.match(html, /getCurrentLearningLevel\(\)/);
 });
+
+test('advanced writing practice does not claim official exam authority', () => {
+  assert.doesNotMatch(html, /Eres examinador oficial Goethe|Goethe C2|TestDaF/);
+  assert.match(html, /no es un examen oficial ni una certificación/);
+  assert.match(html, /Evaluar con guía de nivel avanzado/);
+});

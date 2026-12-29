@@ -160,9 +160,31 @@
     ::-webkit-scrollbar-thumb { background: rgb(var(--borderc)); border-radius: 999px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Identidad y bienvenida DeSan */
+    #desanSplash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,rgba(230,184,92,.10),transparent 42%),#090b0f;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+    #desanSplash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+    .splash-content{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1rem;padding:2rem}
+    .splash-logo{width:104px;height:104px;filter:drop-shadow(0 16px 34px rgba(0,0,0,.35));animation:desanLogoIn .9s cubic-bezier(.2,.8,.2,1) both}
+    .splash-name{font-size:2.35rem;letter-spacing:-.07em;font-weight:800;opacity:0;animation:desanTextIn .65s .22s ease forwards}
+    .splash-by{font-size:.78rem;letter-spacing:.12em;color:#929bad;opacity:0;animation:desanTextIn .65s .42s ease forwards}
+    .splash-rule{height:2px;width:0;background:linear-gradient(90deg,#e54b4b,#e6b85c);border-radius:9px;animation:desanRuleIn .7s .5s ease forwards}
+    @keyframes desanLogoIn{0%{opacity:0;transform:translateY(14px) scale(.86)}70%{opacity:1;transform:translateY(-3px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes desanTextIn{to{opacity:1;transform:translateY(0)}from{opacity:0;transform:translateY(7px)}}
+    @keyframes desanRuleIn{to{width:76px}}
+    @media(prefers-reduced-motion:reduce){#desanSplash,.splash-logo,.splash-name,.splash-by,.splash-rule{animation:none;transition:none}.splash-name,.splash-by{opacity:1}.splash-rule{width:76px}}
+
   </style>
 </head>
 <body class="min-h-screen flex bg-bg text-textmain antialiased">
+  <div id="desanSplash" role="status" aria-label="DeSan, cargando aplicación">
+    <div class="splash-content">
+      <img class="splash-logo" src="./brand-mark.svg" alt="Logotipo DeSan" />
+      <div class="splash-name"><span style="color:#f8fafc">De</span><span style="color:#e6b85c">San</span></div>
+      <div class="splash-rule"></div>
+      <div class="splash-by">BY SANTIAGO BUSTAMANTE</div>
+    </div>
+  </div>
 
   <!-- =========================================================
        SIDEBAR DESKTOP (Navegación clara con logo DeSan)
@@ -171,17 +193,7 @@
     <div class="tricolor-hairline"></div>
     <div class="px-5 py-5 flex items-center gap-3">
       <!-- Logotipo compacto DeSan -->
-      <svg class="w-10 h-10 shrink-0 rounded-xl shadow-md" viewBox="0 0 192 192" aria-label="Logo DeSan">
-        <rect width="192" height="192" rx="42" fill="#0B0E14"/>
-        <rect x="6" y="6" width="180" height="180" rx="36" fill="none" stroke="#252C3B" stroke-width="4"/>
-        <rect x="52" y="52" width="22" height="28" rx="11" fill="#5B6577"/>
-        <rect x="85" y="38" width="22" height="42" rx="11" fill="#E54B4B"/>
-        <rect x="118" y="52" width="22" height="28" rx="11" fill="#E6B85C"/>
-        <text x="96" y="130" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="46" letter-spacing="-2">
-          <tspan fill="#F8FAFC">De</tspan><tspan fill="#E6B85C">San</tspan>
-        </text>
-        <text x="96" y="155" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="600" font-size="12" letter-spacing="3.5" fill="#7E899E">DE · C2</text>
-      </svg>
+      <img src="./brand-mark.svg" alt="DeSan" class="w-10 h-10 shrink-0 rounded-xl shadow-md" />
       <div class="min-w-0">
         <div class="font-de font-extrabold text-xl tracking-tight leading-none">
           <span>De</span><span class="text-gold">San</span>
@@ -233,15 +245,7 @@
         <!-- Izquierda: logo en móvil + título de sección -->
         <div class="flex items-center gap-2.5 min-w-0">
           <button onclick="setView('dashboard')" class="lg:hidden flex items-center gap-2 shrink-0" aria-label="Inicio DeSan">
-            <svg class="w-8 h-8 rounded-lg shadow-sm" viewBox="0 0 192 192">
-              <rect width="192" height="192" rx="42" fill="#0B0E14"/>
-              <rect x="52" y="52" width="22" height="28" rx="11" fill="#5B6577"/>
-              <rect x="85" y="38" width="22" height="42" rx="11" fill="#E54B4B"/>
-              <rect x="118" y="52" width="22" height="28" rx="11" fill="#E6B85C"/>
-              <text x="96" y="130" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="46" letter-spacing="-2">
-                <tspan fill="#F8FAFC">De</tspan><tspan fill="#E6B85C">San</tspan>
-              </text>
-            </svg>
+            <img src="./brand-mark.svg" alt="" class="w-8 h-8 rounded-lg shadow-sm" />
           </button>
           <div class="min-w-0">
             <h1 id="headerTitle" class="font-de font-bold text-base sm:text-lg truncate leading-tight">Inicio</h1>
@@ -275,7 +279,7 @@
        NAVEGACIÓN INFERIOR MÓVIL (5 tabs limpios + Drawer Más)
   ========================================================== -->
   <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/92 backdrop-blur-xl border-t border-borderc safe-bottom">
-    <div id="mobileNavGrid" class="grid grid-cols-5 px-2 pt-1.5"></div>
+    <div id="mobileNavGrid" class="grid grid-cols-4 px-2 pt-1.5"></div>
   </nav>
 
   <!-- Drawer "Más" para móvil -->
@@ -872,7 +876,7 @@
     function defaultState() {
       const today = new Date().toISOString().slice(0, 10);
       return {
-        activeView: 'dashboard',
+        activeView: 'course',
         theme: 'dark',
         streak: 1,
         lastSessionDate: today,
@@ -941,6 +945,8 @@
         return {
           ...def,
           ...parsed,
+          activeView: parsed.onboardingV2 ? (parsed.activeView || 'course') : 'course',
+          onboardingV2: true,
           cards: mergedCards,
           fossils: Array.isArray(parsed.fossils) ? parsed.fossils : def.fossils,
           tutorMessages: Array.isArray(parsed.tutorMessages) ? parsed.tutorMessages : def.tutorMessages,
@@ -1295,7 +1301,7 @@
         }).join('');
       }
 
-      const mobilePrimary = ['dashboard', 'course', 'fsrs', 'phonetics', 'lexicon'];
+      const mobilePrimary = ['course', 'fsrs', 'tutor', 'lexicon'];
       const mGrid = document.getElementById('mobileNavGrid');
       if (mGrid) {
         mGrid.innerHTML = mobilePrimary.map(id => {
@@ -3039,9 +3045,11 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       state = loadState();
+      const splash = document.getElementById('desanSplash');
+      if (splash) window.setTimeout(() => splash.classList.add('is-leaving'), 1850);
       applyTheme(state.theme || 'dark');
       updateGlobalHUD();
-      setView(state.activeView || 'dashboard');
+      setView(state.activeView || 'course');
     });
 
     // Registro PWA: habilita instalación y caché offline en navegadores compatibles.

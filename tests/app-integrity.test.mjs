@@ -181,4 +181,5 @@ test('Vercel deployment builds the web endpoint configuration', async () => {
   assert.equal(pkg.scripts.build, 'npm run build:ai');
   assert.equal(vercel.buildCommand, 'npm run build');
   assert.equal(vercel.outputDirectory, '.');
+  assert.equal(vercel.functions['api/tutor.js'].maxDuration, 30);
 });

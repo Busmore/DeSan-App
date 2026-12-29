@@ -1,10 +1,11 @@
-const CACHE_NAME = 'desan-pwa-v2';
+const CACHE_NAME = 'desan-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './vendor/fsrs-adapter.js'
 ];
 
 self.addEventListener('install', (event) => {

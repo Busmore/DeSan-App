@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DeSan" />
-  <meta name="description" content="DeSan — Sistema personal de adquisición de alemán nativo (A1 → C2) diseñado para Santiago." />
+  <meta name="description" content="DeSan — Aprende alemán paso a paso, desde principiante hasta avanzado." />
 
   <!-- Favicon & Apple Touch Icon inline con logotipo minimalista DeSan -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230B0E14'/%3E%3Crect x='6' y='6' width='180' height='180' rx='36' fill='none' stroke='%23232A38' stroke-width='2.5'/%3E%3Crect x='54' y='50' width='20' height='26' rx='10' fill='%235B6577'/%3E%3Crect x='86' y='38' width='20' height='38' rx='10' fill='%23E54B4B'/%3E%3Crect x='118' y='50' width='20' height='26' rx='10' fill='%23E6B85C'/%3E%3Ctext x='96' y='128' text-anchor='middle' font-family='Inter,system-ui,sans-serif' font-weight='800' font-size='44' letter-spacing='-1.5'%3E%3Ctspan fill='%23F8FAFC'%3EDe%3C/tspan%3E%3Ctspan fill='%23E6B85C'%3ESan%3C/tspan%3E%3C/text%3E%3Ctext x='96' y='152' text-anchor='middle' font-family='monospace' font-weight='600' font-size='12' letter-spacing='3.5' fill='%237E899E'%3EDE%20%C2%B7%20C2%3C/text%3E%3C/svg%3E" />
@@ -16,7 +16,7 @@
   <!-- Web App Manifest embebido para instalación PWA directa -->
   <link rel="manifest" href="./manifest.json" />
 
-  <title>DeSan — Alemán Nativo para Santiago</title>
+  <title>DeSan — Aprende alemán paso a paso</title>
 
   <!-- Tipografías Google: Inter (UI), Plus Jakarta Sans (Alemán nítido), JetBrains Mono (IPA/métricas) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -216,7 +216,7 @@
         <div class="font-de font-extrabold text-xl tracking-tight leading-none">
           <span>De</span><span class="text-gold">San</span>
         </div>
-        <div class="text-[11px] font-mono text-muted mt-1 truncate">Deutsch für Santiago</div>
+        <div class="text-[11px] font-mono text-muted mt-1 truncate">Aprende alemán paso a paso</div>
       </div>
     </div>
 
@@ -334,7 +334,7 @@
         <div>
           <h2 class="font-de font-bold text-base sm:text-lg flex items-center gap-2">
             Traductor Contrastivo
-            <span class="badge bg-cobalt/15 text-cobalt border border-cobalt/30">ES-VE ⇄ DE</span>
+            <span class="badge bg-cobalt/15 text-cobalt border border-cobalt/30">Español ⇄ Alemán</span>
           </h2>
           <p class="text-xs text-muted">4 registros reales: Formal · Cotidiano · Calle · Jerga</p>
         </div>
@@ -396,6 +396,7 @@
   <!-- =========================================================
        LÓGICA DE LA APLICACIÓN DeSan (Autocontenida)
   ========================================================== -->
+  <script src="./vendor/fsrs-adapter.js"></script>
   <script>
     'use strict';
 
@@ -426,6 +427,34 @@
        2. BANCO LINGÜÍSTICO DUDEN (84 CHUNKS A1→C2 NATIVO)
     ------------------------------------------------------------ */
     const INITIAL_CARDS = [
+      // Núcleo transversal: expresiones útiles en situaciones habituales.
+      { id: 'g01', cat: 'Vida cotidiana', lvl: 'A1', de: 'Ich wohne seit einem Monat hier.', es: 'Vivo aquí desde hace un mes.', tip: 'seit + Dativ expresa una acción que comenzó en el pasado y continúa.', alltag: 'Ich wohne seit einem Monat hier.', gehoben: 'Ich lebe seit einem Monat an diesem Ort.', umgang: 'Ich bin erst seit einem Monat hier.', trap: 'Con seit usa presente para una situación que continúa.' },
+      { id: 'g02', cat: 'Vida cotidiana', lvl: 'A1', de: 'Könnten Sie mir bitte helfen?', es: '¿Podría ayudarme, por favor?', tip: 'Könnten Sie…? es una petición cortés en Konjunktiv II.', alltag: 'Können Sie mir bitte helfen?', gehoben: 'Wären Sie so freundlich, mir behilflich zu sein?', umgang: 'Können Sie mir kurz helfen?', trap: 'El pronombre formal Sie se escribe con mayúscula.' },
+      { id: 'g03', cat: 'Vida cotidiana', lvl: 'A2', de: 'Ich habe mich noch nicht daran gewöhnt.', es: 'Todavía no me he acostumbrado.', tip: 'sich an etwas gewöhnen + Akkusativ; daran retoma la preposición.', alltag: 'Ich bin das noch nicht gewohnt.', gehoben: 'Ich habe mich bislang nicht daran gewöhnen können.', umgang: 'Ich muss mich erst noch dran gewöhnen.', trap: 'No omitas la preposición an.' },
+      { id: 'g04', cat: 'Vida cotidiana', lvl: 'A2', de: 'Das hängt ganz davon ab.', es: 'Eso depende totalmente.', tip: 'abhängen von + Dativ; davon funciona como pronombre adverbial.', alltag: 'Das kommt ganz darauf an.', gehoben: 'Dies ist von den jeweiligen Umständen abhängig.', umgang: 'Kommt ganz drauf an.', trap: 'El verbo separable abhängen coloca ab al final.' },
+      { id: 'g05', cat: 'Vida cotidiana', lvl: 'B1', de: 'Ich würde lieber etwas später anfangen.', es: 'Preferiría empezar un poco más tarde.', tip: 'würde + infinitivo expresa una preferencia de forma cortés.', alltag: 'Ich fange lieber etwas später an.', gehoben: 'Ich würde einen etwas späteren Beginn bevorzugen.', umgang: 'Mir wäre ein bisschen später lieber.', trap: 'El infinitivo anfangen va al final con würde.' },
+      { id: 'g06', cat: 'Vida cotidiana', lvl: 'B2', de: 'Es lässt sich nicht immer vermeiden.', es: 'No siempre se puede evitar.', tip: 'sich lassen + infinitivo expresa posibilidad pasiva.', alltag: 'Man kann es nicht immer vermeiden.', gehoben: 'Es ist nicht in jedem Fall zu vermeiden.', umgang: 'Man kommt nicht immer drum herum.', trap: 'No confundas lässt sich con el reflexivo de una persona.' },
+      { id: 'g07', cat: 'Vida cotidiana', lvl: 'C1', de: 'Das sollte keinesfalls unterschätzt werden.', es: 'Eso no debería subestimarse bajo ningún concepto.', tip: 'Pasiva modal con sollte + Partizip II + werden.', alltag: 'Das darf man nicht unterschätzen.', gehoben: 'Diesem Aspekt sollte keinesfalls zu wenig Bedeutung beigemessen werden.', umgang: 'Das sollte man echt nicht unterschätzen.', trap: 'En la pasiva modal, werden queda al final.' },
+      { id: 'g08', cat: 'Vida cotidiana', lvl: 'C2', de: 'Es entzieht sich meiner Kenntnis.', es: 'Eso escapa a mi conocimiento.', tip: 'Expresión formal: sich einer Sache (Genitiv) entziehen.', alltag: 'Das weiß ich leider nicht.', gehoben: 'Darüber liegen mir keine gesicherten Erkenntnisse vor.', umgang: 'Da bin ich ehrlich gesagt überfragt.', trap: 'Meiner Kenntnis está en Dativ.' },
+
+      { id: 'g09', cat: 'Trabajo y estudios', lvl: 'A1', de: 'Ich lerne jeden Tag ein bisschen Deutsch.', es: 'Aprendo un poco de alemán todos los días.', tip: 'jeden Tag es un complemento temporal en Akkusativ.', alltag: 'Ich übe jeden Tag ein bisschen Deutsch.', gehoben: 'Ich widme mich täglich ein wenig dem Deutschlernen.', umgang: 'Ich lern jeden Tag ein bisschen.', trap: 'Deutsch se escribe con mayúscula.' },
+      { id: 'g10', cat: 'Trabajo y estudios', lvl: 'A2', de: 'Wann beginnt der Unterricht?', es: '¿Cuándo empieza la clase?', tip: 'beginnen es un verbo no separable.', alltag: 'Um wie viel Uhr fängt der Kurs an?', gehoben: 'Zu welchem Zeitpunkt beginnt die Lehrveranstaltung?', umgang: 'Wann geht der Kurs los?', trap: 'Unterricht es masculino: der Unterricht.' },
+      { id: 'g11', cat: 'Trabajo y estudios', lvl: 'A2', de: 'Ich muss die Aufgabe bis morgen abgeben.', es: 'Tengo que entregar la tarea antes de mañana.', tip: 'abgeben es separable; bis + Akkusativ marca el límite temporal.', alltag: 'Ich gebe die Aufgabe morgen ab.', gehoben: 'Die Aufgabe ist bis morgen einzureichen.', umgang: 'Ich muss das Ding morgen abgeben.', trap: 'El prefijo ab se separa en presente.' },
+      { id: 'g12', cat: 'Trabajo y estudios', lvl: 'B1', de: 'Könnten Sie das bitte genauer erklären?', es: '¿Podría explicar eso con más detalle?', tip: 'Konjunktiv II suaviza una petición.', alltag: 'Können Sie das bitte genauer erklären?', gehoben: 'Wären Sie so freundlich, dies näher auszuführen?', umgang: 'Können Sie das noch mal genauer erklären?', trap: 'En pregunta cortés, el verbo conjugado ocupa la primera posición.' },
+      { id: 'g13', cat: 'Trabajo y estudios', lvl: 'B1', de: 'Ich bin für diesen Bereich verantwortlich.', es: 'Soy responsable de esta área.', tip: 'verantwortlich sein für + Akkusativ.', alltag: 'Ich kümmere mich um diesen Bereich.', gehoben: 'Die Verantwortung für diesen Bereich liegt bei mir.', umgang: 'Das ist mein Aufgabenbereich.', trap: 'für exige Akkusativ.' },
+      { id: 'g14', cat: 'Trabajo y estudios', lvl: 'B2', de: 'Wir sollten die Vor- und Nachteile abwägen.', es: 'Deberíamos sopesar las ventajas y desventajas.', tip: 'abwägen es separable y significa valorar cuidadosamente opciones.', alltag: 'Wir sollten beide Seiten betrachten.', gehoben: 'Es gilt, die jeweiligen Vor- und Nachteile sorgfältig gegeneinander abzuwägen.', umgang: 'Wir sollten erst mal alles durchgehen.', trap: 'En infinitivo con sollten, abwägen va al final.' },
+      { id: 'g15', cat: 'Trabajo y estudios', lvl: 'C1', de: 'Die Ergebnisse lassen auf einen Zusammenhang schließen.', es: 'Los resultados permiten inferir una relación.', tip: 'auf etwas schließen + Akkusativ; lassen + infinitivo.', alltag: 'Die Ergebnisse zeigen einen möglichen Zusammenhang.', gehoben: 'Aus den Ergebnissen lässt sich ein Zusammenhang ableiten.', umgang: 'Das deutet ziemlich klar auf einen Zusammenhang hin.', trap: 'auf einen Zusammenhang está en Akkusativ.' },
+      { id: 'g16', cat: 'Trabajo y estudios', lvl: 'C2', de: 'Die Fragestellung bedarf einer differenzierten Betrachtung.', es: 'La cuestión requiere un análisis diferenciado.', tip: 'bedürfen rige Genitiv en el uso formal.', alltag: 'Diese Frage muss man genauer betrachten.', gehoben: 'Die Fragestellung erfordert eine differenzierte Auseinandersetzung.', umgang: 'Das Thema ist nicht ganz so einfach.', trap: 'einer differenzierten Betrachtung está en Genitiv.' },
+
+      { id: 'g17', cat: 'Viajes y cultura', lvl: 'A1', de: 'Wo ist die nächste Haltestelle?', es: '¿Dónde está la parada más cercana?', tip: 'nächste es el superlativo declinado de nah.', alltag: 'Wo finde ich die nächste Haltestelle?', gehoben: 'Könnten Sie mir den Weg zur nächstgelegenen Haltestelle zeigen?', umgang: 'Wo ist die nächste Station?', trap: 'Haltestelle es femenino: die Haltestelle.' },
+      { id: 'g18', cat: 'Viajes y cultura', lvl: 'A2', de: 'Eine Fahrkarte nach Berlin, bitte.', es: 'Un billete a Berlín, por favor.', tip: 'nach se usa con ciudades y muchos países sin artículo.', alltag: 'Ich hätte gern eine Fahrkarte nach Berlin.', gehoben: 'Ich möchte eine Fahrkarte mit dem Ziel Berlin erwerben.', umgang: 'Ein Ticket nach Berlin, bitte.', trap: 'Con nach Berlin no se usa artículo.' },
+      { id: 'g19', cat: 'Viajes y cultura', lvl: 'B1', de: 'Der Zug hat wegen einer Verspätung angehalten.', es: 'El tren se ha detenido debido a un retraso.', tip: 'wegen + Genitiv en el estándar formal; anhalten es separable.', alltag: 'Der Zug steht wegen einer Verspätung.', gehoben: 'Aufgrund einer Verzögerung musste der Zug anhalten.', umgang: 'Der Zug hat Verspätung und steht gerade.', trap: 'En Perfekt: hat angehalten.' },
+      { id: 'g20', cat: 'Viajes y cultura', lvl: 'B2', de: 'Obwohl es geregnet hat, sind wir spazieren gegangen.', es: 'Aunque llovió, fuimos a pasear.', tip: 'obwohl introduce subordinada con verbo al final.', alltag: 'Trotz des Regens waren wir spazieren.', gehoben: 'Ungeachtet des Regens haben wir einen Spaziergang unternommen.', umgang: 'Es hat zwar geregnet, aber wir waren trotzdem draußen.', trap: 'Después de obwohl, el verbo conjugado va al final.' },
+      { id: 'g21', cat: 'Viajes y cultura', lvl: 'B2', de: 'Die Ausstellung ist einen Besuch wert.', es: 'La exposición merece una visita.', tip: 'etwas ist einen Besuch wert: expresión fija con Akkusativ.', alltag: 'Es lohnt sich, die Ausstellung zu besuchen.', gehoben: 'Der Ausstellung beizuwohnen ist durchaus empfehlenswert.', umgang: 'Die Ausstellung lohnt sich echt.', trap: 'wert sein + Akkusativ: einen Besuch.' },
+      { id: 'g22', cat: 'Viajes y cultura', lvl: 'C1', de: 'Die Stadt zeichnet sich durch ihre Vielfalt aus.', es: 'La ciudad se distingue por su diversidad.', tip: 'sich auszeichnen durch + Akkusativ; aus separable.', alltag: 'Die Stadt ist für ihre Vielfalt bekannt.', gehoben: 'Ihre kulturelle Vielfalt stellt ein prägendes Merkmal der Stadt dar.', umgang: 'In der Stadt ist ziemlich viel los.', trap: 'durch exige Akkusativ.' },
+      { id: 'g23', cat: 'Viajes y cultura', lvl: 'C1', de: 'Die Eindrücke wirken noch lange nach.', es: 'Las impresiones perduran durante mucho tiempo.', tip: 'nachwirken es separable y suele usarse con sujeto plural aquí.', alltag: 'Das Erlebnis bleibt lange in Erinnerung.', gehoben: 'Die gewonnenen Eindrücke entfalten noch lange ihre Wirkung.', umgang: 'Das vergisst man so schnell nicht.', trap: 'nach va al final en la forma finita.' },
+      { id: 'g24', cat: 'Viajes y cultura', lvl: 'C2', de: 'Das kulturelle Erbe prägt das Selbstverständnis einer Gesellschaft.', es: 'El patrimonio cultural configura la autopercepción de una sociedad.', tip: 'prägen + Akkusativ; Selbstverständnis es un sustantivo abstracto.', alltag: 'Die Kultur beeinflusst, wie eine Gesellschaft sich selbst sieht.', gehoben: 'Das kulturelle Erbe konstituiert maßgeblich das kollektive Selbstverständnis.', umgang: 'Die Geschichte beeinflusst, wie Menschen ihre Gesellschaft sehen.', trap: 'einer Gesellschaft está en Genitiv.' },
+
       // Núcleo Diario (12)
       { id: 'd01', cat: 'Núcleo Diario', lvl: 'A1', de: "Kein Problem, mach dir keinen Kopf.", es: "No hay problema, no te preocupes.", ipa: "/kaɪ̯n pʁoˈbleːm max diːɐ̯ ˈkaɪ̯nən kɔpf/", tip: "Sich einen Kopf machen = comerse la cabeza. Muy nativo.", gehoben: "Das ist unproblematisch, machen Sie sich keine Sorgen.", alltag: "Kein Problem, mach dir keine Sorgen.", umgang: "Kein Ding, mach dir keinen Kopf.", trap: "No omitas el Dativ reflexivo 'dir'." },
       { id: 'd02', cat: 'Núcleo Diario', lvl: 'A1', de: "Ich bin gerade dabei, zu arbeiten.", es: "Estoy trabajando justo ahora.", ipa: "/ɪç bɪn ɡəˈʁaːdə daˈbaɪ̯ tsuː ˈaʁbaɪ̯tn̩/", tip: "El alemán no tiene gerundio continuo. Usa 'gerade' o 'dabei sein, zu...'. Coma recomendada por Duden antes de 'zu + Infinitiv'.", gehoben: "Ich bin gegenwärtig mit meiner Arbeit beschäftigt.", alltag: "Ich arbeite gerade.", umgang: "Ich bin grad am Arbeiten.", trap: "NUNCA digas 'ich bin arbeitend'." },
@@ -513,7 +542,7 @@
       { id: 'd72', cat: 'Umgangssprache', lvl: 'B1', de: "Schauen wir mal, was dabei rauskommt.", es: "Vamos a ver qué sale de ahí.", ipa: "/ˈʃaʊ̯ən viːɐ̯ maːl vas daˈbaɪ̯ ˈʁaʊ̯skɔmt/", tip: "'mal' suaviza la frase como Modalpartikel.", gehoben: "Es bleibt abzuwarten, welches Ergebnis sich einstellt.", alltag: "Mal sehen, was dabei herauskommt.", umgang: "Schaun wa mal, was wird.", trap: "'rauskommen' = contracción oral aceptada de 'herauskommen'." },
       { id: 'd73', cat: 'Umgangssprache', lvl: 'B2', de: "Er hat es voll drauf.", es: "Él es un crack / lo domina totalmente.", ipa: "/eːɐ̯ hat ɛs fɔl dʁaʊ̯f/", tip: "'es draufhaben' = dominar un arte/tema a la perfección.", gehoben: "Er verfügt über außergewöhnliche Fachkompetenz.", alltag: "Er kann das wirklich gut.", umgang: "Der Typ hat's einfach drauf.", trap: "No confundas con 'draufzahlen' (salir perdiendo dinero)." },
       { id: 'd74', cat: 'Umgangssprache', lvl: 'B2', de: "Mach keinen Quatsch!", es: "¡No digas/hagas tonterías!", ipa: "/max ˈkaɪ̯nən kvatʃ/", tip: "'Quatsch' = tontería/disparate ('qu' siempre suena /kv/).", gehoben: "Bitte bleiben wir sachlich.", alltag: "Red keinen Unsinn!", umgang: "Laber keinen Quatsch!", trap: "En alemán 'qu' = /kv/ (nunca /k/)." },
-      { id: 'd75', cat: 'Umgangssprache', lvl: 'B1', de: "Ich bin komplett am Ende.", es: "Estoy destrozado / reventado.", ipa: "/ɪç bɪn kɔmˈplɛt am ˈɛndə/", tip: "Expresión habitual tras entrenar karate o programar 10 horas.", gehoben: "Ich bin heute vollkommen erschöpft.", alltag: "Ich bin total kaputt.", umgang: "Ich bin komplett durch, Feierabend.", trap: "'Feierabend' = fin de la jornada laboral." },
+      { id: 'd75', cat: 'Umgangssprache', lvl: 'B1', de: "Ich bin komplett am Ende.", es: "Estoy destrozado / reventado.", ipa: "/ɪç bɪn kɔmˈplɛt am ˈɛndə/", tip: "Expresión habitual después de un día largo.", gehoben: "Ich bin heute vollkommen erschöpft.", alltag: "Ich bin total kaputt.", umgang: "Ich bin komplett durch, Feierabend.", trap: "'Feierabend' = fin de la jornada laboral." },
       { id: 'd76', cat: 'Umgangssprache', lvl: 'B2', de: "Hand aufs Herz: War das nötig?", es: "Hablando claro / con la mano en el corazón: ¿era necesario?", ipa: "/hant aʊ̯fs hɛʁts vaːɐ̯ das ˈnøːtɪç/", tip: "Tras dos puntos y oración completa se escribe mayúscula ('War').", gehoben: "Hand aufs Herz: Erschien Ihnen das tatsächlich erforderlich?", alltag: "Mal ehrlich, war das nötig?", umgang: "Mal ohne Scheiß, musste das sein?", trap: "Vocal Umlaut /øː/ larga en 'nötig'." },
 
       // C1/C2 Matices & Registro Nativo (8)
@@ -525,7 +554,7 @@
       { id: 'd82', cat: 'C1/C2 Matices', lvl: 'C2', de: "Man hätte das früher absehen können.", es: "Eso se habría podido prever antes.", ipa: "/man ˈhɛtə das ˈfʁyːɐ̯ ˈapzeːən ˈkœnən/", tip: "Ersatzinfinitiv C2: 'hätte + Inf. + können' (NO gekonnt).", gehoben: "Diese Entwicklung wäre bei sorgfältiger Prüfung absehbar gewesen.", alltag: "Man hätte damit rechnen können.", umgang: "Hätte man echt kommen sehen müssen.", trap: "Doble infinitivo: 'können' queda siempre al final." },
       { id: 'd83', cat: 'C1/C2 Matices', lvl: 'C1', de: "Komm doch mal kurz rüber, wenn du Zeit hast.", es: "Ven un momentito para acá cuando tengas tiempo.", ipa: "/kɔm dɔx mal kʊʁts ˈʁyːbɐ vɛn duː tsaɪ̯t hast/", tip: "Combina dos Modalpartikeln ('doch mal') para sonar amable y natural.", gehoben: "Bitte schauen Sie gelegentlich kurz vorbei.", alltag: "Komm gern kurz vorbei, wenn es passt.", umgang: "Schnei mal kurz rein!", trap: "Sin 'doch mal', 'Komm kurz rüber' suena como orden militar." },
       { id: 'd84', cat: 'C1/C2 Matices', lvl: 'C2', de: "Je präziser das Modell, desto robuster die Regelung.", es: "Cuanto más preciso el modelo, más robusto el control.", ipa: "/jeː pʁɛˈtsiːzɐ das moˈdɛl ˈdɛsto ʁoˈbʊstɐ diː ˈʁeːɡəlʊŋ/", tip: "Correlación 'je ... desto ...': en la parte 'je' el verbo va al final; en 'desto', segundo.", gehoben: "Mit steigender Modellgüte erhöht sich die Robustheit des Regelkreises.", alltag: "Wenn das Modell genauer ist, regelt das System besser.", umgang: "Je sauberer das Modell, desto geiler läuft der Regler.", trap: "Nunca digas 'je ... je ...' ni pongas el comparativo al final." }
-    ];
+    ].filter(card => !['Ingeniería/Tech', 'Karate/Fútbol'].includes(card.cat));
 
     /* -----------------------------------------------------------
        3. FONÉTICA IPA, COMPRESIÓN ORAL Y PARES MÍNIMOS
@@ -826,13 +855,13 @@
     ];
 
     const TUTOR_SCENARIOS = [
-      { id: 'interview', name: 'Entrevista Mecatrónica (Múnich)', reg: 'Gehoben', desc: 'Ingeniero senior (Siemens/DLR/BMW) evalúa tu alemán técnico y precisión.', starter: 'Guten Tag, Santiago, erzählen Sie mir kurz von einem Regelungsprojekt!' },
-      { id: 'football', name: 'Debate Bundesliga / Champions', reg: 'Alltag', desc: 'Comentarista estilo Sportstudio hablando de táctica y Gegenpressing.', starter: 'Na, was hältst du vom hohen Pressing heute? Riskant oder genial?' },
-      { id: 'cafe', name: 'Späti / Café en Berlín', reg: 'Umgangssprache', desc: 'Amistad berlinesa real con contracciones, Modalpartikeln y humor seco.', starter: 'Ey Digga, alles fit bei dir? Hab grad keinen Bock mehr auf die Arbeit.' },
-      { id: 'dojo', name: 'Dojo Karate Shotokan', reg: 'Respetuoso', desc: 'Sensei exigente sobre Kime, postura, Hüftrotation y disciplina.', starter: 'Osu! Achte heute besonders auf deinen Stand und die Hüftrotation.' },
-      { id: 'history', name: 'Debate Historia & Geopolítica', reg: 'C1/C2', desc: 'Politólogo hablando sobre 1871, Europa y la Zeitenwende.', starter: 'Inwiefern prägt 1871 deiner Meinung nach das heutige Europa?' },
-      { id: 'street', name: 'Vida diaria: Bürgeramt / Arzt', reg: 'Práctico', desc: 'Situaciones burocráticas y cotidianas reales en Alemania.', starter: 'Guten Tag! Haben Sie heute einen Termin beim Bürgeramt?' },
-      { id: 'coach', name: 'Profesor estricto (Libre)', reg: 'Adaptativo', desc: 'Pregunta cualquier duda en español o practica alemán libre.', starter: 'Was möchtest du heute auf Deutsch knacken? Fälle, Aussprache oder C2?' }
+      { id: 'daily', name: 'Conversación cotidiana', reg: 'A1–B2', desc: 'Saludar, hablar de rutinas, gustos, planes y experiencias.', starter: 'Hallo! Wie geht es dir heute? Was hast du heute gemacht?' },
+      { id: 'travel', name: 'Viajes y orientación', reg: 'Práctico', desc: 'Reservas, transporte, indicaciones y situaciones de viaje.', starter: 'Guten Tag! Können Sie mir sagen, wie ich zum Bahnhof komme?' },
+      { id: 'shopping', name: 'Compras y servicios', reg: 'A1–B1', desc: 'Preguntar precios, comparar opciones y resolver incidencias.', starter: 'Guten Tag! Kann ich Ihnen helfen, oder suchen Sie etwas Bestimmtes?' },
+      { id: 'study', name: 'Estudios y trabajo', reg: 'B1–C1', desc: 'Explicar ideas, colaborar, pedir aclaraciones y dar opiniones.', starter: 'Woran arbeitest du gerade, und was ist dabei die größte Herausforderung?' },
+      { id: 'culture', name: 'Cultura y actualidad', reg: 'B2–C2', desc: 'Argumentar, matizar opiniones y debatir temas generales.', starter: 'Welche gesellschaftliche Entwicklung findest du derzeit besonders bemerkenswert?' },
+      { id: 'appointments', name: 'Citas y trámites', reg: 'Práctico', desc: 'Concertar citas, explicar necesidades y entender instrucciones.', starter: 'Guten Tag! Ich würde gern einen Termin vereinbaren.' },
+      { id: 'free', name: 'Práctica libre', reg: 'Adaptativo', desc: 'Pregunta cualquier duda o practica una conversación sobre un tema que elijas.', starter: 'Worüber möchtest du heute sprechen? Wir können gemeinsam üben.' }
     ];
 
     const ROADMAP_STEPS = [
@@ -883,7 +912,7 @@
     let quizAnswerIdx = null;
 
     let tutorMode = 'chat'; // chat | improv
-    let activeScenarioId = 'interview';
+    let activeScenarioId = 'daily';
     let improvPromptIdx = 0;
     let improvSecondsLeft = 90;
     let improvTimerHandle = null;
@@ -893,6 +922,8 @@
     let ffQuery = '';
 
     let confirmResolver = null;
+    let sessionApiKey = '';
+    let fsrsRatingInProgress = false;
     let germanVoices = [];
 
     function defaultState() {
@@ -907,9 +938,9 @@
         defaultSpeed: 1.0,
         selectedVoiceURI: '',
         autoTTS: false,
-        userApiKey: '',
         reviewsToday: 0,
         totalReviews: 0,
+        reviewLogs: [],
         roadmapDone: {},
         fossils: [
           { id: 'f1', wrong: 'Ich bin arbeitend', right: 'Ich arbeite gerade', note: 'Sin gerundio continuo en alemán' },
@@ -918,7 +949,7 @@
         ],
         cards: INITIAL_CARDS.map(c => ({ ...c, s: 0, d: 5, reps: 0, lapses: 0, due: Date.now() })),
         tutorMessages: [
-          { role: 'assistant', scenario: 'interview', reply: TUTOR_SCENARIOS[0].starter, correction: null, native: null }
+          { role: 'assistant', scenario: 'daily', reply: TUTOR_SCENARIOS[0].starter, correction: null, native: null }
         ]
       };
     }
@@ -936,6 +967,8 @@
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const def = defaultState();
+        // Las claves API heredadas nunca deben volver a persistirse en el progreso.
+        delete parsed.userApiKey;
         const today = new Date().toISOString().slice(0, 10);
         if (parsed.lastSessionDate !== today) {
           const prev = new Date(parsed.lastSessionDate + 'T12:00:00');
@@ -966,6 +999,7 @@
           cards: mergedCards,
           fossils: Array.isArray(parsed.fossils) ? parsed.fossils : def.fossils,
           tutorMessages: Array.isArray(parsed.tutorMessages) ? parsed.tutorMessages : def.tutorMessages,
+          reviewLogs: Array.isArray(parsed.reviewLogs) ? parsed.reviewLogs.slice(-1000) : [],
           roadmapDone: parsed.roadmapDone && typeof parsed.roadmapDone === 'object' ? parsed.roadmapDone : {}
         };
       } catch (e) {
@@ -1145,7 +1179,7 @@
     ------------------------------------------------------------ */
     const apiKey = "";
     async function callGemini(userPrompt, systemInstruction = '', jsonSchema = null) {
-      const effectiveKey = (state.userApiKey || '').trim() || apiKey;
+      const effectiveKey = sessionApiKey.trim() || apiKey;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${effectiveKey}`;
       const payload = { contents: [{ parts: [{ text: userPrompt }] }] };
       if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
@@ -1168,7 +1202,7 @@
           if (!resp.ok) {
             const errTxt = await resp.text().catch(() => '');
             if (resp.status === 400 || resp.status === 403 || !effectiveKey) {
-              throw new Error('Configura tu API Key gratuita de Gemini en Léxico → Ajustes si estás usando la app fuera de Canvas.');
+              throw new Error('Configura tu clave de Gemini en Ajustes para activar las funciones de IA.');
             }
             throw new Error(`Error API (${resp.status}): ${errTxt.slice(0, 80)}`);
           }
@@ -1187,49 +1221,41 @@
     }
 
     /* -----------------------------------------------------------
-       11. MOTOR FSRS SIMPLIFICADO (Intervalos reales S/D)
+       11. MOTOR DE REPASO FSRS-7 (ts-fsrs oficial)
     ------------------------------------------------------------ */
-    function previewInterval(card, rating) {
-      const s = card.s || 0;
-      if (rating === 1) return '<10m';
-      if (s === 0) return rating === 2 ? '12h' : rating === 3 ? '1d' : '4d';
-      const mult = rating === 2 ? 1.2 : rating === 3 ? 2.4 : 3.5;
-      const days = Math.max(1, Math.round(s * mult));
-      return days >= 30 ? `${Math.round(days / 30)}m` : `${days}d`;
-    }
-    function rateCard(rating) {
+    async function rateCard(rating) {
       const c = currentCard;
-      if (!c) return;
-      const now = Date.now();
-      const s = c.s || 0;
-      const d = c.d || 5;
-      c.reps = (c.reps || 0) + 1;
-      state.reviewsToday = (state.reviewsToday || 0) + 1;
-      state.totalReviews = (state.totalReviews || 0) + 1;
-
-      if (rating === 1) {
-        c.lapses = (c.lapses || 0) + 1;
-        c.s = 0.2;
-        c.d = Math.min(10, d + 0.8);
-        c.due = now + 10 * 60 * 1000;
-      } else if (rating === 2) {
-        c.s = s === 0 ? 0.5 : Math.max(1, s * 1.2);
-        c.d = Math.min(10, d + 0.3);
-        c.due = now + c.s * 86400000;
-      } else if (rating === 3) {
-        c.s = s === 0 ? 1 : Math.max(1, s * 2.4);
-        c.d = Math.max(1, d - 0.1);
-        c.due = now + c.s * 86400000;
-      } else {
-        c.s = s === 0 ? 4 : Math.max(2, s * 3.5);
-        c.d = Math.max(1, d - 0.4);
-        c.due = now + c.s * 86400000;
+      if (!c || fsrsRatingInProgress) return;
+      if (!window.DeSanFSRS) {
+        showToast('El motor de repetición espaciada no está disponible. Recarga la aplicación.', 'err');
+        return;
       }
-
-      fsrsFlipped = false;
-      saveState();
-      pickNextCard();
-      renderFSRS(document.getElementById('appMain'));
+      fsrsRatingInProgress = true;
+      try {
+        const now = new Date();
+        const sourceCard = c.fsrsCard || await window.DeSanFSRS.newCard(now);
+        const result = await window.DeSanFSRS.review(sourceCard, rating, now);
+        c.fsrsCard = result.card;
+        c.due = new Date(result.card.due).getTime();
+        c.reps = result.card.reps;
+        c.lapses = result.card.lapses;
+        c.s = result.card.stability || c.s || 0;
+        c.d = result.card.difficulty || c.d || 5;
+        state.reviewsToday = (state.reviewsToday || 0) + 1;
+        state.totalReviews = (state.totalReviews || 0) + 1;
+        state.reviewLogs = Array.isArray(state.reviewLogs) ? state.reviewLogs : [];
+        state.reviewLogs.push(result.revlog);
+        if (state.reviewLogs.length > 1000) state.reviewLogs = state.reviewLogs.slice(-1000);
+        fsrsFlipped = false;
+        saveState();
+        pickNextCard();
+        renderFSRS(document.getElementById('appMain'));
+      } catch (error) {
+        console.error('DeSan FSRS-7 review failed:', error);
+        showToast('No se pudo guardar esta revisión. Tu respuesta no se ha contabilizado.', 'err');
+      } finally {
+        fsrsRatingInProgress = false;
+      }
     }
 
     function getDueCards() {
@@ -1370,7 +1396,7 @@
     ------------------------------------------------------------ */
     function renderDashboard(el) {
       const dueCount = state.cards.filter(c => (c.due || 0) <= Date.now()).length;
-      const mastered = state.cards.filter(c => (c.s || 0) >= 7).length;
+      const mastered = state.cards.filter(c => (c.fsrsCard?.stability || c.s || 0) >= 21).length;
       const pctGoal = Math.min(100, Math.round(((state.sessionMinutesToday || 0) / Math.max(5, state.dailyGoalMin || 20)) * 100));
       const dayIdx = Math.floor(Date.now() / 86400000) % MODAL_PARTICLES.length;
       const mp = MODAL_PARTICLES[dayIdx];
@@ -1399,9 +1425,9 @@
                 <div class="inline-flex items-center gap-2 badge bg-gold/15 text-gold border border-gold/30">
                   <span>DeSan · Alemán Nativo</span>
                   <span class="opacity-60">|</span>
-                  <span>ES-VE → DE</span>
+                  <span>Español ↔ Alemán</span>
                 </div>
-                <h2 class="font-de font-extrabold text-2xl sm:text-3xl tracking-tight">Hallo, Santiago. Vamos por ese <span class="text-gold">C2 real</span>.</h2>
+                <h2 class="font-de font-extrabold text-2xl sm:text-3xl tracking-tight">Tu alemán, paso a paso. <span class="text-gold">A tu ritmo.</span></h2>
                 <p class="text-sm text-muted leading-relaxed">Tienes <strong class="text-textmain">${dueCount}</strong> tarjetas listas para repasar hoy, sin relleno gamificado: fonética real, casos automáticos y conversación de nivel nativo.</p>
               </div>
               <div class="flex flex-wrap sm:flex-nowrap gap-2.5 shrink-0">
@@ -1670,10 +1696,10 @@
           <!-- Botones FSRS -->
           <div class="grid grid-cols-4 gap-2 sm:gap-3">
             ${fsrsFlipped ? `
-              <button onclick="rateCard(1)" class="py-3 rounded-xl bg-crimson/15 border border-crimson/40 text-crimson font-semibold text-xs hover:bg-crimson/25 transition">Otra vez<span class="block font-mono text-[10px] opacity-80 mt-0.5">${previewInterval(c,1)}</span></button>
-              <button onclick="rateCard(2)" class="py-3 rounded-xl bg-gold/15 border border-gold/40 text-gold font-semibold text-xs hover:bg-gold/25 transition">Difícil<span class="block font-mono text-[10px] opacity-80 mt-0.5">${previewInterval(c,2)}</span></button>
-              <button onclick="rateCard(3)" class="py-3 rounded-xl bg-emerald/15 border border-emerald/40 text-emerald font-semibold text-xs hover:bg-emerald/25 transition">Bien<span class="block font-mono text-[10px] opacity-80 mt-0.5">${previewInterval(c,3)}</span></button>
-              <button onclick="rateCard(4)" class="py-3 rounded-xl bg-cobalt/15 border border-cobalt/40 text-cobalt font-semibold text-xs hover:bg-cobalt/25 transition">Fácil<span class="block font-mono text-[10px] opacity-80 mt-0.5">${previewInterval(c,4)}</span></button>
+              <button onclick="rateCard(1)" class="py-3 rounded-xl bg-crimson/15 border border-crimson/40 text-crimson font-semibold text-xs hover:bg-crimson/25 transition">Otra vez</button>
+              <button onclick="rateCard(2)" class="py-3 rounded-xl bg-gold/15 border border-gold/40 text-gold font-semibold text-xs hover:bg-gold/25 transition">Difícil</button>
+              <button onclick="rateCard(3)" class="py-3 rounded-xl bg-emerald/15 border border-emerald/40 text-emerald font-semibold text-xs hover:bg-emerald/25 transition">Bien</button>
+              <button onclick="rateCard(4)" class="py-3 rounded-xl bg-cobalt/15 border border-cobalt/40 text-cobalt font-semibold text-xs hover:bg-cobalt/25 transition">Fácil</button>
             ` : `<button onclick="flipCurrentCard()" class="col-span-4 btn-primary py-3.5 text-sm">Mostrar respuesta</button>`}
           </div>
         </div>
@@ -1809,7 +1835,7 @@
         <div class="card-panel p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
           <div>
             <h3 class="font-de font-bold text-base">Fábrica de tarjetas con IA</h3>
-            <p class="text-xs text-muted">Escribe cualquier tema (ej. "alquiler en Berlín", "redes neuronales", "tácticas de Karate") y Gemini creará 4 chunks auténticos con 3 registros e IPA.</p>
+            <p class="text-xs text-muted">Escribe cualquier tema (ej. "alquiler en Berlín", "redes neuronales", "situaciones cotidianas") y Gemini creará 4 chunks auténticos con 3 registros e IPA.</p>
           </div>
           <div class="flex gap-2">
             <input id="factoryTopic" type="text" onkeydown="if(event.key==='Enter')runCardFactory()" placeholder="Ej: pedir mesa en un restaurante en Hamburgo..." class="flex-1 bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold" />
@@ -2079,7 +2105,7 @@
         out.innerHTML = '<div class="text-muted">Graba primero tu voz (o escribe qué te transcribió el dictado) para evaluar la precisión frente al modelo.</div>';
         return;
       }
-      out.innerHTML = '<div class="text-muted">Analizando fonética contrastiva ES-VE → DE...</div>';
+      out.innerHTML = '<div class="text-muted">Analizando fonética contrastiva Español → Alemán...</div>';
       try {
         const txt = await callGemini(
           `Frase modelo: "${shadowPhrase}". Transcripción real detectada del usuario: "${shadowTranscript}". Diagnostica posibles fallos de Umlauts, cantidad vocálica, ich/ach-Laut, Knacklaut o entonación. Da 3 consejos accionables breves en español.`,
@@ -2516,7 +2542,7 @@
           required: ['reply', 'correction', 'nativeUpgrade']
         };
         const res = await callGemini(
-          `Escenario: ${sc.name} (Registro: ${sc.reg}). Usuario (Santiago, ES-VE) dijo: "${msg}". Responde EN PERSONAJE en "reply" (alemán real). En "correction" explica en español cualquier error de casos/V2/género/ortografía (o "" si está perfecto). Si hubo error grave, rellena "fossilWrong" y "fossilRight". En "nativeUpgrade" reescribe lo que dijo Santiago como un nativo C1/C2.`,
+          `Escenario: ${sc.name} (Registro: ${sc.reg}). Estudiante hispanohablante dijo: "${msg}". Responde EN PERSONAJE en "reply" (alemán real). En "correction" explica en español cualquier error de casos/V2/género/ortografía (o "" si está perfecto). Si hubo error grave, rellena "fossilWrong" y "fossilRight". En "nativeUpgrade" propón una versión natural y adecuada al nivel C1/C2.`,
           'Eres un tutor alemán nativo de élite especializado en erradicar errores fosilizados de hispanohablantes.',
           schema
         );
@@ -2686,7 +2712,7 @@
                   ${germanVoices.length ? germanVoices.map(v => `<option value="${escapeHtml(v.voiceURI)}" ${state.selectedVoiceURI === v.voiceURI ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('') : '<option value="">Voz del sistema (de-DE)</option>'}
                 </select>
                 <div class="flex gap-2 mt-2.5">
-                  <button onclick="speakDE('Hallo Santiago, willkommen bei DeSan! Lass uns echtes Deutsch meistern.', state.defaultSpeed)" class="btn-ghost px-3 py-1.5 text-xs">▶ Probar voz</button>
+                  <button onclick="speakDE('Hallo und willkommen bei DeSan! Lass uns Deutsch lernen.', state.defaultSpeed)" class="btn-ghost px-3 py-1.5 text-xs">▶ Probar voz</button>
                   <button onclick="loadVoices();renderSettings(document.getElementById('lexiconBody'))" class="btn-ghost px-3 py-1.5 text-xs text-muted">↻ Recargar</button>
                 </div>
               </div>
@@ -2711,8 +2737,8 @@
 
             <div class="border-t border-borderc pt-4 space-y-2">
               <label class="text-[11px] font-mono text-gold uppercase">API Key de Gemini (para usar DeSan fuera de Canvas)</label>
-              <input type="password" autocomplete="off" value="${escapeHtml(state.userApiKey || '')}" oninput="state.userApiKey=this.value.trim();saveState()" placeholder="Déjalo vacío dentro de Canvas · Solo se guarda en tu dispositivo" class="w-full bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-gold" />
-              <p class="text-[11px] text-muted">Se almacena únicamente en el <code class="font-mono text-cobalt">localStorage</code> privado de tu teléfono. Puedes obtener una clave gratuita en <b>aistudio.google.com</b>.</p>
+              <input type="password" autocomplete="off" value="${escapeHtml(sessionApiKey)}" oninput="sessionApiKey=this.value.trim()" placeholder="Déjalo vacío dentro de Canvas · Solo se guarda en tu dispositivo" class="w-full bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-gold" />
+              <p class="text-[11px] text-muted">La clave se mantiene solo en memoria durante esta sesión y no se guarda en tu progreso. No la compartas ni la incluyas en el repositorio. Puedes crear una clave en <b>aistudio.google.com</b>.</p>
             </div>
 
             <div class="border-t border-borderc pt-4 flex flex-wrap gap-2">
@@ -2737,7 +2763,7 @@
             </div>
             <div class="space-y-2.5 text-center sm:text-left">
               <div class="badge bg-gold/15 text-gold border border-gold/30">Kit PWA listo para tu teléfono</div>
-              <h3 class="font-de font-extrabold text-xl">DeSan · Deutsch für Santiago</h3>
+              <h3 class="font-de font-extrabold text-xl">DeSan · Deutsch lernen</h3>
               <p class="text-xs text-muted leading-relaxed">El logotipo fusiona las <b>3 barras Bauhaus</b> (pizarra, rojo y oro alemán) evocando voz, precisión y la simetría de Alemania, junto a las letras <b class="text-textmain">De</b><b class="text-gold">San</b>.</p>
               <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
                 <button onclick="downloadDeSanIcon(512,'icon-512.png')" class="btn-primary px-3.5 py-2 text-xs">↓ Icono 512px</button>
@@ -2840,7 +2866,7 @@
       const manifest = {
         name: 'DeSan — Alemán Nativo',
         short_name: 'DeSan',
-        description: 'Alemán para Santiago · A1 a C2 nativo',
+        description: 'Aprende alemán desde A1 hasta C2',
         start_url: './',
         display: 'standalone',
         orientation: 'portrait-primary',

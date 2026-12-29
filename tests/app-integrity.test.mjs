@@ -316,3 +316,20 @@ test('level assessments reward first-time mastery with persistent course XP', ()
   assert.match(courseUi, /earnedXP = result\.correct \* 5 \+ 20/);
   assert.match(courseUi, /drawResult\(result, earnedXP\)/);
 });
+
+
+test('lesson explanations and context are shown once before practice, not repeated per question', () => {
+  assert.ok(courseUi.includes('Explorar la situación real'));
+  assert.ok(courseUi.includes('lesson.explain'));
+  assert.ok(courseUi.includes("const mode = q.mode === 'build'"));
+  assert.ok(courseUi.includes('speakGerman(q.audio)'));
+  assert.ok(!courseUi.includes('sceneByUnit'));
+  assert.ok(!courseUi.includes('PRIMERO APRENDE'));
+});
+
+test('question interaction modes are explicit and listening never reads the translated answer', () => {
+  assert.ok(courseUi.includes("q.audio ? 'listen'"));
+  assert.ok(courseUi.includes('speakGerman(q.audio)'));
+  assert.ok(!courseUi.includes('speakGerman(answerText)'));
+  assert.ok(courseEngine.includes("mode:'build'"));
+});

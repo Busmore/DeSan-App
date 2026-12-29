@@ -13,7 +13,12 @@ test('main HTML has a document shell and accessible app name', () => {
   assert.match(html, /name="description"/);
 });
 
-test('course runtime scripts parse without syntax errors', () => {\n  assert.doesNotThrow(() => transformSync(courseUi, { loader: 'js', target: 'es2020' }));\n  assert.doesNotThrow(() => transformSync(courseEngine, { loader: 'js', target: 'es2020' }));\n});\n\ntest('inline JavaScript parses without syntax errors', () => {
+test('course runtime scripts parse without syntax errors', () => {
+  assert.doesNotThrow(() => transformSync(courseUi, { loader: 'js', target: 'es2020' }));
+  assert.doesNotThrow(() => transformSync(courseEngine, { loader: 'js', target: 'es2020' }));
+});
+
+test('inline JavaScript parses without syntax errors', () => {
   const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
     .filter(source => source.trim());
@@ -39,7 +44,13 @@ test('official FSRS browser engine is loaded and review intervals are rendered',
   assert.match(html, /fsrs-interval-4/);
 });
 
-test('the CEFR course engine and course interface are loaded', () => {\n  assert.match(html, /vendor\\/course-engine\\.js/);\n  assert.match(html, /course-ui\\.js/);\n  assert.match(html, /renderDeSanCourse/);\n});\n\ntest('offline UI styles are bundled locally and not loaded from a CDN', () => {
+test('the CEFR course engine and course interface are loaded', () => {
+  assert.match(html, /vendor\\/course-engine\\.js/);
+  assert.match(html, /course-ui\\.js/);
+  assert.match(html, /renderDeSanCourse/);
+});
+
+test('offline UI styles are bundled locally and not loaded from a CDN', () => {
   assert.match(html, /href="\.\/vendor\/tailwind\.css"/);
   assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
   assert.doesNotMatch(html, /fonts\.googleapis\.com/);

@@ -190,6 +190,52 @@
           });
           intro.append(examples);
         }
+        if (Array.isArray(lesson.alphabet) && lesson.alphabet.length) {
+          const alphabet = $('section', 'space-y-2');
+          alphabet.append($('div', 'text-xs font-bold tracking-widest text-muted', 'ESCUCHA LAS LETRAS'));
+          alphabet.append($('p', 'text-xs text-muted', 'Pulsa una letra para escuchar su nombre en alemán.'));
+          const grid = $('div', 'grid grid-cols-5 sm:grid-cols-7 gap-2');
+          lesson.alphabet.forEach(([letter, ipa]) => {
+            const tile = button('', 'rounded-xl border border-borderc bg-surface2/70 p-2 min-h-14 flex flex-col items-center justify-center gap-1', () => speakGerman(letter), 'Escuchar letra ' + letter);
+            tile.append($('span', 'font-de text-lg font-extrabold', letter), $('span', 'text-[10px] text-muted', ipa));
+            tile.disabled = !speechAvailable; grid.append(tile);
+          });
+          alphabet.append(grid); intro.append(alphabet);
+        }
+        if (extension) {
+          const details = $('details', 'rounded-2xl border border-sky-400/20 bg-sky-400/5 p-4 space-y-3');
+          details.append($('summary', 'cursor-pointer font-bold text-sm', 'Explorar la situación real (opcional)'));
+          if (extension.vocabulary?.length) {
+            details.append($('div', 'text-xs font-bold tracking-widest text-muted', 'PALABRAS ÚTILES'));
+            const vocab = $('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
+            extension.vocabulary.slice(0, 8).forEach(([de, es]) => {
+              const item = $('div', 'rounded-xl bg-surface2 border border-borderc p-2');
+              item.append($('div', 'font-de font-bold text-sm', de), $('div', 'text-xs text-muted mt-1', es));
+              const play = button('🔊', 'text-xs text-gold mt-1', () => speakGerman(de), 'Escuchar ' + de);
+              play.disabled = !speechAvailable; item.append(play); vocab.append(item);
+            });
+            details.append(vocab);
+          }
+          if (extension.dialogue?.length) {
+            details.append($('div', 'text-xs font-bold tracking-widest text-muted', 'DIÁLOGO'));
+            const dialogue = $('div', 'space-y-2');
+            extension.dialogue.slice(0, 4).forEach(([speaker, line], index) => {
+              const bubble = $('div', 'rounded-xl p-3 ' + (index % 2 ? 'bg-surface2 ml-4' : 'bg-gold/10 mr-4'));
+              bubble.append($('div', 'text-[10px] font-bold text-muted mb-1', speaker));
+              const row = $('div', 'flex items-start justify-between gap-2');
+              row.append($('p', 'font-de text-sm leading-relaxed', line));
+              const play = button('🔊', 'btn-ghost px-2 py-1 text-xs', () => speakGerman(line), 'Escuchar diálogo');
+              play.disabled = !speechAvailable; row.append(play); bubble.append(row); dialogue.append(bubble);
+            });
+            details.append(dialogue);
+          }
+          if (extension.task) {
+            details.append($('div', 'rounded-xl bg-surface2 border border-borderc p-3 space-y-1'));
+            details.lastChild.append($('div', 'text-xs font-bold text-gold', 'TU MISIÓN'), $('p', 'text-sm leading-relaxed', extension.task));
+            extension.selfCheck?.slice(0, 3).forEach(item => details.lastChild.append($('p', 'text-xs text-muted', '• ' + item)));
+          }
+          intro.append(details);
+        }
         const steps = $('div', 'lesson-steps-grid');
         [['1','Aprende','Lee la explicación y escucha los ejemplos.'],['2','Practica','Resuelve retos cortos con pistas y correcciones.'],['3','Aprueba','Necesitas al menos 67 % para desbloquear el siguiente paso.']].forEach(([n,title,desc]) => {
           const item = $('div', 'lesson-step-card');
@@ -204,7 +250,7 @@
       }
       const answerText = q.a[q.correct];
       const answerWords = answerText.trim().split(/\s+/).filter(Boolean);
-      const mode = qi === 0 ? 'listen' : qi === 1 && answerWords.length > 1 ? 'build' : qi === 2 ? 'visual' : 'choice';
+      const mode = q.mode === 'build' && answerWords.length > 1 ? 'build' : q.audio ? 'listen' : q.mode === 'visual' ? 'visual' : 'choice';
       const panel = $('section', 'card-panel max-w-3xl mx-auto p-5 sm:p-7 space-y-4');
       const top = $('div', 'flex items-center justify-between gap-3');
       top.append(button('← Salir', 'text-xs text-muted', () => { session = null; draw(); }));
@@ -225,121 +271,23 @@
       panel.append($('h2', 'font-de font-extrabold text-2xl leading-tight', lesson.title));
       panel.append($('p', 'text-sm text-muted', 'Objetivo: ' + lesson.objective));
 
-      // Teach the concept before asking the learner to answer.
-      const teaching = $('section', 'rounded-2xl border border-gold/25 bg-gold/5 p-4 sm:p-5 space-y-3');
-      teaching.append($('div', 'text-xs font-bold tracking-widest text-gold', 'PRIMERO APRENDE'));
-      teaching.append($('p', 'text-sm leading-relaxed', lesson.explain || 'Observa los ejemplos, escucha su pronunciación y avanza a tu ritmo.'));
-      if (Array.isArray(lesson.alphabet) && lesson.alphabet.length) {
-        teaching.append($('p', 'text-xs font-semibold text-muted', 'Toca cada letra para escuchar su nombre en alemán.'));
-        const alphabetGrid = $('div', 'grid grid-cols-5 sm:grid-cols-7 gap-2');
-        lesson.alphabet.forEach(([letter, ipa]) => {
-          const tile = button('', 'rounded-xl border border-borderc bg-surface2/70 p-2 min-h-16 flex flex-col items-center justify-center gap-1', () => speakGerman(letter), 'Escuchar letra ' + letter);
-          tile.append($('span', 'font-de text-xl font-extrabold', letter));
-          tile.append($('span', 'text-[10px] text-muted', ipa));
-          tile.disabled = !speechAvailable;
-          alphabetGrid.append(tile);
-        });
-        teaching.append(alphabetGrid);
-      }
-      if (Array.isArray(lesson.examples) && lesson.examples.length) {
-        teaching.append($('div', 'text-xs font-semibold text-muted', 'EJEMPLOS · ESCUCHA Y REPITE'));
-        const exampleList = $('div', 'grid sm:grid-cols-2 gap-2');
-        lesson.examples.forEach(([german, spanish]) => {
-          const example = $('div', 'rounded-xl bg-surface2/70 border border-borderc p-3 flex items-center justify-between gap-2');
-          const words = $('div', 'min-w-0');
-          words.append($('div', 'font-de font-bold text-base', german));
-          words.append($('div', 'text-xs text-muted mt-1', spanish));
-          const audioButton = button('🔊', 'btn-ghost px-3 py-2 text-sm shrink-0', () => speakGerman(german), 'Escuchar ' + german);
-          audioButton.disabled = !speechAvailable;
-          example.append(words, audioButton);
-          exampleList.append(example);
-        });
-        teaching.append(exampleList);
-      }
-      panel.append(teaching);
+      // La explicación y el contexto ya se presentaron en la introducción; aquí solo se practica.
 
-      // Contextual learning: turn each lesson into a real-life scene, not only a quiz.
-      const sceneByUnit = {
-        'Saludos y presentación':['👋','Conoces a alguien por primera vez'],
-        'Datos personales y familia':['🏡','Hablas de ti y de tu familia'],
-        'Números, hora y rutina':['⏰','Organizas un día normal'],
-        'Comida, compras y direcciones':['🍽️','Pides algo y preguntas cómo llegar'],
-        'Pasado y experiencias':['🧳','Cuentas lo que hiciste en un viaje'],
-        'Vivienda y entorno':['🏠','Buscas y describes un alojamiento'],
-        'Viajes y servicios':['🚆','Resuelves una situación en una estación'],
-        'Salud, planes y comparaciones':['🩺','Explicas cómo te sientes y haces planes'],
-        'El alfabeto alemán':['🔤','Exploras las letras del alemán'],
-        'Vocales y sonidos básicos':['🎧','Entrenas el oído con sonidos básicos'],
-        'Umlauts y letra ß':['🗣️','Reconoces sonidos propios del alemán'],
-        'Combina sonidos y lee tus primeras palabras':['📖','Lees tus primeras palabras']
-      };
-      const sceneByLevel = {
-        PRE_A1:[['🔤','Descubres las letras'],['🎧','Entrenas el oído'],['🗣️','Dominas sonidos nuevos'],['📖','Lees tus primeras palabras']],
-        A1:[['👋','Conoces a alguien'],['🏡','Hablas de tu familia'],['⏰','Organizas tu día'],['🍽️','Pides comida y preguntas direcciones']],
-        A2:[['🧳','Cuentas un viaje'],['🏠','Encuentras alojamiento'],['🚆','Te mueves por la ciudad'],['🩺','Resuelves una situación cotidiana']],
-        B1:[['✈️','Viajas por tu cuenta'],['🏥','Explicas un problema y buscas ayuda'],['🎓','Participas en clase'],['💼','Resuelves una situación laboral']],
-        B2:[['📰','Debates noticias y actualidad'],['🤝','Negocias y llegas a acuerdos'],['🏢','Te desenvuelves en el trabajo'],['🎤','Presentas una idea con claridad']],
-        C1:[['⚖️','Argumentas con precisión'],['📊','Analizas información compleja'],['🧠','Matizas opiniones'],['📝','Redactas textos formales']],
-        C2:[['🎭','Interpretas ironía y matices'],['🏛️','Debates temas especializados'],['📚','Comprendes registros literarios'],['🌐','Te comunicas con naturalidad']]
-      };
-      const scene = sceneByUnit[lesson.title] || sceneByLevel[session.level]?.[session.unitIndex] || ['🌍','Usas el alemán en una situación real'];
-      const scenario = $('section', 'rounded-2xl border border-sky-400/20 bg-sky-400/5 p-4 sm:p-5 space-y-3');
-      scenario.append($('div', 'text-xs font-bold tracking-widest text-sky-500', 'ALEMÁN EN LA VIDA REAL'));
-      const sceneHead = $('div', 'scene-art');
-      const sceneCopy = $('div', 'min-w-0 space-y-2');
-      sceneCopy.append($('div', 'scene-caption', session.level + ' · ESCENARIO'));
-      sceneCopy.append($('div', 'font-extrabold text-lg text-white leading-tight', scene[1]));
-      sceneCopy.append($('p', 'text-xs text-white/75', 'Aprende, practica y resuelve la situación.'));
-      sceneHead.append(sceneCopy, $('div', 'scene-emoji', scene[0]));
-      scenario.append(sceneHead);
-      if (extension?.vocabulary?.length) {
-        scenario.append($('div', 'text-xs font-semibold text-muted', 'PALABRAS QUE NECESITAS'));
-        const vocabGrid = $('div', 'grid grid-cols-2 sm:grid-cols-4 gap-2');
-        extension.vocabulary.forEach(([de, es]) => {
-          const tile = $('div', 'rounded-xl bg-surface2 border border-borderc p-2.5');
-          tile.append($('div', 'font-de font-bold text-sm', de));
-          tile.append($('div', 'text-xs text-muted mt-1', es));
-          tile.append(button('🔊 Escuchar', 'text-[11px] text-gold mt-2', () => speakGerman(de)));
-          vocabGrid.append(tile);
-        });
-        scenario.append(vocabGrid);
-      }
-      if (extension?.dialogue?.length) {
-        scenario.append($('div', 'text-xs font-semibold text-muted', 'CONVERSACIÓN GUIADA'));
-        const dialogueBox = $('div', 'space-y-2');
-        extension.dialogue.forEach(([speaker, line], lineIndex) => {
-          const bubble = $('div', 'rounded-xl p-3 ' + (lineIndex % 2 ? 'bg-surface2 ml-4' : 'bg-gold/10 mr-4'));
-          bubble.append($('div', 'text-[10px] font-bold text-muted mb-1', speaker));
-          const lineRow = $('div', 'flex items-start justify-between gap-2');
-          lineRow.append($('p', 'font-de text-sm leading-relaxed', line));
-          const play = button('🔊', 'btn-ghost px-2 py-1 text-xs shrink-0', () => speakGerman(line), 'Escuchar diálogo');
-          play.disabled = !speechAvailable; lineRow.append(play); bubble.append(lineRow); dialogueBox.append(bubble);
-        });
-        scenario.append(dialogueBox);
-      }
-      if (extension?.task) {
-        scenario.append($('div', 'rounded-xl bg-surface2 border border-borderc p-3 space-y-1'));
-        const taskBox = scenario.lastChild;
-        taskBox.append($('div', 'text-xs font-bold text-gold', 'TU MISIÓN'));
-        taskBox.append($('p', 'text-sm leading-relaxed', extension.task));
-        if (extension.selfCheck?.length) {
-          extension.selfCheck.forEach(item => taskBox.append($('p', 'text-xs text-muted', '• ' + item)));
-        }
-      }
-      panel.append(scenario);
+
 
       panel.append($('div', 'rounded-2xl bg-surface2/70 border border-borderc p-4 space-y-2'));
       const challenge = panel.lastChild;
       challenge.append($('div', 'text-xs text-muted', mode === 'listen'
-        ? 'Escucha la expresión en alemán y reconoce la respuesta.'
+        ? 'Escucha la expresión en alemán y elige la opción que corresponde.'
         : mode === 'build' ? 'Ordena las palabras para formar la respuesta correcta.'
         : 'Elige la opción que resuelve el reto.'));
       challenge.append($('h3', 'font-semibold text-lg leading-relaxed', q.q));
       if (mode === 'listen') {
-        const listen = button('🔊 Escuchar en alemán', 'btn-ghost w-full py-3', () => speakGerman(answerText));
+        const listen = button('🔊 Escuchar en alemán', 'btn-ghost w-full py-3', () => speakGerman(q.audio));
         listen.disabled = !speechAvailable;
         challenge.append(listen);
-        if (!speechAvailable) challenge.append($('p', 'text-xs text-muted', 'El audio no está disponible en este dispositivo. Puedes continuar con las opciones.'));
+        if (!speechAvailable) challenge.append($('p', 'text-xs text-muted', 'El audio no está disponible en este dispositivo. Puedes continuar leyendo las opciones.'));
+        challenge.append($('p', 'text-xs text-muted', 'Escucha primero; después selecciona la respuesta.'));
       }
       if (mode === 'build') {
         if (!session.buildState) {

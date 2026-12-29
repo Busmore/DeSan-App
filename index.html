@@ -984,11 +984,12 @@
         if (Array.isArray(parsed.cards) && parsed.cards.length) {
           const seen = new Set();
           mergedCards = parsed.cards.map(c => {
+            if (['Ingeniería/Tech', 'Karate/Fútbol'].includes(c.cat)) return null;
             seen.add(c.id);
             const s = stockMap.get(c.id);
             if (!s) return c;
             return { ...c, cat: s.cat, lvl: s.lvl, gender: s.gender || '', genderNoun: s.genderNoun || '', de: s.de, es: s.es, ipa: s.ipa, tip: s.tip, gehoben: s.gehoben, alltag: s.alltag, umgang: s.umgang, trap: s.trap };
-          });
+          }).filter(Boolean);
           INITIAL_CARDS.forEach(s => {
             if (!seen.has(s.id)) mergedCards.push({ ...s, s: 0, d: 5, reps: 0, lapses: 0, due: Date.now() });
           });
@@ -1008,7 +1009,12 @@
     }
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('DeSan: no se pudo guardar el progreso.', e);
+        showToast('No se pudo guardar el progreso. Libera espacio en el dispositivo.', 'err');
+      }
       updateGlobalHUD();
     }
 

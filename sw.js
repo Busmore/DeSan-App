@@ -6,7 +6,6 @@ const CORE_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './brand-mark.svg',
-  './vendor/ai-config.js',
   './vendor/fsrs-adapter.js',
   './vendor/tts-adapter.js',
   './vendor/course-engine.js',

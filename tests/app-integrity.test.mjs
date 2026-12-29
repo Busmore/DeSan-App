@@ -203,3 +203,20 @@ test('progress migration retains every bundled vocabulary card and streak requir
   assert.match(html, /markLearningActivity\(\);/);
   assert.match(courseUi, /markLearningActivity/);
 });
+
+test('Android microphone permissions are injected into the generated manifest', async () => {
+  const script = await readFile(new URL('../scripts/patch-android-manifest.mjs', import.meta.url), 'utf8');
+  assert.match(script, /android\.permission\.RECORD_AUDIO/);
+  assert.match(script, /android\.permission\.MODIFY_AUDIO_SETTINGS/);
+  assert.match(script, /<uses-permission/);
+  const workflow = await readFile(new URL('../.github/workflows/android-build.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /patch-android-manifest\.mjs/);
+});
+
+test('Android backup export has native share and safe copy fallbacks', () => {
+  assert.match(html, /async function exportBackup\(\)/);
+  assert.match(html, /navigator\.canShare\?\.\(\{ files: \[file\] \}\)/);
+  assert.match(html, /navigator\.clipboard\?\.writeText/);
+  assert.match(html, /function showBackupCopyDialog\(json\)/);
+  assert.match(html, /Se inició la descarga del respaldo JSON/);
+});

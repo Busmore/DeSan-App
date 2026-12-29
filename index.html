@@ -370,7 +370,6 @@
   <!-- =========================================================
        LÓGICA DE LA APLICACIÓN DeSan (Autocontenida)
   ========================================================== -->
-  <script src="./vendor/ai-config.js"></script>
   <script src="./vendor/fsrs-adapter.js"></script>
   <script src="./vendor/course-engine.js"></script>
   <script src="./vendor/tts-adapter.js"></script>
@@ -397,8 +396,6 @@
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>' },
       { id: 'immersion', label: 'Lectura', short: 'Lectura', sub: 'Textos B1–C2 interactivos con inspector',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>' },
-      { id: 'tutor', label: 'Tutor IA', short: 'Tutor', sub: 'Practica alemán con ayuda de DeSan',
-        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>' },
       { id: 'lexicon', label: 'Léxico & App', short: 'Más', sub: 'Jerga, falsos amigos, ajustes y exportar PWA',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>' }
     ];
@@ -870,7 +867,6 @@
     let ffQuery = '';
 
     let confirmResolver = null;
-    let sessionApiKey = '';
     let fsrsRatingInProgress = false;
     let germanVoices = [];
 
@@ -1145,78 +1141,8 @@
       if (stopBtn) stopBtn.classList.add('hidden');
     }
 
-    /* -----------------------------------------------------------
-       10. CONEXIÓN GEMINI API (Con Exponential Backoff seguro)
-    ------------------------------------------------------------ */
-    const apiKey = "";
-    async function callGemini(userPrompt, systemInstruction = '', jsonSchema = null) {
-      const endpoint = window.DeSanAI?.endpoint || '';
-      const effectiveKey = sessionApiKey.trim() || apiKey;
-      const delays = [1000, 2000, 4000];
-      if (endpoint) {
-        for (let attempt = 0; attempt <= delays.length; attempt++) {
-          try {
-            const resp = await fetch(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ prompt: userPrompt, systemInstruction, jsonSchema })
-            });
-            const data = await resp.json().catch(() => ({}));
-            if (resp.status === 429 && attempt < delays.length) {
-              await new Promise(resolve => setTimeout(resolve, delays[attempt]));
-              continue;
-            }
-            if (!resp.ok) throw new Error(data.error || (resp.status === 429 ? 'El tutor está ocupado. Inténtalo en un minuto.' : 'El tutor de DeSan no pudo responder.'));
-            if (!data.text) throw new Error('El tutor de DeSan devolvió una respuesta vacía.');
-            return jsonSchema ? JSON.parse(data.text) : data.text;
-          } catch (error) {
-            if (attempt < delays.length && /Failed to fetch|NetworkError/i.test(error.message)) {
-              await new Promise(resolve => setTimeout(resolve, delays[attempt]));
-              continue;
-            }
-            throw error;
-          }
-        }
-      }
-      if (!effectiveKey) throw new Error('El servidor propio de IA de DeSan todavía no está conectado. En esta compilación de desarrollo puedes usar una clave temporal en Ajustes.');
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(effectiveKey)}`;
-      const payload = { contents: [{ parts: [{ text: userPrompt }] }] };
-      if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
-      if (jsonSchema) payload.generationConfig = { responseMimeType: 'application/json', responseSchema: jsonSchema };
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-          if (resp.status === 429 && attempt < delays.length) { await new Promise(resolve => setTimeout(resolve, delays[attempt])); continue; }
-          if (!resp.ok) {
-            if (resp.status === 400) throw new Error('Gemini rechazó la solicitud. Comprueba la clave.');
-            if (resp.status === 401 || resp.status === 403) throw new Error('La clave de Gemini no es válida o no tiene acceso.');
-            if (resp.status === 404) throw new Error('El modelo de IA no está disponible para esta clave.');
-            if (resp.status === 429) throw new Error('Se alcanzó el límite de uso de Gemini. Espera un momento.');
-            throw new Error(`Gemini devolvió el error ${resp.status}.`);
-          }
-          const data = await resp.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error('Respuesta vacía de Gemini.');
-          return jsonSchema ? JSON.parse(text) : text;
-        } catch (error) {
-          if (attempt < delays.length && /Failed to fetch|NetworkError/i.test(error.message)) { await new Promise(resolve => setTimeout(resolve, delays[attempt])); continue; }
-          throw error;
-        }
-      }
-    }
-
-    async function testGeminiConnection() {
-      const button = document.getElementById('testGeminiBtn');
-      if (button) { button.disabled = true; button.textContent = 'Comprobando…'; }
-      try {
-        await callGemini('Responde exactamente: conexión correcta.', 'Eres un asistente de prueba. Responde de forma breve.');
-        showToast('El tutor IA de DeSan está conectado y responde correctamente.', 'success');
-      } catch (error) {
-        showToast(error.message || 'No se pudo conectar con Gemini.', 'err');
-      } finally {
-        if (button) { button.disabled = false; button.textContent = 'Probar conexión IA'; }
-      }
-    }
+    // DeSan funciona sin servicios de IA ni llamadas a proveedores externos.
+    async function callGemini() { throw new Error('Las funciones de IA no forman parte de esta versión de DeSan.'); }
 
     /* -----------------------------------------------------------
        11. MOTOR DE REPASO FSRS-7 (ts-fsrs oficial)
@@ -1345,7 +1271,7 @@
           </details>`;
       }
 
-      const mobilePrimary = ['course', 'fsrs', 'tutor', 'lexicon'];
+      const mobilePrimary = ['course', 'fsrs', 'lexicon'];
       const mGrid = document.getElementById('mobileNavGrid');
       if (mGrid) {
         mGrid.innerHTML = mobilePrimary.map(id => {
@@ -1416,7 +1342,6 @@
       else if (id === 'phonetics') renderPhonetics(main);
       else if (id === 'grammar') renderGrammar(main);
       else if (id === 'immersion') renderImmersion(main);
-      else if (id === 'tutor') renderTutor(main);
       else if (id === 'lexicon') renderLexicon(main);
     }
 
@@ -1464,7 +1389,6 @@
                   <span>Repasar ahora</span>
                   <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-black/20">${dueCount}</span>
                 </button>
-                <button onclick="setView('tutor')" class="btn-ghost px-4 py-3 text-sm">Hablar con Tutor IA</button>
               </div>
             </div>
           </section>
@@ -2801,26 +2725,6 @@
                 </div>
               </div>
             </div>
-
-            <label class="flex items-center gap-2.5 text-xs cursor-pointer">
-              <input type="checkbox" ${state.autoTTS ? 'checked' : ''} onchange="state.autoTTS=this.checked;saveState()" class="accent-gold h-4 w-4" />
-              Auto-reproducir respuestas del Tutor IA en alemán
-            </label>
-
-            <div class="border-t border-borderc pt-4 space-y-2">
-              <div class="text-[11px] font-mono text-gold uppercase">Tutor inteligente DeSan</div>
-              <p class="text-sm font-semibold">Una IA integrada en la aplicación</p>
-              <p class="text-[11px] text-muted">La versión pública se conectará al servidor privado de DeSan. Los estudiantes no tendrán que crear ni pegar claves de Gemini. La clave maestra permanece en el servidor y nunca se incluye en el APK.</p>
-              <div class="card-soft p-3 text-[11px] text-muted">${window.DeSanAI?.endpoint ? 'Servidor de IA configurado.' : 'Servidor propio pendiente de despliegue. La clave temporal de desarrollo solo sirve para pruebas.'}</div>
-              <details class="space-y-2">
-                <summary class="text-xs text-muted cursor-pointer">Modo de prueba para desarrolladores</summary>
-                <label class="text-[11px] font-mono text-muted uppercase block mt-2">Clave temporal de Gemini (solo esta sesión)</label>
-                <input type="password" autocomplete="off" value="${escapeHtml(sessionApiKey)}" oninput="sessionApiKey=this.value.trim()" placeholder="Clave de prueba, no necesaria para estudiantes" class="w-full bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-gold" />
-                <p class="text-[11px] text-muted">Este recurso se retirará de la experiencia pública cuando el servidor esté desplegado. Nunca compartas esta clave ni la publiques en GitHub.</p>
-              </details>
-              <button id="testGeminiBtn" onclick="testGeminiConnection()" class="btn-ghost px-3 py-2 text-xs">Probar tutor IA</button>
-            </div>
-
             <div class="border-t border-borderc pt-4 flex flex-wrap gap-2">
               <button onclick="exportBackup()" class="btn-primary px-4 py-2 text-xs">Exportar progreso JSON</button>
               <label class="btn-ghost px-4 py-2 text-xs cursor-pointer">Importar JSON<input type="file" accept=".json" onchange="importBackup(event)" class="hidden" /></label>

@@ -52,7 +52,7 @@ DeSan no utiliza modelos generativos, claves API ni servicios de inteligencia ar
 Las pruebas automatizadas y el arranque en emulador son controles necesarios, pero no sustituyen la validación en teléfonos Android físicos, pruebas de accesibilidad, evaluación de contenidos por docentes de alemán, verificación de audio/dictado y pruebas prolongadas de persistencia y funcionamiento offline. No se debe publicar como producto final hasta completar esas verificaciones.
 
 
-## Lanzamiento público de Android
+## Distribución web gratuita\n\nEl workflow `.github/workflows/deploy-pages.yml` prepara la versión web, ejecuta `npm test` y publica `www/` en GitHub Pages desde la rama `desan-android`. Para habilitar el primer despliegue, entra en **Settings → Pages** del repositorio y selecciona **GitHub Actions** como Build and deployment source. Una vez completado el workflow, la URL pública será `https://busmore.github.io/DeSan-App/`. En Android, abre ese enlace en Chrome y usa **Instalar aplicación** o **Añadir a pantalla de inicio**. El icono se genera desde el logotipo original `brand-mark.svg`; no se redibuja ni reemplaza.\n\nLa versión web es la vía gratuita para el lanzamiento público inicial. El APK de Actions del workflow Android es de depuración y sirve para pruebas; no debe anunciarse como APK oficial de producción. Para publicar un APK de producción firmado, configura primero la clave privada de lanzamiento en GitHub Actions Secrets siguiendo las instrucciones siguientes.\n\n## Lanzamiento público de Android
 
 El workflow `.github/workflows/public-release.yml` genera dos entregables firmados a partir de una etiqueta `vX.Y.Z` o de una ejecución manual:
 

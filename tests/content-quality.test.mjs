@@ -26,7 +26,7 @@ test('the default vocabulary bank has broad CEFR coverage', () => {
   assert.doesNotMatch(bank, /Ingeniería\/Tech|Karate\/Fútbol/);
 });
 
-test('tutor scenarios and reading materials are general-purpose', () => {
+test('dialogue scenarios and reading materials are general-purpose', () => {
   assert.match(html, /Conversación cotidiana/);
   assert.match(html, /Viajes y orientación/);
   assert.match(html, /Digitale Medien und Privatsphäre/);
@@ -38,5 +38,5 @@ test('the app loads the bundled scheduler and does not persist Gemini keys', () 
   assert.match(html, /vendor\/fsrs-adapter\.js/);
   assert.match(html, /window\.DeSanFSRS\.review/);
   assert.doesNotMatch(html, /state\.userApiKey|localStorage[^\n]*userApiKey/i);
-  assert.match(html, /sessionApiKey/);
+  assert.doesNotMatch(html, /sessionApiKey|userApiKey|Gemini|callGemini/);
 });

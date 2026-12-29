@@ -150,6 +150,22 @@ test('A2 lessons provide contextual vocabulary, dialogue and communicative tasks
   assert.ok(lesson.selfCheck.length>=3);
  }
 });
+test('all seven stages include four contextual missions with vocabulary, dialogue and production tasks',()=>{
+ for(const level of LEVELS){
+  assert.equal(LESSON_EXTENSIONS[level.id].length,4, level.id + ' contextual missions');
+  for(const mission of LESSON_EXTENSIONS[level.id]){
+   assert.ok(mission.vocabulary.length>=8, level.id + ' vocabulary');
+   assert.ok(mission.dialogue.length>=4, level.id + ' dialogue');
+   assert.ok(mission.task.length>35, level.id + ' task');
+   assert.ok(mission.selfCheck.length>=3, level.id + ' self-check');
+  }
+ }
+});
+test('advanced contextual missions include tourism, professional and nuanced communication',()=>{
+ const all=LEVELS.flatMap(level=>LESSON_EXTENSIONS[level.id]).map(x=>[x.task,...x.dialogue.map(y=>y[1]),...x.vocabulary.map(y=>y[0])].join(' ')).join(' ');
+ for(const term of ['Flug','Hotel','Verhandlung','Forschungsfrage','Ironie','Mediation','Deutsch']) assert.ok(all.includes(term), 'Missing contextual topic: '+term);
+});
+
 test('A2 lesson content covers its declared grammar and communicative situations',()=>{
  const joined=LESSON_EXTENSIONS.A2.map(x=>[x.task,...x.dialogue.map(y=>y[1]),...x.vocabulary.map(y=>y[0])].join(' ')).join(' ');
  for(const term of ['gestern','Wohnung','umsteigen','solltest','Kopfschmerzen']) assert.ok(joined.includes(term), 'Missing '+term);

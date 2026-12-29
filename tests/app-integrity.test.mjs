@@ -37,7 +37,7 @@ test('official FSRS browser engine is loaded and review intervals are rendered',
   assert.match(html, /fsrs-interval-4/);
 });
 
-test('offline UI styles are bundled locally and not loaded from a CDN', () => {
+test('the CEFR course engine and course interface are loaded', () => {\n  assert.match(html, /vendor\\/course-engine\\.js/);\n  assert.match(html, /course-ui\\.js/);\n  assert.match(html, /renderDeSanCourse/);\n});\n\ntest('offline UI styles are bundled locally and not loaded from a CDN', () => {
   assert.match(html, /href="\.\/vendor\/tailwind\.css"/);
   assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
   assert.doesNotMatch(html, /fonts\.googleapis\.com/);

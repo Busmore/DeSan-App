@@ -43,10 +43,12 @@ test('a fresh learner cannot unlock A1 before passing PRE-A1',()=>{
  assert.equal(isLevelUnlocked('A1',progress),false);
  assert.equal(isLevelUnlocked('A2',progress),false);
 });
-test('legacy learners with existing A1+ activity retain their access',()=>{
- const migrated=normalizeCourseProgress({passed:{A1:true},units:{A1:[true,false,false,false]}});
- assert.equal(migrated.passed.PRE_A1,true);
- assert.equal(isLevelUnlocked('A1',migrated),true);
+test('account history never bypasses PRE-A1 or unlocks later levels',()=>{
+ const migrated=normalizeCourseProgress({passed:{A1:true,A2:true},units:{A1:[true,true,true,true],A2:[true,true,true,true]},attempts:{C2:[{score:100,passed:true}]}});
+ assert.equal(migrated.passed.PRE_A1,false);
+ assert.equal(isLevelUnlocked('PRE_A1',migrated),true);
+ assert.equal(isLevelUnlocked('A1',migrated),false);
+ assert.equal(isLevelUnlocked('A2',migrated),false);
 });
 test('exam evaluation rejects incomplete or unknown submissions',()=>{
  assert.throws(()=>evaluateExam('PRE_A1',[0]),TypeError);

@@ -279,7 +279,18 @@
     @media (prefers-reduced-motion: reduce) {
       html[data-theme="dark"] button:not(:disabled), html[data-theme="dark"] .view-enter { transition: none; animation: none; }
     }
-  </style>
+  
+/* Guided, one-step-at-a-time lesson flow */
+.lesson-intro { border: 1px solid rgba(226,183,92,.24); }
+.lesson-guide-card { border:1px solid rgba(226,183,92,.25); background:rgba(226,183,92,.07); border-radius:1.1rem; padding:1rem; line-height:1.65; }
+.lesson-example-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.85rem 1rem; border:1px solid var(--borderc); background:var(--surface2); border-radius:1rem; }
+.lesson-steps-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
+.lesson-step-card { min-width:0; border:1px solid var(--borderc); background:var(--surface2); border-radius:1rem; padding:.85rem; }
+.lesson-step-number { display:grid; place-items:center; width:1.7rem; height:1.7rem; margin-bottom:.55rem; border-radius:50%; background:rgba(226,183,92,.16); color:var(--gold); font-weight:800; }
+.lesson-live-stats { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.45rem; color:var(--muted); font-size:.72rem; font-weight:700; }
+@media(max-width:420px){.lesson-steps-grid{grid-template-columns:1fr}.lesson-step-card{display:grid;grid-template-columns:2rem 1fr;column-gap:.6rem;align-items:start}.lesson-step-number{grid-row:span 2;margin:0}.lesson-step-card p{grid-column:2}}
+
+</style>
 </head>
 <body class="min-h-screen flex bg-bg text-textmain antialiased">
   <div id="desanSplash" role="status" aria-label="DeSan, cargando aplicación">

@@ -82,6 +82,9 @@ export function evaluateExam(levelId, answers) {
 }
 export function recordExam(progress, result) {
  const next=normalizeCourseProgress(progress);
+ if (!result || !LEVELS.some(level => level.id === result.level)) throw new RangeError('Nivel no válido');
+ if (!isLevelUnlocked(result.level, next)) throw new Error('Debes aprobar el nivel anterior');
+ if (!Number.isFinite(result.score) || result.score < 0 || result.score > 100 || result.passed !== (result.score >= PASS_THRESHOLD)) throw new TypeError('Resultado de evaluación no válido');
  next.attempts[result.level]=[...(next.attempts[result.level]||[]),{score:result.score,passed:result.passed,at:new Date().toISOString()}].slice(-20);
  if(result.passed) next.passed[result.level]=true;
  return next;

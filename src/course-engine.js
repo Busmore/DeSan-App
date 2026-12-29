@@ -234,7 +234,7 @@ export const LESSON_EXTENSIONS = {
   },
   {
    vocabulary:[['die Kopfschmerzen','el dolor de cabeza'],['sich ausruhen','descansar'],['solltest','deberías'],['besser als','mejor que'],['schlechter als','peor que'],['der Termin','la cita'],['vorhaben','tener pensado'],['die Bewegung','el movimiento / ejercicio']],
-   dialogue:[['Emil','Wie fühlst du dich heute?'],['Sara','Ich habe Kopfschmerzen und bin müde.'],['Emil','Du solltest dich ausruhen und Wasser trinken.'],['Sara','Gute Idee. Hast du heute etwas vor?'],['Emil','Ich wollte joggen, aber morgen ist es besser.'],['Sara','Ja, morgen habe ich mehr Zeit.']],
+   dialogue:[['Emil','Wie fühlst du dich heute?'],['Sara','Ich habe Kopfschmerzen und bin müde.'],['Emil','Du solltest dich ausruhen und Wasser trinken.'],['Sara','Gute Idee. Hast du heute etwas vor?'],['Emil','Ich wollte joggen, aber heute bin ich zu müde.'],['Sara','Dann kannst du morgen gehen. Ein Spaziergang ist heute besser als Joggen.']],
    task:'Explica cómo te sientes en una situación cotidiana, pide o da un consejo y compara dos planes posibles.',
    selfCheck:['He usado solltest para aconsejar.','He formado correctamente un comparativo.','He expresado un plan con vorhaben.']
   }

@@ -119,13 +119,7 @@ export function normalizeCourseProgress(progress = {}) {
  const attempts = progress.attempts && typeof progress.attempts === 'object' ? progress.attempts : {};
  const passed = {};
  for (const level of LEVELS) passed[level.id] = progress.passed?.[level.id] === true;
- // Existing learners who already started A1 or beyond keep their access in the new foundation-first curriculum.
- const hadLegacyProgress = LEVELS.slice(1).some(level =>
-  progress.passed?.[level.id] === true ||
-  (Array.isArray(progress.units?.[level.id]) && progress.units[level.id].some(Boolean)) ||
-  (Array.isArray(attempts[level.id]) && attempts[level.id].length > 0)
- );
- if (hadLegacyProgress) passed.PRE_A1 = true;
+ // Progress is course-earned only: account age, imported XP or old CEFR records never bypass PRE-A1.
  for (let i=1;i<LEVELS.length;i++) if (!passed[LEVELS[i-1].id]) passed[LEVELS[i].id]=false;
  return {passed, attempts};
 }

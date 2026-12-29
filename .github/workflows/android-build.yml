@@ -110,7 +110,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.ref_name == 'linear-pedagogy-v4' && '4.0.0' || github.ref_name == 'duolingo-learning-path' && '3.0.0' || github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }}-android.${{ github.run_number }}
-          name: DeSan Android — versión ${{ github.ref_name == 'duolingo-learning-path' && '3.0.0' || github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }} · compilación ${{ github.run_number }}
+          name: DeSan Android — versión ${{ github.ref_name == 'linear-pedagogy-v4' && '4.0.0' || github.ref_name == 'duolingo-learning-path' && '3.0.0' || github.ref_name == 'pedagogical-v2' && '2.0.0' || '1.0.0' }} · compilación ${{ github.run_number }}
           prerelease: true
           make_latest: false
           generate_release_notes: true

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'desan-pwa-v6';
+const CACHE_NAME = 'desan-pwa-v7';
 const CORE_ASSETS = [
   './',
   './index.html',

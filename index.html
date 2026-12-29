@@ -469,7 +469,7 @@
       { id: 'g37', cat: 'Medio ambiente', lvl: 'B1', de: 'Viele Menschen versuchen, weniger Energie zu verbrauchen.', es: 'Muchas personas intentan consumir menos energía.', tip: 'versuchen + zu + infinitivo; verbrauchen es inseparable.', alltag: 'Viele achten darauf, Energie zu sparen.', gehoben: 'Zahlreiche Haushalte bemühen sich um einen geringeren Energieverbrauch.', umgang: 'Viele versuchen, Strom zu sparen.', trap: 'verbrauchen forma el participio sin ge-: verbraucht.' },
       { id: 'g38', cat: 'Medio ambiente', lvl: 'B2', de: 'Je besser wir Ressourcen nutzen, desto weniger verschwenden wir.', es: 'Cuanto mejor utilizamos los recursos, menos desperdiciamos.', tip: 'je … desto …: comparativa correlativa; en je la subordinada va al final.', alltag: 'Wenn wir Ressourcen besser nutzen, verschwenden wir weniger.', gehoben: 'Eine effizientere Ressourcennutzung reduziert vermeidbare Verschwendung.', umgang: 'Je sparsamer wir sind, desto weniger landet im Müll.', trap: 'No omitas el comparativo en ambas partes.' },
       { id: 'g39', cat: 'Medio ambiente', lvl: 'C1', de: 'Nachhaltige Veränderungen setzen langfristiges Engagement voraus.', es: 'Los cambios sostenibles requieren compromiso a largo plazo.', tip: 'voraussetzen es separable y significa requerir como condición.', alltag: 'Dauerhafte Veränderungen brauchen langfristigen Einsatz.', gehoben: 'Nachhaltige Entwicklungen bedürfen eines kontinuierlichen Engagements.', umgang: 'Damit sich wirklich etwas ändert, muss man dranbleiben.', trap: 'bedürfen rige Genitiv.' },
-      { id: 'g40', cat: 'Medio ambiente', lvl: 'C2', de: 'Es gilt, ökologische und wirtschaftliche Interessen miteinander in Einklang zu bringen.', es: 'Se trata de armonizar los intereses ecológicos y económicos.', tip: 'Es gilt, zu + infinitivo; in Einklang bringen es una colocación fija.', alltag: 'Man muss Umwelt und Wirtschaft miteinander vereinbaren.', gehoben: 'Die Herausforderung besteht darin, ökologische Belange mit ökonomischen Erfordernissen in Einklang zu bringen.', umgang: 'Umwelt und Wirtschaft müssen zusammenpassen.', trap: 'in Einklang bringen no significa literalmente traer al acuerdo.' }
+      { id: 'g40', cat: 'Medio ambiente', lvl: 'C2', de: 'Es gilt, ökologische und wirtschaftliche Interessen miteinander in Einklang zu bringen.', es: 'Se trata de armonizar los intereses ecológicos y económicos.', tip: 'Es gilt, zu + infinitivo; in Einklang bringen es una colocación fija.', alltag: 'Man muss Umwelt und Wirtschaft miteinander vereinbaren.', gehoben: 'Die Herausforderung besteht darin, ökologische Belange mit ökonomischen Erfordernissen in Einklang zu bringen.', umgang: 'Umwelt und Wirtschaft müssen zusammenpassen.', trap: 'in Einklang bringen no significa literalmente traer al acuerdo.' },
 
 
       // Núcleo Diario (12)
@@ -939,7 +939,7 @@
         if (Array.isArray(parsed.cards) && parsed.cards.length) {
           const seen = new Set();
           mergedCards = parsed.cards.map(c => {
-            if (/^d(?:1[3-9]|2[0-9])$/.test(String(c.id)) || ['Ingeniería/Tech', 'Karate/Fútbol', 'Historia/Geopolítica', 'Gaming/PC', 'Cocina/Café'].includes(c.cat)) return null;
+            if (/^d(?:1[3-9]|2[0-9]|3[7-9]|[4-6][0-9])$/.test(String(c.id))) return null;
             seen.add(c.id);
             const s = stockMap.get(c.id);
             if (!s) return c;

@@ -236,8 +236,8 @@
           const wasCompleted = Boolean(progress.units[session.level]?.[session.unitIndex]);
           progress = course.recordUnit(progress, result); appState.courseProgress = progress;
           let earnedXP = 0;
-          if (!wasCompleted) {
-            earnedXP = result.correct * 5 + (result.passed ? 10 : 0);
+          if (result.passed && !wasCompleted) {
+            earnedXP = result.correct * 5 + 10;
             appState.courseXP = (appState.courseXP || 0) + earnedXP;
           }
           const completedLevel = session.level;

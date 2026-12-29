@@ -27,8 +27,8 @@ test('the default vocabulary bank has broad CEFR coverage', () => {
 });
 
 test('dialogue scenarios and reading materials are general-purpose', () => {
-  assert.match(html, /Conversación cotidiana/);
-  assert.match(html, /Viajes y orientación/);
+  assert.match(html, /Ein Gespräch über den Alltag/);
+  assert.match(html, /Unterwegs mit öffentlichen Verkehrsmitteln/);
   assert.match(html, /Digitale Medien und Privatsphäre/);
   assert.match(html, /Nachhaltigkeit im städtischen Raum/);
   assert.doesNotMatch(html, /Entrevista Mecatrónica|Dojo Karate|Gegenpressing: Taktik/);

@@ -68,6 +68,8 @@ test('all CEFR unit lessons are structured for learning before assessment', () =
   assert.match(courseEngine, /export function evaluateUnit/);
   assert.match(courseEngine, /export function areUnitsComplete/);
   assert.match(courseUi, /Practicar esta unidad/);
+  assert.match(courseUi, /speechSynthesis/);
+  assert.match(courseUi, /de-DE/);
   assert.match(courseUi, /Evaluación final/);
 });
 test('service worker caches the course engine and interface for offline use', async () => {

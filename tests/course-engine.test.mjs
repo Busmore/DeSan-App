@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS, EXAMS, PASS_THRESHOLD, isLevelUnlocked, normalizeCourseProgress, evaluateExam, recordExam } from '../src/course-engine.js';
+import { LEVELS, EXAMS, UNIT_LESSONS, PASS_THRESHOLD, isLevelUnlocked, normalizeCourseProgress, normalizeUnitProgress, evaluateExam, recordExam, evaluateUnit, recordUnit, areUnitsComplete } from '../src/course-engine.js';
 
 test('course contains the six CEFR levels in the correct order',()=>{
  assert.deepEqual(LEVELS.map(x=>x.id),['A1','A2','B1','B2','C1','C2']);
@@ -12,14 +12,14 @@ test('new learner can access only A1; passing A1 unlocks A2',()=>{
  assert.equal(isLevelUnlocked('A1',initial),true);
  assert.equal(isLevelUnlocked('A2',initial),false);
  const result=evaluateExam('A1',EXAMS.A1.map(q=>q.correct));
- const next=recordExam(initial,result);
+ let ready=normalizeUnitProgress(initial);\n for(let i=0;i<4;i++) ready=recordUnit(ready,evaluateUnit('A1',i,UNIT_LESSONS.A1[i].quiz.map(q=>q.correct)));\n const next=recordExam(ready,result);
  assert.equal(result.passed,true);
  assert.equal(isLevelUnlocked('A2',next),true);
  assert.equal(isLevelUnlocked('B1',next),false);
 });
 test('failed exam does not unlock the next level',()=>{
  const result=evaluateExam('A1',[1,1,1,1,1,1]);
- const next=recordExam({},result);
+ let ready=normalizeUnitProgress({});\n for(let i=0;i<4;i++) ready=recordUnit(ready,evaluateUnit('A1',i,UNIT_LESSONS.A1[i].quiz.map(q=>q.correct)));\n const next=recordExam(ready,result);
  assert.equal(result.passed,false);
  assert.equal(isLevelUnlocked('A2',next),false);
 });
@@ -42,8 +42,38 @@ test('all six levels have a pass path and unlock only the immediate next level',
  for(let i=0;i<LEVELS.length;i++){
   const level=LEVELS[i];
   const result=evaluateExam(level.id,EXAMS[level.id].map(q=>q.correct));
-  progress=recordExam(progress,result);
+  for(let u=0;u<4;u++) progress=recordUnit(progress,evaluateUnit(level.id,u,UNIT_LESSONS[level.id][u].quiz.map(q=>q.correct)));\n  progress=recordExam(progress,result);
   if(i<LEVELS.length-1) assert.equal(isLevelUnlocked(LEVELS[i+1].id,progress),true);
  }
  assert.equal(LEVELS.every(level=>progress.passed[level.id]),true);
+});
+
+test('every CEFR level has four complete lessons with examples and practice',()=>{
+ for(const level of LEVELS){
+  assert.equal(UNIT_LESSONS[level.id].length,4);
+  for(const unit of UNIT_LESSONS[level.id]){
+   assert.ok(unit.objective.length>15 && unit.explain.length>80);
+   assert.ok(unit.examples.length>=2 && unit.quiz.length===3);
+  }
+ }
+});
+test('final exam remains locked until all four unit practices are passed',()=>{
+ const exam=evaluateExam('A1',EXAMS.A1.map(q=>q.correct));
+ assert.throws(()=>recordExam({},exam),/completar todas las unidades/);
+ let progress=normalizeUnitProgress({});
+ for(let i=0;i<3;i++) progress=recordUnit(progress,evaluateUnit('A1',i,UNIT_LESSONS.A1[i].quiz.map(q=>q.correct)));
+ assert.equal(areUnitsComplete('A1',progress),false);
+ assert.throws(()=>recordExam(progress,exam),/completar todas las unidades/);
+ progress=recordUnit(progress,evaluateUnit('A1',3,UNIT_LESSONS.A1[3].quiz.map(q=>q.correct)));
+ assert.equal(areUnitsComplete('A1',progress),true);
+ assert.equal(recordExam(progress,exam).passed.A1,true);
+});
+test('unit practice requires at least two of three answers and failed attempts do not complete it',()=>{
+ const failed=evaluateUnit('A1',0,[0,0,1]);
+ assert.equal(failed.passed,false);
+ const progress=recordUnit({},failed);
+ assert.equal(progress.units.A1[0],false);
+ const passed=evaluateUnit('A1',0,UNIT_LESSONS.A1[0].quiz.map(q=>q.correct));
+ assert.equal(passed.passed,true);
+ assert.equal(recordUnit(progress,passed).units.A1[0],true);
 });

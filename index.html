@@ -368,6 +368,7 @@
   ========================================================== -->
   <script src="./vendor/fsrs-adapter.js"></script>
   <script src="./vendor/course-engine.js"></script>
+  <script src="./vendor/tts-adapter.js"></script>
   <script src="./course-ui.js"></script>
   <script>
     'use strict';
@@ -1086,40 +1087,51 @@
        9. AUDIO TTS NATIVO ALEMÁN (Web Speech API)
     ------------------------------------------------------------ */
     function loadVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const all = window.speechSynthesis.getVoices() || [];
-      germanVoices = all.filter(v => /^de(-|_|$)/i.test(v.lang));
+      if (window.DeSanTTS?.getGermanVoices) {
+        window.DeSanTTS.getGermanVoices().then(voices => { germanVoices = voices || []; }).catch(() => { germanVoices = []; });
+        return;
+      }
+      if ('speechSynthesis' in window) {
+        germanVoices = (window.speechSynthesis.getVoices() || []).filter(v => /^de(-|_|$)/i.test(v.lang));
+      }
     }
     if ('speechSynthesis' in window) {
       loadVoices();
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    function speakDE(text, rate = null, onEnd = null) {
+    async function speakDE(text, rate = null, onEnd = null) {
       if (!text) return;
-      if (!('speechSynthesis' in window)) {
-        showToast('Este navegador no soporta audio TTS.', 'err');
-        return;
-      }
+      const stopBtn = document.getElementById('stopAudioBtn');
+      if (stopBtn) stopBtn.classList.remove('hidden');
       try {
-        if (!germanVoices.length) loadVoices();
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(String(text));
-        u.lang = 'de-DE';
-        u.rate = rate || state.defaultSpeed || 1.0;
-        const v = germanVoices.find(x => x.voiceURI === state.selectedVoiceURI) || germanVoices[0];
-        if (v) u.voice = v;
-        const stopBtn = document.getElementById('stopAudioBtn');
-        if (stopBtn) stopBtn.classList.remove('hidden');
-        u.onend = () => { if (stopBtn) stopBtn.classList.add('hidden'); if (onEnd) onEnd(); };
-        u.onerror = () => { if (stopBtn) stopBtn.classList.add('hidden'); };
-        window.speechSynthesis.speak(u);
-      } catch (e) {
-        showToast('No se pudo reproducir el audio.', 'err');
+        if (window.DeSanTTS?.speak) {
+          await window.DeSanTTS.speak({ text: String(text), lang: 'de-DE', rate: rate || state.defaultSpeed || 0.9 });
+        } else if ('speechSynthesis' in window) {
+          await new Promise((resolve, reject) => {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(String(text));
+            utterance.lang = 'de-DE';
+            utterance.rate = rate || state.defaultSpeed || 0.9;
+            const voice = germanVoices.find(v => v.voiceURI === state.selectedVoiceURI) || germanVoices[0];
+            if (voice) utterance.voice = voice;
+            utterance.onend = resolve;
+            utterance.onerror = () => reject(new Error('No se pudo reproducir la pronunciación alemana.'));
+            window.speechSynthesis.speak(utterance);
+          });
+        } else {
+          throw new Error('No hay un motor de voz disponible en este dispositivo.');
+        }
+        if (onEnd) onEnd();
+      } catch (error) {
+        showToast(error.message || 'No se pudo reproducir el audio alemán.', 'err');
+      } finally {
+        if (stopBtn) stopBtn.classList.add('hidden');
       }
     }
     function stopAudio() {
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      if (window.DeSanTTS?.stop) window.DeSanTTS.stop();
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const stopBtn = document.getElementById('stopAudioBtn');
       if (stopBtn) stopBtn.classList.add('hidden');
     }
@@ -1130,7 +1142,8 @@
     const apiKey = "";
     async function callGemini(userPrompt, systemInstruction = '', jsonSchema = null) {
       const effectiveKey = sessionApiKey.trim() || apiKey;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${effectiveKey}`;
+      if (!effectiveKey) throw new Error('La IA necesita una clave de Gemini. Ve a Ajustes, crea una clave en Google AI Studio y pégala en el campo «Clave de Gemini».');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(effectiveKey)}`;
       const payload = { contents: [{ parts: [{ text: userPrompt }] }] };
       if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
       if (jsonSchema) {
@@ -2718,8 +2731,8 @@
 
             <div class="border-t border-borderc pt-4 space-y-2">
               <label class="text-[11px] font-mono text-gold uppercase">Clave de Gemini (opcional, solo para esta sesión)</label>
-              <input type="password" autocomplete="off" value="${escapeHtml(sessionApiKey)}" oninput="sessionApiKey=this.value.trim()" placeholder="Pega tu clave de Gemini para esta sesión" class="w-full bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-gold" />
-              <p class="text-[11px] text-muted">La clave se utiliza directamente desde este dispositivo y solo permanece en memoria durante esta sesión. No se guarda en tu progreso ni en el repositorio. Para una versión pública multiusuario, las funciones de IA deberán conectarse a un backend seguro. Puedes crear una clave en <b>aistudio.google.com</b>.</p>
+              <input type="password" autocomplete="off" value="${escapeHtml(sessionApiKey)}" oninput="sessionApiKey=this.value.trim()" placeholder="Pega aquí tu clave de Gemini" class="w-full bg-bg border border-borderc rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-gold" />
+              <p class="text-[11px] text-muted">La clave se utiliza directamente desde este dispositivo y solo permanece en memoria durante esta sesión. No se guarda en tu progreso ni en el repositorio. Para una versión pública multiusuario, las funciones de IA deberán conectarse a un backend seguro. Crea una clave gratuita o revisa sus límites en <b>Google AI Studio</b> (aistudio.google.com). La clave no se guarda y se pierde al cerrar la app.</p>
             </div>
 
             <div class="border-t border-borderc pt-4 flex flex-wrap gap-2">

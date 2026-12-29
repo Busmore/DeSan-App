@@ -2,6 +2,7 @@ import { cp, mkdir, rm } from 'node:fs/promises';
 
 const rootFiles = [
   'index.html',
+  'course-ui.js',
   'manifest.json',
   'sw.js',
   'icon-192.png',
@@ -16,5 +17,6 @@ for (const file of rootFiles) {
 }
 
 await cp('vendor/fsrs-adapter.js', 'www/vendor/fsrs-adapter.js');
+await cp('vendor/course-engine.js', 'www/vendor/course-engine.js');
 await cp('vendor/tailwind.css', 'www/vendor/tailwind.css');
-console.log('DeSan web assets and the FSRS-7 engine copied to www/.');
+console.log('DeSan web assets, FSRS-7 and CEFR course engine copied to www/.');

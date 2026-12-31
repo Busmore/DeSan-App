@@ -1,2 +1,77 @@
-# DeSan-App
-Aplicación para aprender alemán creada por Santiago y Gemini
+# DeSan
+
+DeSan es una aplicación de aprendizaje de alemán para público general, con progresión orientada al MCER (A1–C2), práctica contextual y repaso espaciado.
+
+## Componentes principales
+
+- `index.html`: interfaz y lógica de la aplicación.
+- `manifest.json`: metadatos de instalación PWA.
+- `sw.js`: caché y soporte offline.
+- `tailwind.config.cjs`, `src/tailwind.css`: compilación local de estilos para no depender del CDN.
+- `vendor/tailwind.css`: estilos compilados e incluidos en PWA y APK.
+- `icon-192.png`, `icon-512.png`, `brand-mark.svg`: identidad visual de DeSan y pantalla de bienvenida.
+- `src/fsrs-adapter.js`: adaptador del planificador FSRS-7.
+- `src/course-engine.js`: currículo A1–C2, lecciones, prácticas y reglas de desbloqueo.
+- `course-ui.js`: interfaz del curso y reproducción de pronunciación alemana.
+- `src/tts-adapter.js`: adaptador de voz nativa Android mediante Capacitor Text-to-Speech, con fallback Web Speech en navegador.
+- `vendor/tts-adapter.js`: bundle de voz generado durante la preparación web.
+- `vendor/fsrs-adapter.js`: bundle de navegador generado durante el build.
+- `vendor/course-engine.js`: bundle de navegador del currículo generado durante el build.
+- `tests/`: pruebas automatizadas de integridad, contenido y motor de repetición.
+
+## Motor pedagógico
+
+La vista **Curso por niveles** establece una progresión secuencial A1 → A2 → B1 → B2 → C1 → C2. La pantalla inicial muestra únicamente el nivel actual y permite desplegar los demás niveles cuando el estudiante lo desee. Las prácticas muestran retroalimentación inmediata y otorgan puntos DeSan al completar por primera vez cada unidad. Las explicaciones extensas, conversaciones y retos complementarios se mantienen plegados para reducir la carga inicial. La navegación principal prioriza Curso y Repaso; las herramientas complementarias quedan agrupadas aparte. El motor de evaluación exige un 80 % para aprobar y bloquea el nivel siguiente hasta registrar el aprobado del nivel previo. Cada nivel contiene cuatro lecciones con objetivos, explicación, ejemplos y práctica formativa. En A1 y A2 se incluyen vocabulario contextual traducido, diálogos situacionales con audio sintético y desafíos comunicativos guiados con listas de autoevaluación; estas tareas orales/escritas son prácticas guiadas y todavía no se califican automáticamente. Es obligatorio completar las cuatro unidades antes de habilitar el examen final. Cada práctica de unidad exige al menos dos respuestas correctas de tres; el examen de nivel requiere al menos un 80 %. Esta primera capa es un control de progreso, no un examen oficial ni una certificación MCER; todavía requiere ampliar tareas auténticas de comprensión auditiva, expresión oral, mediación y escritura antes de considerarse una evaluación integral. Los ejemplos, palabras y diálogos usan el motor nativo de texto a voz de Android con locale `de-DE`; si no está disponible, se utiliza Web Speech como alternativa. Si el dispositivo no tiene datos de voz alemana instalados, DeSan solicita instalarlos. La calidad y variedad de voces dependen del motor de voz y de los paquetes instalados en Android.
+
+El mazo de repaso comienza con vocabulario A1; al aprobar cada nivel se habilitan las tarjetas del siguiente nivel. El repaso utiliza `ts-fsrs` con el modelo FSRS-7, retención deseada inicial de 90 %, pasos de aprendizaje y registro de revisiones. Los intervalos se calculan a partir de la tarjeta y de la valoración del estudiante; no son multiplicadores fijos.
+
+El plan pedagógico combina recuperación activa, repetición espaciada, exposición contextual y retroalimentación inmediata; las tareas comunicativas guiadas de A1 proponen producción oral, pero aún no realizan reconocimiento de voz ni corrección automática de producción. Los niveles A1–C2 deben validarse progresivamente con tareas alineadas al MCER; la etiqueta de nivel de una actividad no constituye por sí sola una certificación.
+
+## Desarrollo local
+
+Requisitos: Node.js 24, Java 21 y Android SDK.
+
+```bash
+npm install
+npm test
+npm run prepare:web
+npx cap add android
+npm run android:build
+```
+
+El APK de depuración se genera en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+El workflow **Android APK** ejecuta las pruebas, compila localmente Tailwind, prepara los recursos offline, compila el APK y realiza una prueba de arranque en un emulador Android. La interfaz no depende del CDN de Tailwind ni de Google Fonts para renderizarse; utiliza fuentes de sistema. El build instala el plugin nativo `@capacitor-community/text-to-speech` compatible con Capacitor 7. Cuando las pruebas y el arranque en emulador terminan correctamente, el workflow publica automáticamente el APK como una versión preliminar descargable en [GitHub Releases](https://github.com/Busmore/DeSan-App/releases). El archivo se llama `DeSan.apk`.
+
+## Enfoque sin IA
+
+DeSan no utiliza modelos generativos, claves API ni servicios de inteligencia artificial. El contenido didáctico, las explicaciones, las actividades y las correcciones de ejercicios se preparan mediante reglas y materiales estructurados dentro de la aplicación. La pronunciación se conserva mediante el motor de texto a voz de Android y Web Speech en navegadores compatibles. Las funciones de audio no requieren Gemini ni claves externas.
+
+## Estado de calidad
+
+Las pruebas automatizadas y el arranque en emulador son controles necesarios, pero no sustituyen la validación en teléfonos Android físicos, pruebas de accesibilidad, evaluación de contenidos por docentes de alemán, verificación de audio/dictado y pruebas prolongadas de persistencia y funcionamiento offline. No se debe publicar como producto final hasta completar esas verificaciones.
+
+
+## Descarga pública
+
+- **APK Android:** [Descargar DeSan desde GitHub Releases](https://github.com/Busmore/DeSan-App/releases).
+- **Versión web instalable:** [Abrir DeSan](https://busmore.github.io/DeSan-App/).
+
+El workflow Android publica el APK como una versión preliminar después de que las pruebas automatizadas, la compilación y el arranque en emulador hayan terminado correctamente. En la página de Releases, abre la versión más reciente y descarga `DeSan.apk`; en Android, abre el archivo y autoriza la instalación desde el navegador o gestor de archivos si el sistema lo solicita.
+
+**Firma de esta distribución inicial:** el APK se firma con la clave de depuración temporal de GitHub Actions. Por eso, al instalar una actualización posterior firmada con otra clave, Android puede pedir desinstalar la versión anterior antes de instalar la nueva. Para actualizaciones permanentes sin desinstalar, se debe configurar una clave de lanzamiento privada y estable mediante GitHub Actions Secrets. No compartas esa clave ni la subas al repositorio.
+
+El workflow `.github/workflows/deploy-pages.yml` prepara la versión web, ejecuta `npm test` y publica `www/` en GitHub Pages desde la rama `desan-android`. En **Settings → Pages**, selecciona **GitHub Actions** como fuente de publicación. El icono de la PWA y los iconos Android se generan desde el logotipo original `brand-mark.svg`; no se redibuja ni reemplaza.
+
+## Lanzamiento firmado de producción
+
+El workflow `.github/workflows/public-release.yml` puede generar un APK y un AAB firmados a partir de una etiqueta `vX.Y.Z` o de una ejecución manual. Para ello, configura estos cuatro GitHub Actions secrets:
+
+- `ANDROID_KEYSTORE_BASE64`: archivo keystore codificado en Base64.
+- `ANDROID_KEYSTORE_PASSWORD`: contraseña del keystore.
+- `ANDROID_KEY_ALIAS`: alias de la clave.
+- `ANDROID_KEY_PASSWORD`: contraseña de la clave.
+
+La clave de firma es privada y debe conservarse con una copia de respaldo cifrada. No se debe subir al repositorio ni compartir por chat. Perderla puede impedir actualizar la aplicación publicada con la misma identidad de firma.
+
+La distribución directa por GitHub es gratuita. La versión web también puede instalarse desde Chrome con **Instalar aplicación** o **Añadir a pantalla de inicio**.

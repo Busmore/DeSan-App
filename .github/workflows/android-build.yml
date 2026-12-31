@@ -1,0 +1,123 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - desan-android
+    paths:
+      - 'index.html'
+      - 'api/**'
+      - 'brand-mark.svg'
+      - 'course-ui.js'
+      - 'manifest.json'
+      - 'sw.js'
+      - 'icon-*.png'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - 'src/**'
+      - 'tailwind.config.cjs'
+      - 'tests/**'
+      - 'README.md'
+      - 'vercel.json'
+      - '.github/workflows/android-build.yml'
+
+concurrency:
+  group: desan-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Prepare web assets
+        env:
+          CAPACITOR_BUILD: 'true'
+        run: npm run prepare:web
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Configure Android microphone permissions
+        run: node scripts/patch-android-manifest.mjs
+
+      - name: Generate official DeSan launcher icons
+        run: npm run build:brand
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        id: build-apk
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        if: always() && steps.build-apk.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeSan-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish public Android APK
+    needs: build
+    if: github.ref == 'refs/heads/desan-android'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download built APK
+        uses: actions/download-artifact@v4
+        with:
+          name: DeSan-debug-apk
+          path: release
+
+      - name: Name APK for public download
+        run: cp release/app-debug.apk release/DeSan.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-android.${{ github.run_number }}
+          name: DeSan Android — compilación pública ${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          body: |
+            **DeSan — Aprende alemán**
+
+            APK Android público para instalar y probar DeSan. Conserva el logotipo original y los iconos generados desde la marca oficial.
+
+            **Instalación:** descarga `DeSan.apk`, abre el archivo en Android y autoriza la instalación desde esa fuente si el sistema lo solicita.
+
+            **Nota de actualización:** esta compilación está firmada con la clave de depuración automática de GitHub Actions. Para instalar una compilación posterior con otra clave, Android puede exigir desinstalar la anterior. Exporta tu progreso antes de desinstalar.
+          files: release/DeSan.apk
+          fail_on_unmatched_files: true

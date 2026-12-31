@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">DeSan</title>
+<desc id="desc">Monograma DeSan: una D abierta con una curva de conversación en rojo y dorado.</desc>
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D58B"/><stop offset="1" stop-color="#D9A441"/></linearGradient>
+  <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7770"/><stop offset="1" stop-color="#D83E48"/></linearGradient>
+</defs>
+<rect width="128" height="128" rx="30" fill="#0B0E14"/>
+<rect x="5" y="5" width="118" height="118" rx="26" fill="none" stroke="#293243" stroke-width="2"/>
+<path d="M37 31h20c24 0 38 14 38 33S81 97 57 97H37V31Z" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linejoin="round"/>
+<path d="M77 52c-3-5-9-8-16-8-9 0-15 5-15 12 0 8 8 10 17 12 10 2 17 5 17 14 0 8-8 14-19 14-8 0-15-3-20-9" fill="none" stroke="url(#red)" stroke-width="7" stroke-linecap="round"/>
+<circle cx="92" cy="91" r="5" fill="#E6B85C"/>
+</svg>
